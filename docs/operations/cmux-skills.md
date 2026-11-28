@@ -72,3 +72,9 @@ All four pre-existing Linux tabs and all eleven sampled Pi/cmux/tmux process
 start identities were preserved. Cleanup was verified through resource inventory;
 the user's native view had moved to another workspace, and it was not switched
 back for another screenshot.
+
+The final read-only shared apply check reported only settings drift. A selected
+comparison isolated it to package metadata already present in the pre-task Mac
+backup; this task left that metadata unchanged. The skill allowlist matches
+source exactly, and the official installed file hashes passed on both targets.
+No broad apply was run to clear unrelated package drift.
