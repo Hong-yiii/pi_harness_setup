@@ -24,16 +24,17 @@ Before any meaningful build/configuration pass:
 
 ## Remote cmux workspace control guidance — 2026-11-28
 
-Status: Decided from the owner's report that remote Pi refuses layout control.
+Status: Published selectively on x1-dev after the owner's report that remote Pi refuses layout control.
 Affected surfaces are cmux instructions and skill discovery. The installed
 remote helper exposes pane split/tab/focus operations already covered by the
 native SSH resource model. Add the inherited-identity route to the cmux-browser
 skill and a short global instruction pointer. Preserve socket authorization
 and target identity checks. Publish only those two instruction files on x1-dev
 with private backups, without reapplying settings or reloading sessions.
-Verification covers installed CLI help and route consistency with the existing
-artifact-delivery recipe. Actual mutations require the caller's live inherited
-identity and the user-requested target.
+Verification covers installed CLI help, deployed-file checks and route consistency
+with the existing artifact-delivery recipe. An actual split from the parent's
+live inherited identity remains untested. The running agent can read the revised
+skill directly without a resource reload.
 
 ## Official Pi 1.7.0 cutover — 2026-11-28
 
