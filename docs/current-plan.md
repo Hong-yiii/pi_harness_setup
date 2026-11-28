@@ -22,6 +22,19 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
+## Remote cmux workspace control guidance — 2026-11-28
+
+Status: Decided from the owner's report that remote Pi refuses layout control.
+Affected surfaces are cmux instructions and skill discovery. The installed
+remote helper exposes pane split/tab/focus operations already covered by the
+native SSH resource model. Add the inherited-identity route to the cmux-browser
+skill and a short global instruction pointer. Preserve socket authorization
+and target identity checks. Publish only those two instruction files on x1-dev
+with private backups, without reapplying settings or reloading sessions.
+Verification covers installed CLI help and route consistency with the existing
+artifact-delivery recipe. Actual mutations require the caller's live inherited
+identity and the user-requested target.
+
 ## Official Pi 1.7.0 cutover — 2026-11-28
 
 Status: Executed and verified on Mac, homelab and all three X1 work VMs.

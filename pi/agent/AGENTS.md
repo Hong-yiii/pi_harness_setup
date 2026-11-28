@@ -11,6 +11,15 @@ Use this global guidance for Pi coding-agent sessions.
 - Treat `AGENTS.md` as the primary project guide. Read nearby `CLAUDE.md`, `CONTEXT.md`, and `docs/adr/` when present.
 - Use exact file paths and commands in handoffs and summaries.
 
+## cmux workspace controls
+
+When a user asks to split panes, manage tabs or show a preview while Pi runs
+inside native cmux SSH, read `~/.agents/skills/cmux-browser/SKILL.md` and use its
+Linux `cmux-tui` route with the inherited socket and terminal identity.
+Supported remote resource changes appear in the Mac workspace. Inspect that
+route before claiming cmux controls are unavailable because Pi runs on Linux.
+The native Mac browser API retains its own access boundary.
+
 ## Delegation
 
 Use the `subagent` tool when independent research, scouting, planning, review, or implementation can happen in an isolated context window.
