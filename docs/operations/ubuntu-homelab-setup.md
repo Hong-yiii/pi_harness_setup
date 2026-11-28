@@ -55,7 +55,7 @@ Read-only inspection on 2026-08-26 found:
 - no passwordless sudo;
 - Tailscale using a Singapore DERP relay rather than a direct peer path.
 
-The current shared Pi pin is `1.5.2` (Node >=22.19.0). The bootstrap reads it
+The current shared Pi pin is `1.7.0` (Node >=22.19.0). The bootstrap reads it
 from the profile and installs a versioned Pi prefix. Node `24.20.0` remains
 user-scoped without replacing `/usr/bin/node`. The observations below are
 historical; normal refresh follows [Shared harness sync](shared-harness-sync.md).

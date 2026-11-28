@@ -1,8 +1,8 @@
 {
   "name": "lean-default",
-  "date": "2026-11-16",
+  "date": "2026-11-28",
   "scope": "user",
-  "runtime": { "pi": "1.5.2" },
+  "runtime": { "pi": "1.7.0" },
   "packages": [
     {
       "surface": "retained-observability-state",
@@ -52,7 +52,10 @@
   "skills": [
     "diagnose",
     "caveman",
+    "cmux",
+    "cmux-workspace",
     "cmux-browser",
+    "cmux-remote",
     "shared-browser",
     "grill-with-docs",
     "handoff",
