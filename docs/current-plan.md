@@ -24,7 +24,7 @@ Before any meaningful build/configuration pass:
 
 ## Official Pi 1.7.0 cutover — 2026-11-28
 
-Status: Decided by owner for Mac, homelab and all three X1 work VMs.
+Status: Executed and verified on Mac, homelab and all three X1 work VMs.
 Official upstream v1.7.0 is a non-prerelease GitHub release and npm latest.
 Affected surfaces are runtime and exact-version extension compatibility.
 Stage official npm 1.7.0 with lifecycle scripts disabled in a new versioned

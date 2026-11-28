@@ -4,7 +4,7 @@ Status: Shared Mac/Linux baseline; deployment evidence in the shared-sync operat
 
 ## Shared Runtime
 
-The shared profile pins Pi `1.5.2`, which requires Node `>=22.19.0`. Keep live
+The shared profile pins Pi `1.7.0`, which requires Node `>=22.19.0`. Keep live
 credentials, package installation state, and sessions host-local; Git carries
 the reproducible settings and profile.
 
@@ -15,7 +15,7 @@ mkdir -p ~/Projects
 cd ~/Projects
 git clone <repo-url> pi_harness_setup
 cd pi_harness_setup
-npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.7.0
 brew install tmux neovim hunk
 node scripts/apply-pi-setup.mjs
 ```

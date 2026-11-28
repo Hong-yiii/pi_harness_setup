@@ -5,9 +5,9 @@ Source of truth: `pi/package-profiles/lean-default.json`, `pi/agent/`, `skills/`
 
 ## What is shared
 
-Both hosts run Pi **1.5.2** and the same nine pinned package declarations.
-This is npm's latest stable as checked on 2026-11-16. Current publication evidence
-is recorded below; historical 1.2.0/1.4.0 checks are not 1.5.2 acceptance.
+Mac, homelab and the three X1 work VMs run Pi **1.7.0**, verified
+28 November 2026. The nine extension pins are retained. Earlier publication
+records below retain their original version and scope.
 Open TUI is the only active persistent UI owner; neon-sakura is the selected
 palette. Observability stays installed but disabled. BTW commands **and its
 bundled `btw` skill** are enabled. The ten repo skills, shared-browser client
@@ -38,6 +38,53 @@ transport, fonts, interactive parent model/provider/thinking, unrelated user
 packages/settings, and Open TUI preferences absent from its shared template.
 Do not rsync `~/.pi` between hosts. A feature promoted on one host must update
 the shared sources and this procedure in the same change.
+
+## Official Pi 1.7.0 cutover — 2026-11-28
+
+The owner selected the official stable v1.7.0 release for Mac, homelab and
+VM100/VM110/VM111. GitHub identifies it as a non-prerelease and npm latest
+matches. [Upstream release](https://github.com/earendil-works/pi/releases/tag/v1.7.0).
+All five launchers now select the official npm package in
+`~/.local/opt/pi-1.7.0/`. Mac's `/opt/homebrew/bin/pi` is an atomic symlink to
+that staged runtime. Its old global npm tree and every Linux 1.5.2 tree remain
+at their original paths for old sessions and rollback.
+
+Runtime-only publication used code commit
+`df7cc57d3b4154230c95b122d4e18944c742177f`, staged on Linux at
+`~/.local/share/pi_harness_setup/releases/<commit>/source`. Archive SHA-256 is
+`82ceb45d54922ead974c8f792cbb4c3889efef4c84c164a97c747ed0c634b265`.
+The original dirty source checkouts were preserved. Only the launcher,
+retained extension compatibility wrappers and bundled plan-mode link changed.
+Saved settings byte hashes matched across each cutover, retaining the
+owner's current main and child model preferences on that host. A full apply
+would still enforce the profile's Kimi child choice, so inspect any drift
+against explicitly approved per-host settings before full publication.
+
+Isolated apply/check/native-loader/no-op rehearsals and live native resource,
+schema and shared TUI checks passed on every target. All 61 tracked
+Pi/cmux/Codex process identities were preserved across cutover. Source tests
+passed 67 on Mac with two platform skips and 69 on x1-dev with none skipped.
+No provider inference or active-session reload/restart was performed.
+Native GPT-6.2 Astra resolves without custom models on openai and openai-codex.
+Reasoning includes low/medium/high/xhigh/max, with minimal also exposed on
+Codex. Account readiness passed on Mac/homelab via openai-codex and VM100/110
+via openai. VM111 still lacks an OpenAI login. Inference entitlement,
+interactive resume and compaction remain unverified in this cutover.
+
+Private recovery directories under `~/.config/pi_harness_setup/backups/`:
+
+| Target | Directory |
+| --- | --- |
+| Mac | `20261128-pi-1.7.0-XgF9Vq` |
+| Homelab | `20261128-pi-1.7.0-wR7JIu` |
+| x1-dev | `20261128-pi-1.7.0-u0GnGS` |
+| banana-split-openclaw | `20261128-pi-1.7.0-ZuHe3v` |
+| framed-b2b-scraper | `20261128-pi-1.7.0-A1no96` |
+
+Each contains the previous launcher and plan-mode link, full npm snapshot,
+compatibility originals, private process metadata and a verified receipt.
+Rollback must restore matching wrappers/plan-mode and launcher after checking
+later edits. Preserve all runtime files used by old sessions.
 
 ## Supported route for future model changes
 
@@ -425,7 +472,7 @@ normal apply preserves an existing explicit host choice.
 ## Runtime migration
 
 Do not use the old 0.83 bootstrap instructions on an existing runtime. Runtime
-changes are separate from normal asset apply. Pi 1.5.2 requires Node >=22.19.
+changes are separate from normal asset apply. Pi 1.7.0 requires Node >=22.19.
 Keep a recovery copy/link and all old runtime files while sessions use them.
 
 On a fresh Linux host, the Ubuntu bootstrap reads the Pi pin from the shared
@@ -440,7 +487,7 @@ managed `~/.local/bin/pi` link. Do not overwrite the old running runtime.
 
 On Mac, use its existing Pi installation mechanism after backing up its runtime;
 for an npm-managed CLI the package is
-`@earendil-works/pi-coding-agent@1.5.2` (`npm install -g --ignore-scripts …`).
+`@earendil-works/pi-coding-agent@1.7.0` (`npm install -g --ignore-scripts …`).
 Never use sudo npm or replace an unknown Homebrew/installer-managed binary.
 Mac deployment must be executed and checked on Mac; Linux cannot certify it.
 
@@ -448,7 +495,7 @@ Mac deployment must be executed and checked on Mac; Linux cannot certify it.
 
 Web 0.17.1, Lens 3.8.74 and Subagents 0.40.0 need the reviewed host-peer backport.
 After package installation, apply invokes `repair-pi-host-peers.mjs` only for
-those exact versions on Pi 1.5.2. It moves TypeBox/TUI host libraries to peers,
+those exact versions on Pi 1.7.0. It moves TypeBox/TUI host libraries to peers,
 quarantines three shadow library paths, and rebuilds standalone-only Lens CLI
 wrappers under `~/.config/pi_harness_setup/compat/shared-host-peers/`.
 
