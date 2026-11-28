@@ -52,7 +52,10 @@
   "skills": [
     "diagnose",
     "caveman",
+    "cmux",
+    "cmux-workspace",
     "cmux-browser",
+    "cmux-remote",
     "shared-browser",
     "grill-with-docs",
     "handoff",

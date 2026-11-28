@@ -1,0 +1,37 @@
+{
+  "repository": "https://github.com/manaflow-ai/cmux",
+  "revision": "9d01f956c51cd895e10e7d56b6dd7b5f6fcce625",
+  "skills": [
+    "cmux",
+    "cmux-workspace",
+    "cmux-browser"
+  ],
+  "files": {
+    "skills/cmux/SKILL.md": "deb2729e94776cad988a0fbfe98a1a252484b22fa9c478460ef2321384715557",
+    "skills/cmux/agents/openai.yaml": "7efa5af3c070a391d7477d065f150aaf8305dd2e18994cbe5e54b0fae83a7681",
+    "skills/cmux/references/handles-and-identify.md": "0080ba162cb3c1d679492842ad664417798eea43eb3cbbcf6010a98152162b8f",
+    "skills/cmux/references/panes-surfaces.md": "214d10abb518bceb89db95a31e2a6590d3ff54acd527812f1e552fd235cdb954",
+    "skills/cmux/references/trigger-flash-and-health.md": "7cdc5ca0bacac1427df343e84c92a542b5d9d8724b58da608f7fcf51f2d9972f",
+    "skills/cmux/references/windows-workspaces.md": "7dc432a1f5d600a241faeff534a4b9183d2a5c968655b7ac2365ae3f8d6df54b",
+    "skills/cmux-workspace/SKILL.md": "ae791f857b4c1faf61b34fce4e73a7223fcc18a2ae45f515c474daadd6af192e",
+    "skills/cmux-workspace/agents/openai.yaml": "fb505a3163fb9f9aba2fb4a8f14e5b5956f9ba927f3a2fb51b23585eed5c7d80",
+    "skills/cmux-workspace/references/commands.md": "2ca1394fdc8a8835b1d9c9d4bc7595944812ea0e81f0d0840a9548906ca7249d",
+    "skills/cmux-browser/AGENTS.md": "c061fe4f3ed1ab5cbbb27ccff9a880bcff73ab3685645517e5a31011e9d4d217",
+    "skills/cmux-browser/SKILL.md": "5e8528edb71b6a1de625189144ac3e15f56047c278fc2cfa47590f193a73bb3e",
+    "skills/cmux-browser/agents/openai.yaml": "a78fc97d36d1a26c899406a2ad4b3bcf6793d50db1e9990f156234ab9e4c9f1e",
+    "skills/cmux-browser/references/authentication.md": "c32718d43c0b2a476d8ba4f81f35037009692fd63e222b5958a4aad6c5697112",
+    "skills/cmux-browser/references/commands.md": "d91384a6ad5942f3c090e4cbc5d1587a2653ed2ebed09f3b481d881da866f204",
+    "skills/cmux-browser/references/proxy-support.md": "a00944f62e65890c1eb24f343576cd80a42e3cb2391840b7b1a476ae07196afc",
+    "skills/cmux-browser/references/session-management.md": "94eee19627c1d8623408491c80baedbb5974d9044fa81094c9e34a9038099208",
+    "skills/cmux-browser/references/snapshot-refs.md": "8b05d9a8b2fc1b90a4b26609843d17179ffcc018ec2f3af7fb026e0d475c5f65",
+    "skills/cmux-browser/references/surface-discovery.md": "9a6d68bfa98a8a1b8dc40ea1d3c6acd688eca4ef9598be1b2971cffc8666a513",
+    "skills/cmux-browser/references/video-recording.md": "b88db2de35a256721c5b635bff6b4b868d9b89883a0a6b5cc5a57b2d336908b3",
+    "skills/cmux-browser/templates/authenticated-session.sh": "febe05159c77dfc83741b6e553eb078f1e05f6ee262217cbe1ad11d7ba3a9769",
+    "skills/cmux-browser/templates/capture-workflow.sh": "f91b96096f22d064b630db2779083991e462a91323c6c8d1955f7fe33a46a7f7",
+    "skills/cmux-browser/templates/form-automation.sh": "e39beec0ccf3e1127f91e82493bc32a0ccf30d318fbd8e7586231494cc41c8bc",
+    "skills/cmux/LICENSE": "ad00ebb34f48e86a71b087584ffa6540d58f6468eeccf85c113d7b6d580a7bb9",
+    "skills/cmux-workspace/LICENSE": "ad00ebb34f48e86a71b087584ffa6540d58f6468eeccf85c113d7b6d580a7bb9",
+    "skills/cmux-browser/LICENSE": "ad00ebb34f48e86a71b087584ffa6540d58f6468eeccf85c113d7b6d580a7bb9"
+  },
+  "licenseSource": "LICENSE"
+}

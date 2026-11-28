@@ -88,7 +88,8 @@ Current refinements:
 - Native Git worktrees own persistent PR lanes; start Pi inside each real worktree, optionally through `piwt`.
 - Pi Phone, Usher, and dynamic workflows are outside the lean default.
 - Ponytail stays at `lite`; its bundled skills are filtered from the normal catalog.
-- Ten shared skills are versioned in `skills/`; `teach` emits disposable
+- Thirteen shared skills are versioned in `skills/`, including three unchanged
+  official cmux bundles and one narrow SSH transport adapter; `teach` emits disposable
   temp HTML. BTW contributes its enabled bundled skill; Pi Lens contributes four
   tool-specific guides. Use `/btw:ask` while the main agent works.
 - Ubuntu homelab rollout is executed: top-level repo checkout, user-scoped

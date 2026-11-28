@@ -13,12 +13,12 @@ Use this global guidance for Pi coding-agent sessions.
 
 ## cmux workspace controls
 
-When a user asks to split panes, manage tabs or show a preview while Pi runs
-inside native cmux SSH, read `~/.agents/skills/cmux-browser/SKILL.md` and use its
-Linux `cmux-tui` route with the inherited socket and terminal identity.
-Supported remote resource changes appear in the Mac workspace. Inspect that
-route before claiming cmux controls are unavailable because Pi runs on Linux.
-The native Mac browser API retains its own access boundary.
+Use the official `cmux` / `cmux-workspace` skills for layout and `cmux-browser`
+for native browser automation. On Linux in native cmux SSH, first read
+`~/.agents/skills/cmux-remote/SKILL.md` for the inherited cmux-tui route and its native-layout limits. That adapter also
+records the browser destination preference. Check the route before reporting
+unavailability, and verify the actual Mac view before claiming a split worked.
+Keep upstream skill files unchanged.
 
 ## Delegation
 

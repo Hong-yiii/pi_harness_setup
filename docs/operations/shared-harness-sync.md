@@ -10,10 +10,12 @@ Mac, homelab and the three X1 work VMs run Pi **1.7.0**, verified
 records below retain their original version and scope.
 Open TUI is the only active persistent UI owner; neon-sakura is the selected
 palette. Observability stays installed but disabled. BTW commands **and its
-bundled `btw` skill** are enabled. The ten repo skills, shared-browser client
+bundled `btw` skill** are enabled. The thirteen repo skills, shared-browser client
 extension, five agents, five prompts, global guidance, Ponytail lite, Kimi subagent
 default, managed model catalog and 50-task/12-way parallel defaults are published
-by the same script.
+by the same script. The [official cmux skill refresh](cmux-skills.md) was
+published selectively on Mac and x1-dev on 28 November; this does not imply
+that the other hosts received those new instruction files.
 The Linux browser service is installed separately and never starts during apply;
 see [Shared browser](shared-browser.md). Its profiles and client SSH alias remain
 host-local.

@@ -420,7 +420,13 @@ test("browser skills and extension publish, detect drift, and preserve unrelated
 	const { home, agent, run } = fixture(t);
 	put(join(agent, "extensions/unrelated.ts"), "keep");
 	assert.equal(run().status, 0);
-	for (const name of ["cmux-browser", "shared-browser"]) {
+	for (const name of [
+		"cmux",
+		"cmux-workspace",
+		"cmux-browser",
+		"cmux-remote",
+		"shared-browser",
+	]) {
 		assert.deepEqual(
 			readFileSync(join(home, ".agents/skills", name, "SKILL.md")),
 			readFileSync(join(root, "skills", name, "SKILL.md")),

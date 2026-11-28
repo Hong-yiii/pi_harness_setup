@@ -22,9 +22,37 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
+## Official cmux skills and targeted SSH adapter — 2026-11-28
+
+Status: Official assets published on Mac/x1-dev; live split test exposed a native layout boundary.
+Affected surfaces: cmux skill ownership/discovery and remote workspace routing.
+Replace the adapted browser document with the complete, unchanged upstream
+`cmux`, `cmux-workspace` and `cmux-browser` bundles, pinned to installed Mac
+revision `9d01f956c51cd895e10e7d56b6dd7b5f6fcce625`. Track provenance and file
+hashes so upstream remains the content owner. Keep only the Linux cmux-tui
+transport and browser-destination preference in a separate, narrow adapter.
+The shared apply path publishes these assets; selectively publish to Mac and
+x1-dev for this task without changing model choices or reloading sessions.
+Verification used a new terminal in the existing x1-dev native SSH workspace and
+a bounded Pi task. The task read the official workspace/core skills plus the
+adapter, resolved its inherited caller, and added exactly one Linux pane. Mac
+accessibility inspection still showed the original two-pane arrangement and the
+new terminal as a tab. Later Linux inventory showed it flattened into the caller
+pane. The existing preview is a local-only browser (no browser in the Linux tab
+inventory); upstream's mixed-view guard preserves native geometry in that case.
+The agent's success marker certified only its immediate Linux check, not the
+Mac result. Record that limit in the adapter; do not claim the requested native
+split passed. Pure remote workspace geometry remains untested.
+Private pre-change files were retained; cleanup targeted only test resources. No socket access-policy,
+owner, service, network or runtime changes belong to this batch. The 43 selected source
+tests passed, with one platform test skipped; exact upstream hashes matched. Two idle
+test terminals were removed by recorded IDs, with four pre-existing tabs and
+all eleven sampled process/start identities preserved.
+
 ## Remote cmux workspace control guidance — 2026-11-28
 
-Status: Published selectively on x1-dev after the owner's report that remote Pi refuses layout control.
+Historical: superseded by the official skills and observed layout limit above.
+Originally published selectively on x1-dev after the owner's report that remote Pi refuses layout control.
 Affected surfaces are cmux instructions and skill discovery. The installed
 remote helper exposes pane split/tab/focus operations already covered by the
 native SSH resource model. Add the inherited-identity route to the cmux-browser
