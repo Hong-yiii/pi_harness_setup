@@ -214,7 +214,7 @@ test("direct runtime discovery never consults npm or masks a mismatched host man
 });
 
 test("fresh installs select native Sol 6.2/high without shadowing its catalog and retain Kimi/medium", (t) => {
-	assert.equal(profile.runtime.pi, "1.5.2");
+	assert.equal(profile.runtime.pi, "1.7.0");
 	const { agent, run } = fixture(t);
 	const result = run();
 	assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -329,7 +329,7 @@ test("peer repair refuses unreviewed runtimes before touching extension paths", 
 					join(home, "missing-modules"),
 					join(home, "compat"),
 				),
-			/requires the reviewed Pi 1\.5\.2/,
+			/requires the reviewed Pi 1\.7\.0/,
 		);
 		assert.equal(existsSync(join(home, "compat")), false);
 	}

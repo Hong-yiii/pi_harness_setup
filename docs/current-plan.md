@@ -22,6 +22,21 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
+## Official Pi 1.7.0 cutover — 2026-11-28
+
+Status: Decided by owner for Mac, homelab and all three X1 work VMs.
+Official upstream v1.7.0 is a non-prerelease GitHub release and npm latest.
+Affected surfaces are runtime and exact-version extension compatibility.
+Stage official npm 1.7.0 with lifecycle scripts disabled in a new versioned
+prefix, rehearse native resource/schema/TUI loading in account-local copies,
+then preserve the old runtime and atomically select the new launcher.
+Keep current main/subagent model choices, credentials and active sessions.
+Use the existing compatibility repair and rebind bundled plan mode with
+private recovery records. Verify native GPT-6.2 Astra metadata and supported
+reasoning offline. Interactive inference and resumed-session behavior are
+separate from loader checks. Retain previous runtime and compatibility files
+for deliberate rollback after checking for later edits.
+
 ## Native Sol 6.2 Thinking Levels — 2026-11-18
 
 Status: Executed — corrected Pi thinking metadata on all three hosts; PR #23

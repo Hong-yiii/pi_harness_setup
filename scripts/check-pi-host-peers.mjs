@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bounded Pi 1.5.2 backport and optional shared-resource check; no session/model call.
+// Bounded Pi 1.7.0 backport and optional shared-resource check; no session/model call.
 import assert from "node:assert/strict";
 import {
 	mkdtempSync,
