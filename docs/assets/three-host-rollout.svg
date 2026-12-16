@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="466" viewBox="0 0 920 466" role="img" aria-labelledby="title desc">
+  <title id="title">Six reachable links, two live delegation routes</title>
+  <desc id="desc">On 17 December 2026 (SGT) each of three T3 environments could reach the other two. The Mac sent tasks to the temporary Linux dev host and the homelab. Only reachability was verified for the four remaining directions.</desc>
+  <style>
+    text { font: 21px system-ui, sans-serif; fill: #edf2ff; text-anchor:middle }
+    .cap { font: bold 16px monospace; letter-spacing: 1px; fill:#c4cbe6 }
+    .head { font-size: 26px; font-weight: 700 }
+    .arrow { stroke-width: 3; fill: none }
+  </style>
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="18" height="18"><circle cx="9" cy="9" r="1" fill="#393758"/></pattern>
+    <marker id="live" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path fill="#73ffe3" d="M0 0L6 3 0 6Z"/></marker>
+    <marker id="link" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path fill="#c5a4ff" d="M0 0L6 3 0 6Z"/></marker>
+  </defs>
+  <rect width="920" height="466" rx="18" fill="#101329"/>
+  <rect width="920" height="466" rx="18" fill="url(#dots)"/>
+  <text class="cap" x="124" y="44">17 DEC 2026 · SGT</text>
+  <rect x="294" y="22" width="332" height="116" rx="14" fill="#33213e" stroke="#b773a6"/>
+  <g fill="none" stroke="#ff94b9" stroke-width="3"><rect x="317" y="51" width="52" height="34" rx="4"/><path d="M343 86v12m-13 0h26"/></g>
+  <text class="head" x="488" y="70">Mac</text><text x="488" y="105">Interactive work</text>
+  <rect x="24" y="234" width="316" height="134" rx="14" fill="#102e38" stroke="#42978d"/>
+  <rect x="580" y="234" width="316" height="134" rx="14" fill="#282242" stroke="#8065b3"/>
+  <text class="head" x="182" y="277">Linux dev</text><text x="182" y="315">Builds and tests</text>
+  <text class="cap" x="182" y="345" style="fill:#73ffe3">TEMPORARY CLOUD HOST</text>
+  <text class="head" x="738" y="277">Homelab</text><text x="738" y="315">CUDA and services</text>
+  <text class="cap" x="738" y="345" style="fill:#d4baff">CHECK GPU AND LOAD</text>
+  <g class="arrow" stroke="#73ffe3" marker-end="url(#live)">
+    <path d="M289 76H185Q142 76 142 119V222"/>
+    <path d="M631 76H735Q778 76 778 119V222"/>
+    <path d="M61 419H128"/>
+  </g>
+  <g class="arrow" stroke="#c5a4ff" stroke-dasharray="7 6" marker-end="url(#link)">
+    <path d="M213 229V201Q213 170 244 170H331Q356 170 356 148"/>
+    <path d="M707 229V201Q707 170 676 170H589Q564 170 564 148"/>
+    <path d="M351 281H567"/><path d="M569 322H353"/>
+    <path d="M467 419H534"/>
+  </g>
+  <text x="267" y="427">2 live task routes</text>
+  <text x="713" y="427">4 other directions reachable</text>
+</svg>

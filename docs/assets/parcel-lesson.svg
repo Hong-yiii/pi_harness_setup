@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 332" width="920" height="332" role="img" aria-labelledby="title desc">
+  <title id="title">What survived npm pack?</title>
+  <desc id="desc">The label command prints Parcel 42 in the checkout. npm pack succeeds but the file list only includes label.mjs, so the unpacked command fails looking for label.txt. Packing both files restores Parcel 42.</desc>
+  <style>
+    text { font: 20px system-ui, sans-serif; fill: #edf2ff }
+    .cap { font: bold 16px monospace; letter-spacing: 1px; fill: #c4cbe6 }
+    .code { font: 19px monospace }
+    .result { font: bold 22px monospace; fill: #73ffe3 }
+    .fail { fill: #ff94b9 }
+  </style>
+  <rect width="920" height="332" rx="18" fill="#101329"/>
+  <path d="M30 72H890M30 249H890" stroke="#364266"/>
+  <text class="cap" x="32" y="45">SAME COMMAND</text>
+  <text class="code" x="220" y="46">node label.mjs 42</text>
+  <text x="886" y="46" text-anchor="end" style="fill:#ffca8d">What actually shipped?</text>
+  <text class="cap" x="32" y="111">01 / CHECKOUT</text>
+  <text class="code" x="32" y="153">label.mjs</text>
+  <text class="code" x="32" y="181">label.txt</text>
+  <text class="result" x="32" y="223">Parcel 42</text>
+  <g fill="none" stroke="#998ac6" stroke-width="3">
+    <path d="M217 161h98m-10-9 10 9-10 9M576 161h83m-10-9 10 9-10 9"/>
+  </g>
+  <text x="266" y="142" text-anchor="middle">npm pack</text>
+  <text x="618" y="142" text-anchor="middle">unpack</text>
+  <g transform="translate(366 91)">
+    <path d="M0 29 78 0l78 29v80l-78 29-78-29z" fill="#b36958"/>
+    <path d="M0 29 78 57v81L0 109z" fill="#e89363"/>
+    <path d="M0 29 78 0l78 29-78 28z" fill="#ffcb8d"/>
+    <path d="m29 18 79 29v30l17-6V40L48 11z" fill="#ffedbb"/>
+    <g transform="matrix(1 .36 0 1 12 62)">
+      <rect width="51" height="31" rx="2" fill="#fff5da"/>
+      <path d="M6 6h21M6 11h36M6 16h34" stroke="#523451" stroke-width="2"/>
+      <path d="M6 25h39" stroke="#523451" stroke-width="6" stroke-dasharray="2 2 1 2 3 1"/>
+    </g>
+  </g>
+  <text class="cap" x="698" y="111">02 / RECIPIENT</text>
+  <text class="code" x="698" y="153">label.mjs</text>
+  <text class="code fail" x="698" y="181">label.txt</text>
+  <path d="M694 175h110" stroke="#ff94b9" stroke-width="2"/>
+  <text class="result fail" x="698" y="223">ENOENT</text>
+  <text class="cap" x="32" y="296">03 / FIX</text>
+  <text class="code" x="169" y="296">"files": ["label.mjs", <tspan style="fill:#73ffe3">"label.txt"</tspan>]</text>
+  <text class="result" x="886" y="296" text-anchor="end">Parcel 42</text>
+</svg>

@@ -2,100 +2,208 @@
 
 # Pi Harness for T3 Code
 
-**One Pi setup for a Mac workstation, a Linux development machine and a homelab.**
+**How I run Pi, Kimi and Codex across my Mac, a Linux dev box and a GPU homelab.**
 
-[![T3 Code](https://img.shields.io/badge/T3_Code-daily_workspace-66e4cf?style=flat-square)](https://github.com/pingdotgg/t3code) [![Pi 1.10.0](https://img.shields.io/badge/Pi-1.10.0-f06292?style=flat-square)](https://github.com/earendil-works/pi) [![Kimi](https://img.shields.io/badge/Kimi-5_subagent_roles-a78bfa?style=flat-square)](docs/guides/kimi.md) [![last commit](https://img.shields.io/github/last-commit/Hong-yiii/pi_harness_setup?style=flat-square&color=64748b)](https://github.com/Hong-yiii/pi_harness_setup/commits/main)
+[![T3 Code](https://img.shields.io/badge/workspace-T3_Code-73ffe3?style=flat-square)](https://github.com/pingdotgg/t3code) [![Pi 1.10.0](https://img.shields.io/badge/Pi-1.10.0-ff94b9?style=flat-square)](https://github.com/earendil-works/pi) [![Kimi](https://img.shields.io/badge/Kimi-5_roles-c6acff?style=flat-square)](docs/guides/kimi.md) [![Profile](https://img.shields.io/badge/profile-lean--default-ffca8d?style=flat-square)](pi/package-profiles/lean-default.json)
 
-[Setup](#quick-start) · [First task](docs/getting-started/first-real-project.md) · [Daily workflow](docs/guides/pi-harness-workflow-manual.md) · [All docs](docs/README.md)
+![Pixel art of my setup at sunset: a Pi workstation, a phone, a homelab server and a cat on the windowsill.](docs/assets/night-shift.png)
+
+[Subagents](#two-kinds-of-subagents) · [Computer use](#how-i-delegate-computer-use) · [Machines](#one-workspace-three-machines) · [Tools](#my-toolbox) · [Quick start](#quick-start)
 
 </div>
 
-## Start in T3 Code
+**One of my favorite tests gives two agents the same file to edit at the same time.** I want two different answers and a clean working tree.
 
-I use [T3 Code](https://github.com/pingdotgg/t3code) to choose a machine,
-open a project, follow a thread and review results inline. [Pi](https://github.com/earendil-works/pi)
-runs in the selected Git worktree. This repo gives Pi the same tools, skills
-and agent roles across hosts without copying credentials or live sessions.
+[Each worker gets its own Git worktree](#two-workers-one-file). Both can finish without touching my checkout, and I get to compare their patches before I accept either one.
 
-One machine is enough. Start a Pi thread, confirm the branch and existing
-changes, then ask for a plan or a small edit. Add a second environment only
-when you need its checkout, tools or runtime.
+That same idea shapes the rest of my setup. I decide **who does the work, where it runs and what comes back**. I keep those decisions in [this repo](pi/agent/) so I can review them like code.
 
-## Pi subagents
+## Why I use T3 Code and Pi
 
-Pi handles small tasks directly. For a separate question, give one Kimi
-subagent a fresh brief with a goal, boundaries and a stopping point.
+I used to organize my work around terminal panes. Now I start with a **thread**: the problem I'm solving, the code I'm changing and the evidence I'll need before I merge it.
 
-| Role | What to ask for |
+- **[T3 Code](https://github.com/pingdotgg/t3code) is my workspace.** I pick a project and machine, follow the thread, review the diff and open explanations inline.
+- **[Pi](https://github.com/earendil-works/pi) is my everyday coding agent.** I can read the [instructions](pi/agent/AGENTS.md), change the [tools a child gets](pi/agent/agents/) and test the [rules Pi enforces](pi/agent/extensions/daily/policy.mjs).
+- **The machine determines what's actually there.** All three hosts share a [Pi profile](pi/package-profiles/lean-default.json). Each has its own files, running processes, credentials and available tools.
+
+I can switch models inside Pi. That alone won't give Pi a browser tab or control of a Mac app. For that I need an agent running with the right **harness**: the software around the model that gives it tools and permissions.
+
+## Two kinds of subagents
+
+![Pi gives Kimi a bounded role on the current host. T3 launches a full Pi or Codex thread locally or on a linked host. An authorized Pi thread can run its own Kimi subagents.](docs/assets/two-kinds-of-subagents.svg)
+
+My shortcut: **give Pi a task, give T3 a thread**. I can use both without leaving my Mac.
+
+### Pi subagents
+
+I use [pi-subagents](https://github.com/nicobailon/pi-subagents) for focused work on the machine running Pi. Each child starts with a brief, has a fixed set of tools and stops after its assignment. It doesn't inherit my personal skills or launch more agents.
+
+My fresh-install defaults are GPT-6.3 Astra at high thinking effort for the parent and [Kimi K3.1 Pro](docs/guides/kimi.md) at medium for all five roles. Existing parent choices stay local.
+
+Say I'm renaming a **Save** button in a multilingual app. Here's how I'd split that work if I needed help:
+
+| Role | What I ask | What I expect back |
+| --- | --- | --- |
+| **Scout** | Where does the label come from? | The path from component to string, with file and line references. |
+| **Researcher** | What changed in the library's last release? | Primary sources, disagreements and open questions. |
+| **Planner** | How would you change this without breaking translations? | An ordered plan and a check for each risk. |
+| **Worker** | Change the label and test the fallback. | The actual diff, commands run and results. |
+| **Reviewer** | Which locale or fallback did we miss? | Findings against the original brief and diff, plus what wasn't checked. |
+
+For independent questions I send **one parallel batch** (`tasks`, `async: true`). If the planner needs the scout's findings, I use a `chain`. The next step receives the previous answer as text. It doesn't magically inherit files from another worktree.
+
+**Try two scouts on this repo:**
+
+> Run two Kimi scouts in parallel. One traces how the installer removes an excluded package. The other finds the test proving unrelated packages survive. Return file and line references from each, then tell me what the test misses. No edits.
+
+### Two workers, one file
+
+Of the five roles, only the worker gets shell and write access. A single foreground worker can edit my checkout while I wait. For async workers or a batch containing a worker, Pi creates separate Git worktrees from a clean starting point.
+
+![Two workers write different values to lane.txt in separate Git worktrees. Both patches apply independently. The parent selects one and checks the resulting file.](docs/assets/parallel-workers.svg)
+
+In [the test behind PR #27](https://github.com/Hong-yiii/pi_harness_setup/blob/2b333ca/scripts/check-pi-children.mjs#L147-L180), real Pi sessions used scripted model responses. The workers overlapped. Each patch passed `git apply --check` against the original tree. The test applied **one** and read `lane.txt` back.
+
+The interesting bit: both patches passed, but they proposed different contents for the same file. I still have to choose. For complementary changes, I integrate them, test the combined result and give a fresh reviewer the original brief and the actual diff.
+
+[Plan without editing](pi/agent/prompts/scout-and-plan.md) · [Implement and review](pi/agent/prompts/implement-and-review.md) · [Worktree rules](docs/guides/pi-harness-workflow-manual.md#pi-subagents)
+
+### Native T3 subagents
+
+T3's `delegate_task` starts a **full child thread**. I choose the provider and the machine separately. I might ask [Codex](https://github.com/openai/codex) on my Mac for an independent review, or send a Pi thread to Linux to implement a change and run the suite there. Neither moves my main conversation.
+
+A T3 child running Pi can launch its own Kimi subagents if I authorize that in the brief and the runtime allows it. A Kimi scout can't. That's the distinction I care about when deciding how much responsibility to hand over.
+
+My [orchestration skill](skills/t3-orchestration/SKILL.md) tells Pi to check the destination project and available providers first. I specify the revision, allowed actions, expected result and when to stop. Permission to edit doesn't imply permission to push.
+
+[Why I changed the delegation rules](docs/decisions/0018-t3-orchestration.md) · [T3's subagent model](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/subagents.md)
+
+## How I delegate computer use
+
+“Where does this button get its label?” is a Kimi scout question. “What does the button actually say?” is when I'd ask T3 for a **Codex thread with access to the right interface**.
+
+These are example briefs. [T3 browser navigation was observed](docs/history/2026-12-16-portable-pi-acceptance.md); shared-tab delegation and native desktop control are **Untested** end to end in this setup.
+
+### A shared browser tab
+
+> Ask a Codex browser specialist to inspect the Settings tab I've shared in T3. Read the primary button and the build ID. Don't submit the form or change any settings. If you can't access that tab, stop.
+
+The **tab** matters. Another browser can open the same URL with a different session, feature flag or build. By *shared* I mean a specific T3 tab the agent can access, not my retired [Linux browser service](docs/operations/shared-browser.md).
+
+### A native Mac app
+
+> On my Mac, ask a Codex desktop specialist to inspect the open Settings window in the native app I named. Read the primary button without clicking it. Report the app and the exact text, then stop.
+
+This needs native desktop control. Looking at the web version would answer a different question. I keep that distinction even when the two interfaces look identical.
+
+### A second opinion from the web
+
+I can start a Kimi researcher with [Pi Web Access](https://github.com/nicobailon/pi-web-access) and a Codex thread with native search at the same time. I give one the release notes and ask the other to find a reproduction from an affected client. Two copies of one changelog still count as one source.
+
+## One workspace, three machines
+
+![Mac for interactive work, Linux dev for builds and tests, homelab for CUDA or resident services. Six directions were reachable; live tasks ran from Mac to both Linux hosts.](docs/assets/three-host-rollout.svg)
+
+I usually start on my **Mac**. Long builds, heavy tests and parallel experiments go to **x1-dev**, my Linux development environment. During the December rollout a temporary Lightsail instance filled that role. I keep the **homelab** for CUDA or a service already running there. I check GPU availability and service load first. It's not overflow capacity.
+
+| What I want | What I do | Where the work lives |
+| --- | --- | --- |
+| Work on Linux from the start | Select the Linux project in T3. | Pi and its Kimi children run there. |
+| Check Linux while I edit on the Mac | Delegate the exact revision to x1-dev. | The parent and uncommitted edits stay on the Mac. |
+| Finish this change on Linux | Choose **Continue on another machine**. | The thread and Git edits move to a new worktree. The source becomes read-only. |
+| Check in from my phone | Open the existing thread on its original host. | Nothing moves. The phone is a client. |
+
+### Cross-machine delegation
+
+My first cloud check stopped because the agent landed in a different directory than I expected. T3 had created an isolated worktree in the **right project**. I verified the project and the installed release separately. On the homelab, the delegated Codex thread checked the release and ran native search.
+
+That changed how I write a brief. A path alone is a poor identity check. Now I ask for the project, commit and starting diff:
+
+> Keep this thread on the Mac. Start a Pi thread on x1-dev. Confirm the project, clean tree and supplied commit SHA before running anything else. Stop on a mismatch. You may run two Kimi scouts in parallel to locate the unit and integration tests. Run the tests there. Return the revision, both findings, commands and failures. No edits, commits or pushes.
+
+**What I've verified:** [The December rollout](docs/history/2026-12-17-t3-rollout.md) confirmed six reachable links and live Codex tasks from the Mac to both Linux hosts. The original session still had the older Codex-only rule. [Nested Pi delegation and parent wake](docs/operations/shared-harness-sync.md#nested-delegation-check) need a fresh session and remain **Untested** end to end. So does handing off an idle thread with its edits.
+
+I approved **Full Access** on these trusted machines. That's a personal tradeoff, not an install requirement. It allows actions as the host user without prompts. A link works in one direction and doesn't chain through another machine. Opening a project from my laptop doesn't grant my agent access to it.
+
+[Link permissions and handoff](docs/guides/pi-harness-workflow-manual.md#delegation-between-machines) · [Open an existing checkout or find old threads](docs/guides/pi-harness-workflow-manual.md#find-existing-work)
+
+### From my phone
+
+![The phone reaches a T3 host over Tailscale HTTPS or T3 Connect. Separately, T3 Connect carries host activity back to the phone for notifications.](docs/assets/t3-access.svg)
+
+I prefer **Tailscale HTTPS** for access and keep **T3 Connect** for backup and push. A private route discovered through Connect may still rely on Connect for sign-in. I pair the route directly before relying on it independently.
+
+If my phone loses signal, the agent is still on the selected host. That machine needs to stay awake and online. Getting a notification, reopening the thread and approving a request are three separate things to test.
+
+[Three hosts passed network and activity-publishing checks](docs/history/2026-12-16-portable-pi-acceptance.md#post-merge-observations). I sent instructions from my phone during the rollout, but didn't verify which route carried them. [Route-specific steering, fallback, push delivery and reconnect](docs/guides/mobile-access.md) remain **Untested**.
+
+## My toolbox
+
+### How I learn from a change
+
+One of my favorite additions is [`/skill:teach`](skills/teach/SKILL.md). It turns a diff, a decision or an agent's answer into a visual explanation inside T3, then asks me a question I should be able to answer without the agent.
+
+Here's a small example you can reproduce in this repo:
+
+> `/skill:teach` Walk me through the parcel fixture. Why does the command print `Parcel 42` locally but fail for the person who receives the archive?
+
+![The local command reads label.txt. npm pack succeeds but excludes that template, so the recipient sees ENOENT. Including both files restores Parcel 42.](docs/assets/parcel-lesson.svg)
+
+The [command](tests/fixtures/parcel/source/label.mjs) needs a template sitting next to it. The [package manifest](tests/fixtures/parcel/source/package.json) only ships the script. `npm pack` did exactly what I told it to do.
+
+**What would you test before shipping the fix?**
+
+<details>
+<summary>My answer and the runnable check</summary>
+
+Unpack the archive outside the source tree and run the recipient's command there. Then include the missing template, pack again and repeat. That second run tells me whether the proposed fix actually explains the failure.
+
+```bash
+node --test tests/parcel.test.mjs
+```
+
+The [test](tests/parcel.test.mjs) works offline in temporary directories. This is why I keep [`prove-outcome`](skills/prove-outcome/SKILL.md) around: it reminds me to test what the next person receives.
+
+</details>
+
+### What I reach for while working
+
+| When I need to… | What I use and why |
 | --- | --- |
-| **Scout** | Trace the entry point and return exact file and line references. |
-| **Researcher** | Check primary sources and flag conflicts or gaps. |
-| **Planner** | Propose ordered changes and a way to verify each one. |
-| **Worker** | Make a scoped change and report the actual diff and checks. |
-| **Reviewer** | Inspect the brief and diff independently, then report findings and coverage gaps. |
+| Follow a call through unfamiliar code | [Pi Lens](https://www.npmjs.com/package/pi-lens) for definitions, references and diagnostics. AST search finds a code pattern even when the formatting changes. |
+| Investigate a bug | [Diagnose](skills/diagnose/SKILL.md) to reproduce it, narrow it down and leave a regression check. |
+| Research a decision | [Web Access with Exa](docs/operations/initialize-packages.md) for public sources. [`/deep-research`](pi/agent/prompts/deep-research.md) when I want to keep the evidence. |
+| Ask a side question | [`/btw:ask`](docs/guides/side-questions.md) for a read-only tangent without sending another writer into the checkout. |
+| Keep a long test run out of the conversation | [Background Tasks](https://www.npmjs.com/package/pi-background-tasks) for named commands, bounded logs and a completion notice. |
+| Run two changes in parallel | [Git worktrees](docs/guides/pi-harness-workflow-manual.md#worktrees) so each writer has its own files and index. I use `piwt` when starting from a terminal. |
+| Review a change myself | [`hunk diff`](docs/guides/hunk.md) for the whole patch, including untracked files, with room for inline notes. |
+| Keep things small | [Ponytail](https://www.npmjs.com/package/@dietrichgebert/ponytail) on `lite` for simpler implementations. [Caveman](skills/caveman/SKILL.md) when I want shorter answers. |
+| Work directly in a terminal | [Open TUI and neon-sakura](docs/operations/open-tui-local-setup.md) for the editor, footer and palette. T3 still owns my daily workspace. |
 
-Only the worker can edit. Run independent readers together and give concurrent
-workers separate Git worktrees. The parent integrates and verifies their work.
-Fresh installs use GPT-6.3 Astra for the parent and Kimi K3.1 Pro for these
-roles. Existing parent preferences stay local.
+## What earns a place in my harness
 
-> Try it: “Ask a scout to trace how the installer selects packages. Return
-> the entry point, file paths and line ranges. Don’t edit anything.”
+I start with a problem I've hit more than once. If a prompt solves it, I keep the prompt. If a mistake would let two agents edit the same files or send a task to the wrong machine, I want a guard I can test.
 
-[Subagent workflow](docs/guides/pi-harness-workflow-manual.md#pi-subagents) · [Kimi setup](docs/guides/kimi.md) · [Delegation policy](pi/agent/AGENTS.md)
+For example, two machines can advertise the same provider ID. The [delegation guard](pi/agent/extensions/daily/policy.mjs) matches the provider to the machine Pi asked about. The [regression test](tests/daily.test.mjs) deliberately lets the replies arrive out of order. That's the kind of behavior I want in Git rather than in my memory.
 
-## Delegation between machines
+The other half of parallel work is cleanup. In a recent audit, three relatively young worktrees were clean copies of a merged change. A much older one still had edits I couldn't find upstream. I check the branch, local changes, ignored files and active threads before removing a worktree. Age tells me where to look, not what to delete.
 
-Already have a checkout? [Open the existing folder or find past conversations](docs/guides/pi-harness-workflow-manual.md#find-existing-work)
-on the machine where the agent ran. You don't need to clone the repo to read a thread.
+I keep one writer per checkout, one owner for each tool category and a way back out of every install. The [decision log](docs/decisions/README.md) records the tradeoffs. The [trial records](docs/history/README.md) keep the failures too.
 
-![Example pair of hosts: client access and directional delegation links are separate.](docs/assets/pi-harness-architecture.svg)
+<details>
+<summary>Before T3 Code: my old cmux workspace</summary>
 
-| If you want to… | In T3 Code… |
-| --- | --- |
-| Start on Linux | Select the Ubuntu environment and open a Pi thread there. Its Kimi subagents work on Ubuntu too. |
-| Run lengthy builds or Linux tests while editing on Mac | Delegate the exact revision to **x1-dev**. |
-| Verify CUDA behavior | Use **homelab** after checking GPU availability and service load. |
-| Finish the same change on Linux | Choose **Continue on another machine**. The thread and edits move to a new worktree; the source becomes read-only. |
+![Historical screenshot of Pi starting in cmux beside the rendered repository documentation.](docs/assets/pi-harness-workspace.png)
 
-The [T3 orchestration skill](skills/t3-orchestration/SKILL.md) routes research,
-implementation, review and checks to full threads here or on a trusted machine.
-Links are directional. See [link permissions, example request and handoff](docs/guides/pi-harness-workflow-manual.md#delegation-between-machines).
+I kept the screenshot because it shows where this started. The [cmux runbooks](docs/operations/README.md), shared browser service and dynamic workflow template are historical. The current profile excludes `pi-observability`. [ADR 0017](docs/decisions/0017-t3-daily.md) explains the switch.
 
-## Phone access: Tailscale and T3 Connect
-
-![Tailscale HTTPS is the preferred phone route. T3 Connect provides backup access and delivers background notifications from the host.](docs/assets/t3-access.svg)
-
-I prefer **Tailscale HTTPS** for private access and use **T3 Connect** for
-backup and push. Both routes reach the same thread. Switching routes doesn't
-move code or give agents permission to work on another host. A Tailscale
-route discovered through Connect may still need Connect to sign in; pair it
-directly before relying on it independently.
-
-[Phone setup and route checks](docs/guides/mobile-access.md) · [T3 Code remote access](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md)
-
-**Verification status:** The [release record](docs/history/2026-12-16-portable-pi-acceptance.md)
-covers Mac and Linux publication checks, a live Kimi reviewer, browser navigation
-and inline HTML. [Post-merge checks](docs/history/2026-12-16-portable-pi-acceptance.md#post-merge-observations)
-confirmed readable imports on two Linux environments and host-side Connect
-and activity publishing on three machines. The [three-machine rollout](docs/history/2026-12-17-t3-rollout.md)
-verified six directed links and live Codex tasks from the Mac to both Linux
-hosts. Nested Pi delegation, thread handoff, native desktop control, phone
-steering, fallback, push delivery and reconnect remain **Untested** end to end.
-
-**Deprecated here:** cmux, the shared browser service, the dynamic workflow
-template and `pi-observability`. T3 Code owns daily work. Open TUI and `piwt`
-remain available for terminal use. The tmux installer and template are removed.
-If `~/.tmux.conf` links to the [old template](https://github.com/Hong-yiii/pi_harness_setup/blob/e45e28b/terminal/tmux/tmux.conf),
-save a standalone copy before updating that checkout.
-The [former runbooks](docs/operations/README.md), [trial records](docs/history/README.md)
-and [decision history](docs/decisions/0017-t3-daily.md) remain available.
+</details>
 
 ## Quick start
 
-These steps configure Pi on the machine where you want it to run. They don't
-install T3 Code, link machines or change network access. Pi `1.10.0` requires
-Node `>=22.19.0`. For an existing installation, read the [runtime migration](docs/operations/shared-harness-sync.md#runtime-migration) first.
+Start with **one machine**. You can try the Pi setup without a homelab, machine links or phone access. These commands don't install T3 Code or change your network.
+
+For a fresh setup, use Node `>=22.19.0` and a user-writable npm prefix. For an existing install, read the [runtime migration](docs/operations/shared-harness-sync.md#runtime-migration) first. If `~/.tmux.conf` links to the [removed template](https://github.com/Hong-yiii/pi_harness_setup/blob/e45e28b/terminal/tmux/tmux.conf), save a standalone copy before updating that checkout.
 
 ```bash
 git clone https://github.com/Hong-yiii/pi_harness_setup.git
@@ -105,55 +213,14 @@ node scripts/apply-pi-setup.mjs --check
 ```
 
 > [!CAUTION]
-> Preview first. Exit 1 with `DRIFT:` is expected before first publication;
-> an exception is not. Review every `RETIRE` path: applying moves matching
-> files out of discovery even if you installed or edited them yourself.
+> The last command previews changes. Exit 1 with `DRIFT:` is expected before first publication; an exception isn't. Review every `RETIRE` path. Applying moves matching files out of discovery even if you edited them yourself.
 
-Follow [validate and apply](docs/operations/shared-harness-sync.md#validate-and-apply)
-in the environment T3 Code uses to launch Pi. The installer backs up managed
-changes and preserves unrelated settings. Verify the result in a fresh thread.
-Repeat on each host; pulling Git alone doesn't publish the harness.
+Follow [validate and apply](docs/operations/shared-harness-sync.md#validate-and-apply), then start a fresh Pi thread in T3 and try the [first project walkthrough](docs/getting-started/first-real-project.md). Repeat on each host. Pulling Git doesn't publish the harness. Keep credentials, browser profiles and sessions local.
 
-[Mac setup](docs/getting-started/bootstrap.md) · [Ubuntu x86_64 setup](docs/operations/ubuntu-homelab-setup.md) · [Recovery](docs/operations/shared-harness-sync.md) · [Standalone worktrees](docs/guides/pi-harness-workflow-manual.md#worktrees)
+[Mac setup](docs/getting-started/bootstrap.md) · [Ubuntu x86_64](docs/operations/ubuntu-homelab-setup.md) · [Kimi setup](docs/guides/kimi.md) · [Mobile setup](docs/guides/mobile-access.md) · [All docs](docs/README.md)
 
-## What this repo manages
+### Inside the repo
 
-| Path | Contents |
-| --- | --- |
-| [Pi profile](pi/package-profiles/lean-default.json) | Exact runtime and package pins, resource filters and selected skills. |
-| [Pi assets](pi/agent/) | Agent roles, prompts, guidance and extensions that check tool and delegation boundaries. |
-| [Skills](skills/) | Shared skill sources published to `~/.agents/skills`. |
-| [Scripts](scripts/) | Host setup, publication, drift checks and validation. |
-| [Terminal](terminal/) | Optional `piwt` helper, terminal templates and legacy configuration. |
-| [Automation](automation/) | Explicit scripts and evaluations, never loaded into ordinary Pi threads. |
+[Package pins](pi/package-profiles/lean-default.json) · [Pi agents, prompts and extensions](pi/agent/) · [Shared skills](skills/) · [Setup and recovery scripts](scripts/) · [Terminal helpers](terminal/) · [Explicit automation](automation/)
 
-<details>
-<summary>Pi tools and their responsibilities</summary>
-
-| Surface | Owner | Boundary |
-| --- | --- | --- |
-| Subagents | `pi-subagents` | Fresh Kimi leaves, parallel tasks and chains. |
-| Orchestration | T3 Code | Full threads, provider choice and linked machines. |
-| Public research | `pi-web-access` | Exa search and direct fetch, no browser cookies. |
-| Code exploration | `pi-lens` | Code navigation and diagnostics. |
-| Terminal status and palette | `pi-open-tui` + `awesome-pi-themes` | Pi terminal only, neon-sakura theme. |
-| Side questions | `pi-btw` | Prefer read-only `/btw:ask` while the parent works. |
-| Background commands | `pi-background-tasks` | Long-running commands and completion notifications. |
-| Implementation style | `@dietrichgebert/ponytail` | `lite`, not an orchestrator. |
-| Parallel edits | Native Git worktrees | One writer per checkout. |
-
-See [package installation](docs/operations/initialize-packages.md) and the [worktree decision](docs/decisions/0010-use-native-worktrees-for-pr-lanes.md).
-
-</details>
-
-## Maintaining the harness
-
-Start with [CONTEXT.md](CONTEXT.md) and the [current plan](docs/current-plan.md).
-Review changes in batches: name the owner, trust boundary, rollback and
-smoke test. Record durable choices in [decisions](docs/decisions/README.md),
-research in [reference](docs/reference/README.md), results in [history](docs/history/README.md)
-and open questions in [scratchpad.md](scratchpad.md).
-
-Coding agents should read [AGENTS.md](AGENTS.md) first. Keep credentials,
-browser data, local `.pi/` and `.pi-subagents/` state, session logs and
-generated package trees out of Git.
+For changes to the harness, start with [the mental model](CONTEXT.md) and [current plan](docs/current-plan.md). Coding agents should read [AGENTS.md](AGENTS.md) first.

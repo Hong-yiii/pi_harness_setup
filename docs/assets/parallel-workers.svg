@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="328" viewBox="0 0 920 328" role="img" aria-labelledby="title desc">
+  <title id="title">Two simultaneous edits, one deliberate choice</title>
+  <desc id="desc">After a scout, two workers write lane.txt in different Git worktrees. They return different patches, each valid against the same clean checkout. The parent applies one and checks the file. Pi used a synthetic provider for this test.</desc>
+  <style>
+    text { font: 21px system-ui, sans-serif; fill: #edf2ff }
+    .cap { font: bold 17px monospace; letter-spacing: 1px; fill: #c4cbe6 }
+    .head { font-size: 24px; font-weight: 700 }
+    .code { font: bold 21px monospace }
+  </style>
+  <rect width="920" height="328" rx="18" fill="#101329"/>
+  <text x="28" y="39" class="cap">PI TEST  /  SCRIPTED MODEL</text>
+  <text x="890" y="39" class="cap" text-anchor="end" style="fill:#ffca8d">ONE WRITER PER WORKTREE</text>
+  <g stroke-width="3" fill="none">
+    <path d="M55 188H188Q212 188 212 164V134Q212 115 235 115H632Q655 115 655 134V164Q655 188 679 188H855" stroke="#73ffe3"/>
+    <path d="M188 188Q212 188 212 212V239Q212 260 235 260H631Q655 260 655 239V212Q655 188 679 188" stroke="#c5a4ff"/>
+    <path d="M679 188H855" stroke="#ff94b9"/>
+    <circle cx="55" cy="188" r="9" fill="#101329" stroke="#73ffe3"/>
+    <circle cx="710" cy="188" r="9" fill="#101329" stroke="#ff94b9"/>
+    <circle cx="855" cy="188" r="9" fill="#ff94b9" stroke="#ff94b9"/>
+  </g>
+  <text class="head" x="28" y="158">Scout</text>
+  <text x="28" y="230">Clean tree</text>
+  <rect x="262" y="63" width="344" height="106" rx="12" fill="#102e38" stroke="#42978d"/>
+  <rect x="262" y="207" width="344" height="106" rx="12" fill="#282242" stroke="#8065b3"/>
+  <text x="286" y="102" class="head">Worker A</text><text x="580" y="102" text-anchor="end">lane.txt</text>
+  <text x="286" y="141" class="code" style="fill:#73ffe3">+ fixture-lane-1</text>
+  <text x="286" y="246" class="head">Worker B</text><text x="580" y="246" text-anchor="end">lane.txt</text>
+  <text x="286" y="285" class="code" style="fill:#d4baff">+ fixture-lane-2</text>
+  <text class="head" x="692" y="125">Parent</text>
+  <text x="692" y="158">Check both</text>
+  <text x="692" y="230">Apply one</text>
+  <text x="692" y="260">Read it back</text>
+</svg>
