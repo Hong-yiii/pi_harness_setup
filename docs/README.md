@@ -1,8 +1,8 @@
 # Documentation
 
 Start in **T3 Code**. Pick the machine and checkout for a Pi thread, then
-decide whether to work directly, ask a Kimi subagent or delegate a check to
-another machine. The cmux workflow is deprecated in this harness; its
+decide whether to work directly, fan out Kimi leaves or delegate a full
+thread locally or on another machine. The cmux workflow is deprecated in this harness; its
 [history](history/README.md) explains the [switch to T3 Code](decisions/0017-t3-daily.md).
 
 ## Start Here

@@ -22,14 +22,30 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
-## Follow-up review — environment and installer defaults
+## Decided · native fan-out and T3 orchestration cutover
 
-Decided for this PR, not live publication. Keep the browser service, cmux
+Approved for the next build: replace the foreground-only / Codex-specialist
+policy below. Pi owns local Kimi leaves (including native async batches and
+isolated writers); T3 owns full sessions, same-host and linked delegation.
+Keep per-environment provider discovery. Publish the parent skill, prompts,
+model/role checks and tests together. No compatibility switch or new runner.
+
+Use a disposable home to check discovery, child authority, parallel execution,
+patch integration and failed launches. After merge follow [shared sync](operations/shared-harness-sync.md)
+on each host. Full Access for trusted Mac, x1-dev and homelab threads and links
+is a separate operator cutover, not a sandbox or an installer action. Test
+both directions and a delegated Pi fan-out before claiming deployment. Live
+linked work: **Untested**. Revoke trial links and restore the preceding managed
+release if needed. See [ADR 0018](decisions/0018-t3-orchestration.md).
+
+## Prior review — environment and installer defaults
+
+Decided for the preceding build, not live publication. Keep the browser service, cmux
 trial, original package profile and dynamic workflow settings as historical
 material only. Retain Open TUI for terminal status and `piwt` for standalone
 worktrees. No changes to running services, listener settings or credentials.
 
-**Decided · delegation.** Bind the [Pi specialist check](../pi/agent/extensions/daily/policy.mjs)
+**Decided · delegation.** Bind the [Pi provider check](../pi/agent/extensions/daily/policy.mjs)
 to the environment as well as the provider. In a local synthetic check at
 `e45e28b`, a request before discovery was blocked. After discovery on A,
 Pi accepted the same provider ID for both A and B. No task was sent to T3;
@@ -111,7 +127,8 @@ live T3 service test. Preview retired paths on first install. See
 
 ## Validation and history
 
-See [ADR 0017](decisions/0017-t3-daily.md) for the decision,
+See [ADR 0018](decisions/0018-t3-orchestration.md) for current delegation,
+[ADR 0017](decisions/0017-t3-daily.md) for the base profile,
 [package evidence](operations/initialize-packages.md) for the released
 contracts and [shared sync](operations/shared-harness-sync.md) for installation
 and recovery. The [prior plan](https://github.com/Hong-yiii/pi_harness_setup/blob/c37fcd2/docs/current-plan.md)

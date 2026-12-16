@@ -9,7 +9,7 @@ Seven skills are pinned from `mattpocock/skills` at commit
 renamed or removed several selected skills. Review upstream changes deliberately
 before refreshing them.
 
-The same ten repo skills are published on Mac and Linux. The shared package
+The same eleven repo skills are published on Mac and Linux. The shared package
 profile additionally enables `pi-btw@0.8.0`'s bundled `btw` skill; it remains in
 the installed package, not a duplicated source copy here. Use `/btw:ask` for
 read-only side questions while main works. Check discovery with the shared-sync
@@ -17,6 +17,7 @@ operation; pulling the repository alone does not publish resources.
 
 Local additions:
 
+- [t3-orchestration](t3-orchestration/SKILL.md): parent routing across local providers and trusted linked machines. The local `diagnose` and `handoff` adaptations point here for host-specific tasks.
 - `teach`: manual teaching and review with [inline T3 Code delivery](teach/references/artifact-delivery.md).
 - `prove-outcome`: check what the caller actually receives.
 - `correct-pattern`: manual review of recurring or costly mistakes.

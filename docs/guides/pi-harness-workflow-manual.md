@@ -15,10 +15,17 @@ You don't need a second machine, a terminal multiplexer or a phone to start.
 
 ## Pi subagents
 
-Use a child for a question with a clear stopping point. Each `subagent({agent, task})`
-call runs one [Kimi](kimi.md) role in the foreground on the Pi host. It starts
-fresh: include the goal, scope, constraints, evidence required and when to stop.
-Children don't inherit the parent's skills or delegate further.
+Use `subagent({agent, task})` for one [Kimi](kimi.md) leaf on the current
+Pi host. Each starts fresh: include goal, scope, constraints, evidence and when
+to stop. Leaves don't inherit skills or delegate. For a full session on the
+same host or another machine, use [T3 orchestration](../../skills/t3-orchestration/SKILL.md).
+A T3 Pi child can itself fan out when the brief allows it.
+
+For parallel work use **one** `subagent({tasks: [{agent, task}, …], async: true})`,
+not simultaneous foreground calls. Use `chain` for ordered steps. A later
+single step can omit `task` to receive `{previous}`. Continue independent work
+until native completion. Use `action: "status"` with the run ID for recovery,
+not polling; `action: "stop"` cancels. Check each child, not just the receipt.
 
 | Role | Evidence to check before advancing |
 | --- | --- |
@@ -30,8 +37,13 @@ Children don't inherit the parent's skills or delegate further.
 
 The read-only roles can read and search files, but have no shell. Only the
 researcher adds web tools. Only the worker gets edit, write and bash. Record
-the starting diff and let the worker run alone. Give the reviewer the original
-brief and the actual diff, not just the worker's summary.
+the starting diff. A single foreground worker can edit the current checkout
+alone. Async workers and batches containing workers use native Git worktrees
+per child. Start clean, including untracked files. A worktree is not a sandbox:
+`node_modules` may link to the original. Don't install into a shared link.
+Changes return as patches or retained commits, not automatic merges. Later
+chain steps get text, not earlier worktree edits. Inspect and integrate the
+changes before asking a reviewer to check the actual diff against the brief.
 
 Use `/scout-and-plan` to stop at a plan. `/implement` includes implementation.
 `/implement-and-review` requires independent review of the actual changes.
@@ -62,7 +74,7 @@ originals local. Recheck the diff and tests before continuing imported work.
 
 ## Delegation between machines
 
-**Untested on this Mac/homelab pair.** These steps follow T3 Code's
+**Untested across the three live hosts.** These steps follow T3 Code's
 [linked environments documentation](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md#link-another-environment)
 and the [Pi delegation policy](../../pi/agent/AGENTS.md).
 
@@ -72,31 +84,26 @@ subagents use that checkout. [Publish the profile](../operations/shared-harness-
 and authenticate on that host separately. Selecting a host in your client
 doesn't grant an agent on the Mac permission to delegate to it.
 
-![Client access and the optional one-way agent link are separate.](../assets/pi-harness-architecture.svg)
+![Example pair: client access and the two directional links are separate.](../assets/pi-harness-architecture.svg)
 
-**Delegate a check** if the parent thread should stay on the Mac:
+**Delegate work** to keep the parent here. After [operator setup](../operations/shared-harness-sync.md#t3-cutover),
+Pi can choose any already trusted direct destination. Prefer x1-dev for Linux
+checks, long jobs and heavy builds; Mac for interactive or macOS work; homelab
+only for its RTX 2080 / CUDA or resident services, not spare compute.
 
-1. On the source machine, open **Settings → Environments → Linked environments
-   → Link** or use T3's link card. Confirm the destination privately. Links
-   are directional. **Read only** permits inspection, not task launches;
-   choose **Supervised** for delegation with approvals. Never paste a pairing
-   code into chat.
-2. Name the destination, project and exact observation. This harness limits
-   T3 delegates to read-only Codex specialists, even across machines. It
-   doesn't send a Kimi worker or copy your local diff to the other checkout.
-3. Check capabilities on the target environment and use its Codex provider
-   and project for the [specialist request](#research-and-ui-specialists).
-   The [Pi guard](../../pi/agent/extensions/daily/policy.mjs) matches provider IDs
-   to the environment requested during discovery. Omit both environment IDs
-   for local tasks. T3 still controls actual permissions.
-   Require evidence from that target. If the link, provider or tool is
-   missing, report the blocker rather than checking a different machine.
+1. Use `t3_environment_links` and confirm the destination project. Check load
+   before substantial work. Don't assume the target has the parent's edits.
+2. Use `orchestrator_capabilities` and `delegate_task` with the same environment
+   and explicit runnable driver/provider pair. Omit the environment for both
+   local calls. T3 owns actual access. Use isolated worktrees for independent
+   writers. Include authorization for further delegation and Git as appropriate.
+3. Follow T3's next instruction; don't poll. Check the actual host, revision,
+   results and returned changes. Stop dependent work on mismatches.
 
-Example from the Mac, with a page already running on Ubuntu:
-
-> On the linked Ubuntu homelab, ask a browser specialist to open the project's
-> existing preview at the URL I supplied. Report the visible heading and build
-> ID, then stop. Don't start a server, edit files or substitute a Mac preview.
+> On x1-dev, check that the clean checkout matches the supplied SHA. Ask two
+> local Kimi scouts to trace the test entry points in parallel. Run the Linux
+> tests there and report the revision, observations, commands and failures.
+> Don't change system packages, commit or push.
 
 **Move the thread** if you want to continue the same work elsewhere. Finish
 or stop children, review the files that will travel, then choose
@@ -115,16 +122,11 @@ including the URLs already checked. Collapse mirrored sources. Do not repeat
 queries on both services. `/deep-research` retains notes. `/skill:teach` is
 manual and disposable. Both use the [inline recipe](../../skills/teach/references/artifact-delivery.md).
 
-Before a specialist, call `orchestrator_capabilities`. Require a runnable
-Codex instance. Use T3 `delegate_task` with explicit driver and provider ID,
-role research or test, and a title beginning `[browser]`, `[desktop]` or
-`[native-search]`. For a linked host, use its `environmentId` for the
-capability check and `target.environmentId` in the task. Specify target,
-allowable actions, evidence and stop condition. Require the actual desktop
-capability for native apps. Follow T3's next instruction and retain pending
-status until terminal evidence arrives. Stop at missing tools or access.
-[Global instructions](../../pi/agent/AGENTS.md) give the exact contract.
-No connector installation or CLI substitution.
+Codex native search can start alongside Pi researchers; there is no gap
+prerequisite or title tag. Use the same [orchestration skill](../../skills/t3-orchestration/SKILL.md)
+for review, implementation or UI work. Give the target, allowable actions,
+evidence and stopping point. A browser isn't proof of native desktop control.
+Report unavailable access; don't silently switch providers or controllers.
 
 ## Current Lean Profile
 
@@ -158,11 +160,11 @@ Explicitly out for now:
 
 | Situation | Use | Avoid |
 | --- | --- | --- |
-| Broad research or package comparison | `pi-web-access`, researcher subagents, notes in `docs/reference/` | Ponytail full/ultra narrowing the exploration too early |
+| Broad research or package comparison | `pi-web-access`, researcher subagents, T3 Codex search, notes in `docs/reference/` | Ponytail full/ultra narrowing the exploration too early |
 | Understanding a codebase | `rg`, `pi-lens`, scout subagent | Installing read/edit replacement packages before `pi-lens` is understood |
 | Risky change | `/plan`, review gate, small worktree | Editing main branch directly while uncertain |
 | Independent implementation lane | native Git worktree, optionally created with `piwt` | Starting Pi in the root checkout or stacking worktree managers |
-| Second opinion or code review | `pi-subagents` reviewer/scout/planner roles | Huge vague subagent tasks with no cap |
+| Second opinion or code review | Kimi reviewer or independent T3 thread | Huge vague subagent tasks with no cap |
 | Repeated loop with routing or evals | explicit code under `automation/` | Ambient workflow triggers in normal sessions |
 | Small implementation/review cleanup | Ponytail `lite` | Ponytail during open-ended research if it becomes too terse |
 | Long-running command | background task, then `/tasks` or bounded logs | Blocking the main conversation or polling constantly |
@@ -178,13 +180,13 @@ and outputs should be deterministic and reviewable. It lives under
 
 Rule of thumb:
 
-- If you want a second pair of eyes, use `pi-subagents`.
+- Use Pi leaves for a fresh local view or T3 for a different provider, host or full thread.
 - If you can write the inputs, stop conditions, and scoring rule, build an explicit runner under `automation/`.
 - Do not install an orchestrator because one task happens to contain several steps.
 
 ## Worktrees
 
-Worktrees are mandatory for parallel workflows. Use them when:
+Worktrees are mandatory for concurrent writers. Use them when:
 
 - two agents may edit the same project independently,
 - you want to try a branch without dirtying the main checkout,
@@ -257,6 +259,7 @@ phone. This does not move the thread or authorize cross-machine delegation.
 The [shared profile](../../pi/package-profiles/lean-default.json) selects the
 personal skills. BTW supplies its own skill and read-only `/btw:ask`.
 
+- **t3-orchestration** guides full thread delegation, host and provider choice, and result verification.
 - **prove-outcome** is discoverable when success at one step may conceal
   failure for the consumer. Use the caller's observation as evidence. This
   follows [Testing Library's guiding principles](https://github.com/testing-library/testing-library-docs/blob/d277da123215ea39ce91702282e8168cebb32e57/docs/guiding-principles.mdx).
@@ -265,7 +268,7 @@ personal skills. BTW supplies its own skill and read-only `/btw:ask`.
   neighbor. The method draws on Lauren Tan's [correct](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/correct/SKILL.md)
   and [Make it yours](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/09-make-it-yours.md).
 
-Both follow the current project's instructions and permissions. Ponytail
+All follow the current project's instructions and permissions. Ponytail
 stays at `lite`. Give children specific evidence requests. They inherit no
 personal skill catalog. Try the [independent reader exercise](../../tests/fixtures/parcel/README.md).
 

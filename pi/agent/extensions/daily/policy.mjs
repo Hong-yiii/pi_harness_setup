@@ -23,30 +23,50 @@ function taskData(result) {
 	return {};
 }
 
-function scopeChild(input) {
+function scopeChildren(input) {
 	if (input.action === "list" && only(input, ["action", "options"]) &&
 		only(input.options ?? {}, ["agentScope", "capabilities"]) &&
 		(input.options?.agentScope ?? "user") === "user") {
 		input.options = { agentScope: "user", capabilities: true };
-		return;
+		return [];
 	}
-	if (!roles.includes(input.agent) || !input.task?.trim() ||
-		!only(input, ["agent", "task", "async", "options"]) ||
-		(input.async !== undefined && input.async !== false) ||
+	if (["status", "stop"].includes(input.action) && input.id?.trim() && only(input, ["action", "id"])) return [];
+	const batch = input.tasks ?? input.chain;
+	const mode = ["tasks", "chain", "agent"].find(key => input[key] !== undefined);
+	if (!only(input, [mode, "task", "async", "worktree", "options"]) ||
 		!only(input.options ?? {}, ["context", "agentScope", "timeoutMs"]) ||
 		(input.options?.context ?? "fresh") !== "fresh" ||
-		(input.options?.agentScope ?? "user") !== "user")
-		return block("Use one managed Kimi role with {agent, task}, fresh foreground context and no overrides.");
-	input.async = false;
+		(input.options?.agentScope ?? "user") !== "user") return;
+
+	// Keep the package's structured workflow grammar, not caller-selected models or directories.
+	const children = [];
+	for (const step of batch ?? [{ agent: input.agent, task: input.task }]) {
+		if (step.parallel) {
+			if (!input.chain || !only(step, ["parallel"]) || !step.parallel.length ||
+				step.parallel.some(item => !only(item, ["agent", "task"]))) return;
+			children.push(...step.parallel);
+		} else {
+			if (!only(step, input.chain ? ["agent", "task", "as"] : ["agent", "task"])) return;
+			// A later sequential step may take the previous output as its entire brief.
+			if (input.chain && children.length && step.task === undefined) step.task = "{previous}";
+			children.push(step);
+		}
+	}
+	if (!children.length || children.some(child => !roles.includes(child.agent) || !child.task?.trim())) return;
+	input.async ??= Boolean(batch);
 	input.model = `${managedModel}:${thinking}`;
-	input.worktree = false;
+	// Native isolation is per child. Never leave an asynchronous writer in the parent's checkout.
+	const writes = children.some(child => child.agent === "worker");
+	input.worktree = Boolean(input.worktree || (writes && (batch || input.async)));
 	input.options = {
 		...input.options, context: "fresh", agentScope: "user",
-		acceptance: input.agent === "worker" ? "checked" : "attested",
+		// pi-subagents raises the attested floor to checked for declared writers in mixed batches.
+		acceptance: children.every(child => child.agent === "worker") ? "checked" : "attested",
 	};
+	return children;
 }
 
-// Match the foreground resolver's model inputs. Never pass a host model object
+// Match the resolver's model inputs. Never pass a host model object
 // (it can include headers) or the registry itself across this boundary.
 function modelSnapshot(ctx) {
 	const { provider, id } = ctx.model ?? {};
@@ -65,7 +85,7 @@ function modelSnapshot(ctx) {
 	};
 }
 
-function matchesRole(contract, input) {
+function matchesRole(contract, input, model) {
 	const { agent, tools, skills } = contract;
 	const expected = ["read", "grep", "find", "ls"];
 	const extensions = [];
@@ -78,7 +98,7 @@ function matchesRole(contract, input) {
 	// 0.90.0 also marks unknown session paths host_required. This guard
 	// checks launch authority without predicting the executor's session root.
 	return agent.source === "user" && agent.name === input.agent &&
-		contract.model === input.model && contract.thinking === thinking && contract.context === "fresh" &&
+		contract.model === model && contract.thinking === thinking && contract.context === "fresh" &&
 		!contract.diagnostics.some(d => d.code === "host_required" && !d.message.startsWith("No sessionRoot/sessionDir")) &&
 		contract.inheritSkills === false && contract.inheritGlobalContext === false &&
 		!skills.requested.length && tools.explicitAllowlist && !tools.fanoutAuthorized &&
@@ -88,82 +108,75 @@ function matchesRole(contract, input) {
 		isDeepStrictEqual(tools.configuredExtensions, extensions);
 }
 
-// One foreground worker per parent. Pi preflights sibling calls in source order.
 export default function daily(pi, resolveContract) {
 	webPolicy(pi);
-	let worker;
 	// Provider IDs are host-local. An omitted environment means this thread's host.
-	const codex = new Map();
+	const catalogs = new Map();
 	const pending = new Set();
 	let warned = false;
 	pi.on("session_start", () => {
-		worker = undefined;
-		codex.clear();
+		catalogs.clear();
 		pending.clear();
 		warned = false;
 	});
-	pi.on("tool_call", async ({ toolName, input, toolCallId }, ctx) => {
-		if (worker) return block("Wait for the foreground worker before taking another action.");
-		if (toolName === "subagent_launch") return block("Use one direct subagent call.");
+	pi.on("tool_call", async ({ toolName, input, toolCallId, parentToolCallId }, ctx) => {
+		// Structured batches emit this notification for each already preflighted child.
+		if (toolName === "subagent_launch" && !parentToolCallId) return block("Use subagent to launch work.");
 		if (toolName === "subagent") {
-			const rejected = scopeChild(input);
-			if (rejected) return rejected;
-			if (input.action === "list") return;
+			const children = scopeChildren(input);
+			if (!children) return block("Use managed Kimi roles with fresh context, tasks or chain, without overrides.");
+			if (!children.length) return;
 			try {
 				const snapshot = modelSnapshot(ctx);
 				if (!snapshot) return block("Cannot verify the managed Kimi model and Pi medium thinking on this host.");
-				const result = await resolveContract({
-					...snapshot,
-					agent: input.agent, task: input.task, cwd: ctx.cwd,
-					model: input.model, context: "fresh", agentScope: "user",
-					projectTrusted: ctx.isProjectTrusted(),
-					parentSessionId: ctx.sessionManager.getSessionId(),
-				});
-				if (!result.ok) return block(result.message);
-				if (!matchesRole(result.contract, input))
-					return block("Child contract drift. Check model, scope, role, project overrides, tools and skill inheritance.");
+				for (const child of children) {
+					const result = await resolveContract({
+						...snapshot,
+						agent: child.agent, task: child.task, cwd: ctx.cwd,
+						model: input.model, context: "fresh", agentScope: "user",
+						projectTrusted: ctx.isProjectTrusted(),
+						parentSessionId: ctx.sessionManager.getSessionId(),
+					});
+					if (!result.ok) return block(result.message);
+					if (!matchesRole(result.contract, child, input.model))
+						return block("Child contract drift. Check model, scope, role, project overrides, tools and skill inheritance.");
+				}
 			} catch {
 				return block("Cannot verify the child launch contract. Check the host model registry and role settings.");
 			}
-			if (input.agent === "worker") {
+			if (input.agent === "worker" && !input.worktree) {
 				const message = ctx.sessionManager.getBranch().findLast(e =>
 					e.type === "message" && e.message.role === "assistant")?.message;
 				const calls = message?.content.filter(item => item.type === "toolCall");
 				if (calls?.length !== 1 || calls[0].id !== toolCallId)
 					return block("Launch the worker alone in a single tool turn. Supply the starting diff.");
-				worker = toolCallId;
 			}
 		}
 		if (named(toolName, "orchestrator_capabilities")) {
 			const { environmentId } = input;
 			if (environmentId !== undefined && !environmentId?.trim())
 				return block("Specify the linked environment ID or omit it for the local host.");
-			codex.set(environmentId, { toolCallId, providers: new Set() });
+			catalogs.set(environmentId, { toolCallId, providers: new Map() });
 		}
 		if (named(toolName, "delegate_task")) {
-			const discovery = codex.get(input.target?.environmentId);
-			if (input.target?.driverKind !== "codex" || !discovery?.providers.has(input.target.providerInstanceId) ||
-				!input.target.providerInstanceId?.trim() || !input.task?.trim() ||
-				!/^\[(browser|desktop|native-search)\] .+/.test(input.title ?? "") ||
-				!["research", "test"].includes(input.role) || input.isolation === "worktree")
-				return block("Check orchestrator_capabilities for the same environment first. Use an explicit Codex specialist and the specialist brief in AGENTS.md.");
-			input.task = "Read-only specialist. No code edits, new agents, alternate tools or providers. " +
-				"Confirm the requested capability and target before acting. Report observed evidence or a blocker.\n" +
-				input.title + "\n" + input.task;
+			const { environmentId, providerInstanceId, driverKind } = input.target ?? {};
+			if (!input.task?.trim() || !driverKind?.trim() || !providerInstanceId?.trim() ||
+				catalogs.get(environmentId)?.providers.get(providerInstanceId) !== driverKind)
+				return block("Use an explicit runnable driver and provider from orchestrator_capabilities for this environment.");
 		}
 	});
 	pi.on("tool_execution_end", ({ toolName, toolCallId, isError, result }) => {
-		if (worker === toolCallId) worker = undefined;
 		if (named(toolName, "orchestrator_capabilities")) {
 			// Pi finalizes calls in completion order, without the original arguments.
-			const discovery = [...codex.values()].find(d => d.toolCallId === toolCallId);
+			const discovery = [...catalogs.values()].find(d => d.toolCallId === toolCallId);
 			if (!discovery) return;
 			delete discovery.toolCallId;
-			const providers = taskData(result).providers;
+			const { providers, inheritedProviderInstanceId } = taskData(result);
 			if (!isError && Array.isArray(providers)) {
 				for (const p of providers) {
-					if (p?.driverKind === "codex" && p.canRunChildTask === true && p.canRunCrossProviderChildTask === true)
-						discovery.providers.add(p.providerInstanceId);
+					if (p?.canRunChildTask === true &&
+						(p.providerInstanceId === inheritedProviderInstanceId || p.canRunCrossProviderChildTask === true))
+						discovery.providers.set(p.providerInstanceId, p.driverKind);
 				}
 			}
 			return;
@@ -181,8 +194,8 @@ export default function daily(pi, resolveContract) {
 		warned = true;
 		return {
 			entries: [...event.entries, {
-				type: "custom_message", customType: "specialist-pending", display: true,
-				content: "Specialist work is outstanding. Follow the T3 next instruction. Leave the result pending until terminal evidence arrives.",
+				type: "custom_message", customType: "t3-pending", display: true,
+				content: "T3 work is outstanding. Follow the T3 next instruction. Leave the result pending until terminal evidence arrives.",
 			}],
 			continue: event.continue,
 		};

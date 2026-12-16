@@ -103,7 +103,7 @@ For each unit, cover exactly this:
    - `reviewer`: adversarial review of design, validation, or simplicity;
 4. Keep child tasks read-only. If implementation is requested, do not launch a
    child writer from teach mode; switch to the normal implementation flow after
-   the teach/review unit. Use fresh Kimi roles and supply relevant excerpts. Do not let children teach the
+   the teach/review unit. Use fresh Kimi roles or `t3-orchestration` for an independent perspective. Supply relevant excerpts. Do not let children teach the
    lesson.
 5. The parent must personally read the load-bearing sources before teaching.
    Subagent agreement is not proof.

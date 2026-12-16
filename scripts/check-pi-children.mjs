@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const modules = resolve(process.argv[2] ?? "");
-if (!process.argv[2]) throw Error("Usage: check-pi-children.mjs <reviewed extension node_modules>");
+assert.ok(process.argv[2], "Usage: check-pi-children.mjs <reviewed extension node_modules>");
+const modules = resolve(process.argv[2]);
 const scratch = mkdtempSync(join(tmpdir(), "pi-native-children-"));
 const home = join(scratch, "home");
 const project = join(scratch, "unrelated-project");
@@ -27,15 +27,15 @@ try {
 		source: join(modules, name), skills: [], prompts: [],
 	}));
 	writeFileSync(join(agent, "settings.json"), JSON.stringify(settings));
-	const probe = join(home, "fixture.ts");
-	cpSync(join(root, "tests/fixtures/synthetic-provider.ts"), probe);
+	const probe = join(home, "fixture.js");
+	cpSync(join(root, "tests/fixtures/synthetic-provider.js"), probe);
 	const roles = ["scout", "planner", "reviewer", "researcher", "worker"];
 	const models = JSON.parse(readFileSync(join(agent, "models.json"))).providers["kimi-coding"].models;
 	// Use the managed effort map without loading the real provider endpoint.
 	const mapping = models.find(model => model.id === "k3.1-pro").thinkingLevelMap;
 	rmSync(join(agent, "models.json"));
 	const env = { MAPPING: JSON.stringify(mapping), HOME: home, TMPDIR: scratch, PATH: process.env.PATH, PI_OFFLINE: "1" };
-	function run(prompt, children = [], { report, modelId = "k3.1-pro" } = {}) {
+	function run(prompt, children = [], { report, batch, modelId = "k3.1-pro" } = {}) {
 		const dir = mkdtempSync(join(scratch, "launch-"));
 		const path = join(dir, "observed");
 		writeFileSync(path, "");
@@ -43,13 +43,13 @@ try {
 			"-e", probe, "-p", prompt], {
 			cwd: project, timeout: 90000,
 			env: { ...env, TMPDIR: dir, OBSERVED: path, ROLES: children.join(","),
-				MODEL_ID: modelId, REPORT: JSON.stringify(report) },
+				MODEL_ID: modelId, REPORT: JSON.stringify(report), BATCH: batch },
 		});
 		const events = readFileSync(path, "utf8").trim().split("\n").map(line => JSON.parse(line));
 		// The full acceptance ledger lives in per-child metadata, even on tool failure.
 		const metadata = readdirSync(dir, { recursive: true }).filter(name => name.endsWith("_meta.json"))
 			.map(name => JSON.parse(readFileSync(join(dir, name))));
-		return { events, metadata };
+		return { events, metadata, dir };
 	}
 
 	const { events: log, metadata } = run("Run the local test cases.", roles);
@@ -60,6 +60,8 @@ try {
 	const manualBody = body("correct-pattern");
 	assert.equal(prompt.split("<name>prove-outcome</name>").length, 2);
 	assert.ok(prompt.includes(join(shared, "prove-outcome/SKILL.md")));
+	assert.ok(prompt.includes(join(shared, "t3-orchestration/SKILL.md")));
+	assert.ok(!prompt.includes(body("t3-orchestration")));
 	assert.ok(prompt.includes("Use when a green check"));
 	assert.ok(!prompt.includes("correct-pattern"));
 	for (const text of [automaticBody, manualBody]) {
@@ -136,10 +138,46 @@ try {
 		const index = checks.find(c => c.id === "no-staged-files");
 		assert.equal(index.status, staged ? "failed" : "passed");
 		assert.deepEqual(checks.filter(c => c.status === "failed").map(c => c.id), staged ? ["no-staged-files"] : []);
-		if (staged) assert.match(index.message, /Staged files present: A  label\.txt$/);
+		if (staged) assert.match(index.message, /Staged files present: A {2}label\.txt$/);
 		assert.equal(exec("git", "status", "--short"), before);
 		assert.equal(exec("git", "diff", "--cached", "--name-only"), staged ? "label.txt\n" : "");
 		console.log("PASS worker", ledger.status, "host", index.id, index.status, index.message);
+	}
+	exec("git", "add", ".");
+	exec("git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture");
+	for (const batch of ["scout", "worker"]) {
+		const { events, dir, metadata } = run("Run a pair.", [batch], {
+			batch, report: { ...report, manualNotes: summary },
+		});
+		const results = events.filter(e => !e.prompt);
+		assert.ok(results.some(e => e.state === "complete"), JSON.stringify(results));
+		assert.deepEqual(results.filter(e => e.overlap).map(e => e.lane).sort(), ["fixture-lane-1", "fixture-lane-2"]);
+		const children = results.filter(e => e.provider);
+		assert.equal(children.length, batch === "worker" ? 5 : 2);
+		for (const child of children) {
+			assert.equal(child.provider, "kimi-coding");
+			assert.equal(child.model, "k3.1-pro");
+			assert.equal(child.thinking, "medium");
+			assert.equal(child.skills, false);
+			assert.ok(!child.tools.includes("subagent"));
+		}
+		assert.deepEqual(metadata.map(m => m.agent).sort(), batch === "worker" ? ["scout", "worker", "worker"] : ["scout", "scout"]);
+		for (const m of metadata) assert.equal(m.acceptance.status, m.agent === "worker" ? "checked" : "attested");
+		assert.equal(exec("git", "status", "--short"), "");
+		if (batch === "worker") {
+			// The read-only chain step also receives a worktree and an empty patch.
+			const patches = readdirSync(dir, { recursive: true })
+				.filter(path => path.endsWith(".patch") && readFileSync(join(dir, path)).length);
+			assert.equal(patches.length, 2);
+			const changes = patches.map(path => {
+				exec("git", "apply", "--check", join(dir, path));
+				return readFileSync(join(dir, path), "utf8").match(/^\+(fixture-lane-[12])$/m)?.[1];
+			});
+			assert.deepEqual([...changes].sort(), ["fixture-lane-1", "fixture-lane-2"]);
+			exec("git", "apply", join(dir, patches[0]));
+			assert.equal(readFileSync(join(project, "lane.txt"), "utf8"), changes[0] + "\n");
+		}
+		console.log("PASS native async", batch, "pair overlapped;", batch === "worker" ? "two applicable patches, one integrated" : "clean source");
 	}
 } finally {
 	rmSync(scratch, { recursive: true, force: true });

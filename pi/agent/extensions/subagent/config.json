@@ -6,6 +6,7 @@
   "autoResume": false,
   "defaultSubagentContext": "fresh",
   "maxSubagentDepth": 1,
+  "worktreeProvider": "native",
   "enableSlashCommands": false,
   "intercomBridge": { "mode": "off" },
   "scheduledRuns": { "enabled": false },

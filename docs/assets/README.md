@@ -3,7 +3,7 @@
 ## Current T3 Code diagrams
 
 - [Architecture](pi-harness-architecture.svg) shows client selection, Pi and
-  Kimi on each host, and the optional directional machine link. See the
+  Kimi on an example pair of hosts, and separate directional links. See the
   [workflow manual](../guides/pi-harness-workflow-manual.md#delegation-between-machines).
 - [Phone routes](t3-access.svg) distinguishes interactive access from push.
   See [mobile access](../guides/mobile-access.md) for upstream references and

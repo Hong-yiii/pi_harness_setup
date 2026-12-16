@@ -2,7 +2,7 @@
 
 # Pi Harness for T3 Code
 
-**One Pi setup for a Mac workstation and an Ubuntu homelab.**
+**One Pi setup for a Mac workstation, a Linux development machine and a homelab.**
 
 [![T3 Code](https://img.shields.io/badge/T3_Code-daily_workspace-66e4cf?style=flat-square)](https://github.com/pingdotgg/t3code) [![Pi 1.10.0](https://img.shields.io/badge/Pi-1.10.0-f06292?style=flat-square)](https://github.com/earendil-works/pi) [![Kimi](https://img.shields.io/badge/Kimi-5_subagent_roles-a78bfa?style=flat-square)](docs/guides/kimi.md) [![last commit](https://img.shields.io/github/last-commit/Hong-yiii/pi_harness_setup?style=flat-square&color=64748b)](https://github.com/Hong-yiii/pi_harness_setup/commits/main)
 
@@ -15,7 +15,7 @@
 I use [T3 Code](https://github.com/pingdotgg/t3code) to choose a machine,
 open a project, follow a thread and review results inline. [Pi](https://github.com/earendil-works/pi)
 runs in the selected Git worktree. This repo gives Pi the same tools, skills
-and agent roles on both hosts without copying credentials or live sessions.
+and agent roles across hosts without copying credentials or live sessions.
 
 One machine is enough. Start a Pi thread, confirm the branch and existing
 changes, then ask for a plan or a small edit. Add a second environment only
@@ -34,7 +34,8 @@ subagent a fresh brief with a goal, boundaries and a stopping point.
 | **Worker** | Make a scoped change and report the actual diff and checks. |
 | **Reviewer** | Inspect the brief and diff independently, then report findings and coverage gaps. |
 
-Only the worker can edit. The parent waits for it, then checks the result.
+Only the worker can edit. Run independent readers together and give concurrent
+workers separate Git worktrees. The parent integrates and verifies their work.
 Fresh installs use GPT-6.3 Astra for the parent and Kimi K3.1 Pro for these
 roles. Existing parent preferences stay local.
 
@@ -48,17 +49,18 @@ roles. Existing parent preferences stay local.
 Already have a checkout? [Open the existing folder or find past conversations](docs/guides/pi-harness-workflow-manual.md#find-existing-work)
 on the machine where the agent ran. You don't need to clone the repo to read a thread.
 
-![T3 Code can open either host directly. A separate Mac-to-Ubuntu link allows delegation or handoff. Each checkout has one writer.](docs/assets/pi-harness-architecture.svg)
+![Example pair of hosts: client access and directional delegation links are separate.](docs/assets/pi-harness-architecture.svg)
 
 | If you want to… | In T3 Code… |
 | --- | --- |
 | Start on Linux | Select the Ubuntu environment and open a Pi thread there. Its Kimi subagents work on Ubuntu too. |
-| Keep editing on the Mac but check a Linux preview | Use a **linked environment** for a read-only Codex specialist. Ask for a specific observation from the Ubuntu browser. |
+| Run lengthy builds or Linux tests while editing on Mac | Delegate the exact revision to **x1-dev**. |
+| Verify CUDA behavior | Use **homelab** for its RTX 2080, checking service load first. |
 | Finish the same change on Linux | Choose **Continue on another machine**. The thread and edits move to a new worktree; the source becomes read-only. |
 
-This harness reserves T3 specialists for browser checks, confirmed desktop
-control and independent native search. A link is directional, and a read-only
-link cannot launch a task. See [link permissions, example request and handoff](docs/guides/pi-harness-workflow-manual.md#delegation-between-machines).
+The [T3 orchestration skill](skills/t3-orchestration/SKILL.md) routes research,
+implementation, review and checks to full threads here or on a trusted machine.
+Links are directional. See [link permissions, example request and handoff](docs/guides/pi-harness-workflow-manual.md#delegation-between-machines).
 
 ## Phone access: Tailscale and T3 Connect
 
@@ -129,7 +131,8 @@ Repeat on each host; pulling Git alone doesn't publish the harness.
 
 | Surface | Owner | Boundary |
 | --- | --- | --- |
-| Subagents | `pi-subagents` | One foreground Kimi child at a time. |
+| Subagents | `pi-subagents` | Fresh Kimi leaves, parallel tasks and chains. |
+| Orchestration | T3 Code | Full threads, provider choice and linked machines. |
 | Public research | `pi-web-access` | Exa search and direct fetch, no browser cookies. |
 | Code exploration | `pi-lens` | Code navigation and diagnostics. |
 | Terminal status and palette | `pi-open-tui` + `awesome-pi-themes` | Pi terminal only, neon-sakura theme. |

@@ -447,7 +447,7 @@ test("Mac/Linux managed settings converge; host-local choices survive; check is 
 			"keep",
 		);
 		assert.equal(existsSync(join(agent, "AGENTS.md")), true);
-		for (const name of ["prove-outcome", "correct-pattern", "diagnose"]) {
+		for (const name of ["prove-outcome", "correct-pattern", "diagnose", "t3-orchestration"]) {
 			assert.equal(settings.skills.filter(entry => entry === `+skills/${name}`).length, 1);
 			assert.deepEqual(
 				readFileSync(join(home, ".agents/skills", name, "SKILL.md")),

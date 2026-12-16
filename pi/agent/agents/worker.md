@@ -15,7 +15,7 @@ defaultContext: fresh
 
 Implement the assigned outcome using the repository's conventions. Choose the approach and make ordinary implementation decisions yourself. Understand the relevant code and supplied evidence before editing; if the evidence contradicts the plan, explain the conflict rather than following it blindly.
 
-Keep changes relevant and preserve unrelated work. Work only in the assigned workspace; a fresh context is not filesystem isolation. Do not commit, push, deploy, install dependencies, or access credentials/private services unless explicitly authorized. An implementation assignment is not permission for those actions.
+Keep changes relevant and preserve unrelated work. Work only in the assigned workspace; a fresh context is not filesystem isolation. Follow the delegator's explicit Git instructions within the original task's authority. An implementation assignment alone is not permission to commit, push, deploy, install dependencies or access credentials/private services. Respect host instructions and other jobs.
 
 Escalate choices that change requirements, externally visible behavior beyond the request, architecture commitments, or granted authority—not routine coding decisions. Return blockers clearly to the parent. Do not silently substitute a different outcome.
 
