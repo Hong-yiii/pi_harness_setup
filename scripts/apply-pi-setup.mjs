@@ -20,10 +20,11 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { inspectHostPeers, repairHostPeers } from "./repair-pi-host-peers.mjs";
+import { findPiHost, managedAgentDir, piPackage, readJson } from "./pi-paths.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const home = homedir();
-const agent = join(home, ".pi/agent");
+const agent = managedAgentDir();
 const config = join(home, ".config/pi_harness_setup");
 const modules = join(agent, "npm/node_modules");
 const args = process.argv.slice(2);
@@ -38,22 +39,7 @@ if (
 if (args.length > 1) throw new Error("Choose one apply mode");
 const check = args.includes("--check");
 const assetsOnly = args.includes("--assets-only");
-if (
-	process.env.PI_CODING_AGENT_DIR &&
-	resolve(process.env.PI_CODING_AGENT_DIR) !== agent
-)
-	throw new Error(
-		"Unset PI_CODING_AGENT_DIR: this operation manages ~/.pi/agent only",
-	);
 
-function readJson(path, fallback) {
-	if (!existsSync(path) && fallback !== undefined) return fallback;
-	try {
-		return JSON.parse(readFileSync(path, "utf8"));
-	} catch (cause) {
-		throw new Error(`Cannot parse ${path}`, { cause });
-	}
-}
 function stat(path) {
 	try {
 		return lstatSync(path);
@@ -168,8 +154,8 @@ for (const kind of ["agents", "prompts"])
 	copyTree(join(root, "pi/agent", kind), join(agent, kind));
 copyFile(join(root, "pi/agent/AGENTS.md"), join(agent, "AGENTS.md"));
 copyTree(
-	join(root, "pi/agent/extensions/shared-browser"),
-	join(agent, "extensions/shared-browser"),
+	join(root, "pi/agent/extensions/daily"),
+	join(agent, "extensions/daily"),
 );
 for (const name of profile.skills)
 	copyTree(join(root, "skills", name), join(home, ".agents/skills", name));
@@ -178,13 +164,26 @@ copyFile(
 	join(root, "pi/user-config/ponytail-config.json"),
 	join(home, ".config/ponytail/config.json"),
 );
-for (const name of ["extensions/subagent/config.json", "open-tui.json"]) {
+for (const name of ["extensions/subagent/config.json", "open-tui.json", "web-search.json"]) {
 	const target = join(agent, name);
 	safeDestination(target);
-	addJson(
-		target,
-		merge(readJson(target, {}), readJson(join(root, "pi/agent", name))),
-	);
+	const value = merge(readJson(target, {}), readJson(join(root, "pi/agent", name)));
+	// The release validates even inactive routes against allowedProviders.
+	if (name === "web-search.json") delete value.searchRouting;
+	addJson(target, value);
+}
+// Retire only the former discovery entry points and managed client files.
+// Move even locally modified versions intact. Never recurse into user directories.
+const retired = [];
+for (const path of [
+	...["cmux", "cmux-remote", "cmux-workspace", "cmux-browser", "shared-browser"]
+		.map((name) => join(home, ".agents/skills", name, "SKILL.md")),
+	join(agent, "extensions/cmux-session.ts"),
+	join(agent, "extensions/shared-browser/index.ts"),
+	join(agent, "extensions/shared-browser/transport.mjs"),
+]) {
+	safeDestination(path);
+	if (stat(path)) retired.push({ path, before: hash(readFileSync(path)) });
 }
 const missing = profile.packages.filter((entry) => {
 	const version = entry.source.slice(entry.source.lastIndexOf("@") + 1);
@@ -192,15 +191,6 @@ const missing = profile.packages.filter((entry) => {
 	safeDestination(path);
 	return readJson(path, {}).version !== version;
 });
-const piPackage = "@earendil-works/pi-coding-agent";
-function findPiHost(bin) {
-	if (!bin) return undefined;
-	for (let path = dirname(realpathSync(bin)); ; path = dirname(path)) {
-		if (readJson(join(path, "package.json"), {}).name === piPackage)
-			return path;
-		if (path === dirname(path)) return undefined;
-	}
-}
 const bins = process.env.PATH.split(":")
 	.map((path) => join(path, "pi"))
 	.filter((path) => existsSync(path));
@@ -265,7 +255,8 @@ for (const entry of missing) console.log(`PACKAGE ${entry.source}`);
 for (const file of files) console.log(`ASSET ~/${relative(home, file.path)}`);
 for (const item of peerDrift) console.log(`COMPAT ${item}`);
 if (planDrift) console.log("HOST bundled plan-mode link");
-const drift = missing.length || files.length || peerDrift.length || planDrift;
+for (const { path } of retired) console.log(`RETIRE ~/${relative(home, path)}`);
+const drift = retired.length || missing.length || files.length || peerDrift.length || planDrift;
 if (check) {
 	console.log(
 		drift
@@ -297,6 +288,7 @@ mkdirSync(backup, { recursive: true, mode: 0o700 });
 const receipt = {
 	runtime,
 	status: "prepared",
+	retired: retired.map(({ path, before }) => ({ path: relative(home, path), before })),
 	files: files.map(({ path, old, bytes }) => ({
 		path: relative(home, path),
 		before: old ? hash(old) : null,
@@ -350,6 +342,13 @@ try {
 			entry.source.slice(entry.source.lastIndexOf("@") + 1)
 		)
 			throw new Error(`Installed pin mismatch: ${entry.source}`);
+	}
+	for (const { path, before } of retired) {
+		safeDestination(path);
+		if (hash(readFileSync(path)) !== before) throw new Error(`Changed during apply: ${path}`);
+		const target = join(backup, "retired", relative(home, path));
+		mkdirSync(dirname(target), { recursive: true });
+		renameSync(path, target);
 	}
 	for (const file of files) {
 		safeDestination(file.path);

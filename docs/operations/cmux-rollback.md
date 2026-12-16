@@ -1,5 +1,7 @@
 # cmux 0.64.25 Rollback
 
+> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+
 Status: Historical rollback executed on 2026-10-09; superseded by the
 [0.65.1 upgrade](cmux-upgrade-0.65.1.md) on 2026-10-14. The planned 0.64.25
 native-browser acceptance below was not completed in this record.

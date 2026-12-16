@@ -8,13 +8,14 @@ Completed rollout plans and experiment logs retained as bookkeeping and validati
 
 ## Rollouts
 
+- [Portable Pi acceptance, 16 December 2026](2026-12-16-portable-pi-acceptance.md) — actual reader and reviewer results, headless CLI exit limitation, and unverified phone checks.
 - [`homelab-linux-rollout-plan.md`](homelab-linux-rollout-plan.md) — executed Ubuntu homelab rollout; later Mac control-plane steps were superseded.
 
 ## Trials
 
 - [`2026-10-15-linux-browser-trial.md`](2026-10-15-linux-browser-trial.md) — same-browser proof of concept and measurements; superseded by the service.
 
-- [`2026-08-27-native-cmux-ssh-pilot.md`](2026-08-27-native-cmux-ssh-pilot.md) — evidence supporting ADR 0013 and the current native cmux SSH workflow.
+- [`2026-08-27-native-cmux-ssh-pilot.md`](2026-08-27-native-cmux-ssh-pilot.md) — evidence for the former ADR 0013 native cmux SSH workflow, superseded by ADR 0017.
 - [`2026-08-27-cmux-tui-remote-pilot.md`](2026-08-27-cmux-tui-remote-pilot.md) — successful technical pilot that was rejected as the daily control surface.
 
 Current instructions live under [`../getting-started/`](../getting-started/), [`../guides/`](../guides/), and [`../operations/`](../operations/).

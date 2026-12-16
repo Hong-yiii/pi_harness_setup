@@ -4,7 +4,12 @@ description: Read-only implementation planning; use when a change needs decision
 tools: read, grep, find, ls
 thinking: high
 acceptanceRole: read-only
+extensions:
 inheritProjectContext: true
+inheritGlobalContext: false
+inheritSkills: false
+allowNestedSubagents: false
+acceptance: attested
 defaultContext: fresh
 ---
 

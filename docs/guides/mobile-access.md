@@ -1,86 +1,18 @@
-# Mobile Access Runbook
+# T3 from a phone
 
-Status: Draft
+Use the intended environment's existing Tailscale HTTPS endpoint first.
+Confirm the target environment, certificate and thread before acting. Pair
+privately. Do not post QR codes or pairing links. Keep the current listener
+and existing HTTPS routes unchanged. Never enable a public endpoint.
 
-## Goal
+Use T3 Connect deliberately for backup and push. T3 [can switch routes](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md); a fallback reply does not pass the private-route test. Check **In use** during the turn. A Tailscale route discovered through Connect may still depend on Connect for authentication; pair it directly before testing it as an independent route.
 
-Use the phone to inspect, steer, approve, or resume Pi sessions running on local macOS or the homelab.
+A phone route does not authorize [agents on one T3 server to act on another](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/outside-agents.md). A **Read only** machine link can inspect projects and threads, not launch or message an agent. Use **Supervised** for delegation with approval prompts. Enter a link code only in the intended pairing UI, not in a thread. No machine link is needed to use an existing SSH connection.
 
-## Baseline Architecture
+## Acceptance — Untested
 
-Candidate cmux iOS companion path (`Untested`):
-
-```text
-phone cmux beta
-  -> private network/Tailscale
-  -> native cmux on Mac
-  -> native cmux SSH workspace
-  -> homelab cmuxd-remote PTY
-  -> Pi
-```
-
-The official iOS app pairs with the Mac, not directly with Linux. The Mac must
-remain online and reachable. Direct iOS-to-Linux attachment remains `Untested`.
-
-Until the iOS path is validated, use:
-
-```text
-phone terminal -> Tailscale -> SSH or Mosh -> tmux -> Pi
-```
-
-## Minimum Setup
-
-On macOS:
-
-```bash
-brew install tmux mosh tailscale
-```
-
-On the Ubuntu homelab, follow
-`docs/operations/ubuntu-homelab-setup.md`. tmux is required; Mosh is optional and
-should be added only after plain Tailscale SSH is stable:
-
-```bash
-sudo apt-get install -y tmux
-# Optional later: sudo apt-get install -y mosh
-```
-
-Start a durable session from the real project checkout:
-
-```bash
-tmux new-session -A -s pi-main
-```
-
-After tmux attaches, run inside that session:
-
-```bash
-export PATH="$HOME/.local/bin:$PATH" # Needed for the Ubuntu user-scoped runtime.
-cd /path/to/project
-pi
-```
-
-Reconnect:
-
-```bash
-tmux attach -t pi-main
-```
-
-## Phone Clients To Compare
-
-- Blink Shell: strong Mosh support and keyboard customization.
-- Prompt: polished SSH client on iOS.
-- Termius: common cross-platform option.
-- Moshi: purpose-built iOS terminal for coding-agent workflows.
-
-## Notification Ideas
-
-- ntfy or Pushover for simple push.
-- brrr/tap-to-tmux style workflow for "tap notification and reconnect to tmux pane".
-- Pi extension hook when a turn ends, errors, or asks for input.
-
-## Decision Needed
-
-- Primary phone client.
-- Tailscale versus WireGuard.
-- Notification provider.
-- Whether to build a Pi RPC web/mobile control surface later.
+Open a disposable thread on the phone. Verify an inline artifact at phone
+width, send one harmless instruction, then reconnect and confirm the same
+thread and result. For the [separate push test](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/mobile-notifications.md), check Connect on the host and phone, host activity publication and phone notification permission; observe the notification and its approval separately. Revoke test
+pairings after use. No successful phone or push test is implied by a
+desktop HTTPS check.

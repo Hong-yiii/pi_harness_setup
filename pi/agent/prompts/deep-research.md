@@ -15,9 +15,12 @@ Maintain a main Markdown scratchpad in a durable research workspace. Keep the or
 
 ## Give exploration room
 
-Discover the available agents and tools before delegating; use only enabled roles within their permissions and runtime limits. Use subagents to pursue distinct questions, competing explanations, or experiments in parallel where this adds value. Give them the shared goal and boundaries, but let them choose approaches, follow surprising evidence, and disagree. Let breadth and depth respond to findings; do not force a fixed team, number of rounds, or consensus.
-
-Each branch should leave its own Markdown notes and relevant sources, code, and results in a separate location. Use write-capable agents only in isolated scratch directories or worktrees; save read-only agents' returned notes through the parent/runtime. Respect actual tool permissions. Experiments must stay within the authorized scope; ask before destructive, costly, sensitive, or externally visible actions.
+Use Pi web search or a fresh Kimi researcher for each distinct public question.
+Assign read-only scouts to local evidence. Record sources already inspected.
+Only request Codex native search via T3 for a specific independent gap. Give
+the specialist prior URLs and a different source class or counterclaim.
+Deduplicate results by original source. Report missing access without switching
+providers. The parent alone saves notes and experiments in the authorized workspace.
 
 The main agent owns synthesis: check the evidence supporting important conclusions, reconcile disagreements where possible, and preserve useful dissent. Agreement between agents is not independent proof. Stop when further work is unlikely to materially improve the answer, or a budget/boundary is reached; explain what remains unresolved.
 
@@ -132,6 +135,7 @@ Before delivery, check that a reader can understand the opening without jargon, 
 
 Borrow `teach max`'s grounded explanations and HTML presentation when available, but this research brief—not teach's read-only or disposable-notes restrictions—governs the investigation. Keep durable research notes and evidence separate from the disposable presentation. Embed essential evidence in the HTML so remote readers are not stranded by local file links. Use inline styles/diagrams, readable narrow-screen layouts, and no remote scripts or assets.
 
-Return the artifact to this parent Pi conversation and make it viewable in its workspace. For the exact delivery procedure, read `~/.agents/skills/teach/references/artifact-delivery.md` (repository source: `skills/teach/references/artifact-delivery.md`); this borrows delivery instructions only, not teach mode's research restrictions. Locally on Mac, open the HTML directly with `cmux browser open file:///...`, without a server. In native cmux SSH on Linux, use `~/.local/bin/cmux-tui` with the inherited `CMUX_TUI_SOCKET` (or `CMUX_MUX_SOCKET`) and `CMUX_TUI_TERMINAL_ID`; verify the API and resolve the unique owning pane before using `pane <id> tab create browser --url <http-url>`. Do not use the legacy Linux `cmux browser open` wrapper or infer remote capability from `cmux` on PATH. If the recipe or session identity is unavailable, stop automatic opening and give an explicit Mac-controller/private-copy handoff, not a guessed target or raw control-socket tunnel.
-
-Serve only a dedicated presentation directory on remote loopback, with a finite timeout and retained task ID/PID. Label its URL **cmux remote workspace only**, not generally accessible on my machine. Keep the Linux tab receipt for cleanup; a creation receipt is not proof of native rendering. Verify the rendered marker through the Mac controller or report rendering unverified. Native handles may change during reconciliation; re-query rather than retrying creation. Never expose the workspace through a public listener. Closing a browser tab does not stop the server. Report the file path, actual open command/link, delivery status, and server lifetime/cleanup.
+Use the T3 parent thread. Read `~/.agents/skills/teach/references/artifact-delivery.md`
+for delivery only. Check the self-contained report with `html_preview`, then
+show that same HTML inline with `html_render`. Report failures explicitly.
+No temporary server, browser automation or external publication.

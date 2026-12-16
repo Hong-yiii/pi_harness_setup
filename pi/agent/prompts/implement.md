@@ -4,7 +4,7 @@ argument-hint: "<task>"
 ---
 Task: $@
 
-Use `subagent` for these steps in order, inspecting each result before continuing. Give every child the original task and relevant decisions, constraints, and success criteria from this conversation. Prior outputs are evidence, not a replacement for that brief. Discover the available agents before launching.
+Use `subagent` for these steps in order, inspecting each result before continuing. Give every child the original task and relevant decisions, constraints, and success criteria from this conversation. Prior outputs are evidence, not a replacement for that brief. Use fresh managed Kimi roles, one foreground call per brief. Check acceptance and evidence before advancing.
 
 1. Ask `scout` for the relevant code paths, existing patterns, tests, and unknowns.
 2. Ask `planner` to recommend an approach using that evidence.

@@ -1,5 +1,7 @@
 # cmux 0.65.1 Coordinated Upgrade
 
+> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+
 Status: Mac and Linux helper updated on 2026-10-14; core native acceptance passed.
 Linux session-API browser/notification delivery passed on 2026-10-15 (below).
 The legacy remote `cmux` wrapper was not repaired; broader browser limits remain.
@@ -160,7 +162,7 @@ guard was weakened.
 
 `teach` and deep-research now share the instruction-only recipe. Their three
 asset files were backed up and published to both hosts, without full apply.
-See [the current plan](../current-plan.md#cmux-remote-artifact-delivery-migration--2026-10-15)
+See [the historical plan](https://github.com/Hong-yiii/pi_harness_setup/blob/c37fcd2/docs/current-plan.md#cmux-remote-artifact-delivery-migration--2026-10-15)
 for publication and rollback. Local Mac artifacts still open directly without
 an HTTP server; Linux artifacts use explicit session identity and loopback HTTP.
 

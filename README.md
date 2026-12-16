@@ -4,30 +4,17 @@
 
 **A reproducible coding-agent control plane built for inspection, remote durability, and deliberate autonomy.**
 
-[![Pi 1.5.2](https://img.shields.io/badge/Pi-1.5.2-f06292?style=flat-square)](https://github.com/badlogic/pi-mono) ![macOS + Ubuntu](https://img.shields.io/badge/runtime-macOS%20%2B%20Ubuntu-38bdf8?style=flat-square) [![ADR-driven](https://img.shields.io/badge/architecture-ADR--driven-a78bfa?style=flat-square)](docs/decisions/README.md) [![last commit](https://img.shields.io/github/last-commit/Hong-yiii/pi_harness_setup?style=flat-square&color=64748b)](https://github.com/Hong-yiii/pi_harness_setup/commits/main)
+[![Pi 1.10.0](https://img.shields.io/badge/Pi-1.10.0-f06292?style=flat-square)](https://github.com/earendil-works/pi) ![macOS + Ubuntu](https://img.shields.io/badge/runtime-macOS%20%2B%20Ubuntu-38bdf8?style=flat-square) [![ADR-driven](https://img.shields.io/badge/architecture-ADR--driven-a78bfa?style=flat-square)](docs/decisions/README.md) [![last commit](https://img.shields.io/github/last-commit/Hong-yiii/pi_harness_setup?style=flat-square&color=64748b)](https://github.com/Hong-yiii/pi_harness_setup/commits/main)
 
 </div>
 
-![A privacy-safe cmux workspace showing Pi with the loaded harness beside the rendered repository documentation.](docs/assets/pi-harness-workspace.png)
+T3 Code owns the daily thread and inline artifacts. Pi handles ordinary work
+with five scoped Kimi roles. Give Codex a separate T3 task only for a
+confirmed UI capability or an independent native search question.
+Start with the [daily guide](docs/guides/pi-harness-workflow-manual.md).
 
-<p align="center"><sub>Pi loading the versioned skills, prompts, and extensions beside the repository that owns them.</sub></p>
-
-Most coding-agent setups slowly become hidden machine state: install a few
-plugins, accumulate global instructions, and hope the same behavior exists on
-the next machine.
-
-This repository takes the opposite approach. It treats the agent harness as an
-engineered system with explicit authority, versioned configuration, private
-state boundaries, rollback paths, and recorded evidence. It is both the source
-of truth for one real macOS + Ubuntu setup and a reference implementation for
-building a coding-agent environment that stays understandable as it gains
-power.
-
-> [!NOTE]
-> This is a personal reference architecture, not a universal machine
-> specification. The portable Pi assets are broadly reusable; the cmux,
-> Tailscale, Ubuntu x86_64, homelab, and phone layers should be adapted to the
-> reader's environment.
+This personal reference setup keeps private host state out of Git. Adapt
+the OS and private network layers to your environment. The [release evidence](docs/history/2026-12-16-portable-pi-acceptance.md) distinguishes tested publications and live Pi turns from the remaining phone and desktop acceptance checks.
 
 ## Why Pi
 
@@ -55,16 +42,13 @@ high-impact capability should be visible, versioned, testable, and reversible.
   rebuild the portable harness while preserving unrelated user state.
 - **Failure-aware concurrency:** native Git worktrees keep Pi, tools, and
   subagents on one real working directory with one writer per lane.
-- **Multi-host operations:** macOS is the native cockpit; Ubuntu owns detachable
-  remote processes; Tailscale and SSH provide the private control path.
+- **Multi-host operations** use one profile, per-host publication and private T3 access.
 - **Decision hygiene:** research, current policy, ADRs, runbooks, trial evidence,
   and unsettled ideas have distinct homes.
 - **Honest validation:** tested behavior and remaining unknowns are recorded
   separately instead of being implied by configuration alone.
 
 ## Architecture
-
-![Architecture diagram showing the versioned Pi harness applied to local macOS and remote Ubuntu runtimes over a private Tailscale and SSH path.](docs/assets/pi-harness-architecture.svg)
 
 The repository carries portable intent. Each host keeps its own credentials,
 OAuth state, package installation state, browser data, and live sessions. This
@@ -82,7 +66,7 @@ and pins—not private state. A Git pull is not deployment: run the shared
 | Keep normal sessions lean | Daily tools can stay ambient; routing loops, retries, budgets, and evals belong in explicit repo-owned automation. |
 | Enter the real worktree before starting Pi | Process cwd, Pi context, file tools, artifacts, and child agents resolve the same path. |
 | Separate portable intent from host-local state | Configuration and pins travel through Git; credentials, sessions, and generated state do not. |
-| Make remote durability a runtime property | The Linux host owns detachable PTYs while the Mac keeps the native workspace, browser, Feed, and notification UI. |
+| Keep one thread owner | Use T3 for thread selection and inline delivery. Verify recovery separately on each target. |
 | Review changes in batches | Every meaningful harness change names the affected surface, trust boundary, rollback, and smoke test before implementation. |
 
 ## Current Capability Owners
@@ -91,10 +75,10 @@ The lean profile deliberately has a small number of named owners:
 
 | Surface | Owner | Boundary |
 | --- | --- | --- |
-| Agent runtime | upstream Pi `1.5.2` | Latest-stable migration tracked in the shared-sync operation; OMP is a separate trial lane. |
-| Web and fetch | `pi-web-access@0.17.1` | Browser-cookie paths stay disabled unless deliberately enabled. |
+| Agent runtime | upstream Pi `1.10.0` | Latest-stable migration tracked in the shared-sync operation; OMP is a separate trial lane. |
+| Web and fetch | `pi-web-access@0.48.0` | Single-provider Exa search, direct fetch, no browser cookies. |
 | Code exploration | `pi-lens@3.8.74` | No competing semantic index or read/edit replacement in the default. |
-| Conversational delegation | `pi-subagents@0.40.0` | Bounded scout, research, plan, worker, and review roles. |
+| Conversational delegation | `pi-subagents@0.90.0` | Fresh Kimi roles and checked worker handoffs. |
 | Human-visible status | `pi-open-tui@0.3.11` | Single persistent UI; Observability retained but disabled. |
 | Palette | `awesome-pi-themes@1.2.19` | Only neon-sakura; companion extensions disabled. |
 | Side questions | `pi-btw@0.8.0` + bundled skill | Prefer read-only `/btw:ask`; not a concurrent writer. |
@@ -102,8 +86,9 @@ The lean profile deliberately has a small number of named owners:
 | Implementation taste | `@dietrichgebert/ponytail@4.8.4` | Runs at `lite`; it does not own research or orchestration. |
 | Persistent PR lanes | native Git worktrees + optional `piwt` | One real cwd and one writer per lane. |
 | Deterministic loops and evals | code under `automation/` | Explicit invocation only; nothing becomes ambient by existing there. |
-| Remote control plane | native `cmux ssh` over Tailscale | Remote tmux and direct SSH/tmux remain break-glass paths. |
-| Shared browser automation | repo-owned `shared_browser` client + Linux user service | Explicit connection, sandboxed Chrome, and a human noVNC viewer; [operation](docs/operations/shared-browser.md). |
+| Thread and artifacts | T3 Code | Preview and render self-contained HTML inline. |
+| Specialist work | T3 `delegate_task` | Select Codex explicitly for browser, desktop or distinct native search evidence. |
+| Phone | Tailscale HTTPS | T3 Connect only for explicit backup and push. |
 
 The machine-readable profile is
 [`pi/package-profiles/lean-default.json`](pi/package-profiles/lean-default.json).
@@ -134,14 +119,8 @@ or superseded experiments useful evidence instead of lost context.
 | Lean user-level package profile and repeatable apply | [ADR 0009](docs/decisions/0009-adopt-lean-default-and-separate-automation.md) and the [package operation](docs/operations/initialize-packages.md) |
 | Native worktrees with aligned Pi/tool/subagent cwd | [ADR 0010](docs/decisions/0010-use-native-worktrees-for-pr-lanes.md) |
 | Shared harness on an Ubuntu x86_64 homelab | [ADR 0011](docs/decisions/0011-use-shared-harness-with-host-local-linux-runtime.md) and the [rollout record](docs/history/homelab-linux-rollout-plan.md) |
-| Native cmux SSH reconnecting to the same remote Pi process | [ADR 0013](docs/decisions/0013-adopt-native-cmux-ssh-as-primary-homelab-control-plane.md) and the [execution log](docs/history/2026-08-27-native-cmux-ssh-pilot.md) |
 | Opt-in human review of local changesets | [Hunk guide](docs/guides/hunk.md) |
 | Reader-oriented documentation with history kept as evidence | [ADR 0014](docs/decisions/0014-organize-documentation-by-reader-intent.md) |
-
-Still marked `Untested`: full native-app quit/relaunch, Mac sleep/wake, Mosh,
-direct iOS-to-Linux use, remote reboot recovery, and a direct rather than relayed
-Tailscale path. See [`CONTEXT.md`](CONTEXT.md) and the
-[`current plan`](docs/current-plan.md) for the live boundary.
 
 ## Choose Your Path
 
@@ -151,7 +130,7 @@ Tailscale path. See [`CONTEXT.md`](CONTEXT.md) and the
 | Install the portable local harness | [`docs/getting-started/bootstrap.md`](docs/getting-started/bootstrap.md) |
 | Learn it on one bounded task | [`docs/getting-started/first-real-project.md`](docs/getting-started/first-real-project.md) |
 | Understand the full working model | [`docs/guides/pi-harness-workflow-manual.md`](docs/guides/pi-harness-workflow-manual.md) |
-| Use the remote homelab day to day | [`docs/guides/cmux-ssh-remote.md`](docs/guides/cmux-ssh-remote.md) |
+| Use T3 from a phone | [`docs/guides/mobile-access.md`](docs/guides/mobile-access.md) |
 | Rebuild the Ubuntu runtime | [`docs/operations/ubuntu-homelab-setup.md`](docs/operations/ubuntu-homelab-setup.md) |
 | See current choices and pending work | [`docs/current-plan.md`](docs/current-plan.md) |
 | Follow the reasoning behind a choice | [`docs/decisions/README.md`](docs/decisions/README.md) |
@@ -159,7 +138,7 @@ Tailscale path. See [`CONTEXT.md`](CONTEXT.md) and the
 ## Quick Start
 
 The smallest useful path applies only the portable, user-level Pi harness.
-Pi `1.5.2` requires Node `>=22.19.0`. Existing hosts need the separate
+Pi `1.10.0` requires Node `>=22.19.0`. Existing hosts need the separate
 [runtime migration](docs/operations/shared-harness-sync.md#runtime-migration).
 
 ```bash
@@ -167,11 +146,16 @@ git clone https://github.com/Hong-yiii/pi_harness_setup.git
 cd pi_harness_setup
 
 # Install the repository-pinned Pi version if needed.
-npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.10.0
 
-# Install selected packages and publish versioned assets.
-node scripts/apply-pi-setup.mjs
+# Preview changes, including on a first install. This does not write files.
+node scripts/apply-pi-setup.mjs --check
 ```
+
+Stop and read every `RETIRE` path: matching shared skill entry files are moved
+out of discovery even if you installed or edited them yourself. An exit of 1
+with `DRIFT:` is expected before first publication; an exception is not. If
+the changes are intended, follow [validate and apply](docs/operations/shared-harness-sync.md#validate-and-apply) in the environment that will launch Pi.
 
 The apply script:
 
@@ -179,9 +163,9 @@ The apply script:
 - writes timestamped backups before changing user configuration;
 - installs only missing/different pinned packages and preserves the reviewed host-peer backport;
 - publishes selected skills, agents, prompts, global guidance, subagent limits, Open TUI enablement and `piwt`;
-- applies the Pi-only skill allowlist without removing unrelated shared files;
+- limits which skills Pi discovers; the separate `RETIRE` moves also affect other agents that share those files;
 - supports read-only `--check` and config-only `--assets-only` modes;
-- keeps bundled plan mode host-local; cmux transport/hooks are a separate operation.
+- links bundled plan mode per host and retires obsolete managed entry points into private backups.
 
 Enable the optional native-worktree helper with:
 
@@ -208,20 +192,11 @@ git clone https://github.com/Hong-yiii/pi_harness_setup.git ~/pi_harness_setup
 cd ~/pi_harness_setup
 bash scripts/bootstrap-ubuntu-homelab.sh
 export PATH="$HOME/.local/bin:$PATH"
-node scripts/apply-pi-setup.mjs
+node scripts/apply-pi-setup.mjs --check
 ```
 
-From native cmux on the Mac, the owner's normal path is:
-
-```bash
-cmux ssh homelab
-```
-
-`homelab` is an owner-specific SSH alias, not a repository default. See the
-[Ubuntu operation](docs/operations/ubuntu-homelab-setup.md) for prerequisites,
-validation, and rollback, and the
-[remote guide](docs/guides/cmux-ssh-remote.md) for persistence semantics and
-fallback behavior.
+Use the [Ubuntu operation](docs/operations/ubuntu-homelab-setup.md) for
+prerequisites and the [mobile guide](docs/guides/mobile-access.md) for private access.
 
 ## Repository Map
 
@@ -243,7 +218,7 @@ fallback behavior.
 │   └── history/            Executed plans and trial evidence
 ├── pi/                     Versioned Pi assets and package profiles
 ├── skills/                 Selected cross-agent skill sources
-├── terminal/               cmux, Ghostty, tmux, and zsh templates
+├── terminal/               Terminal templates and optional zsh helper
 ├── scripts/                Idempotent setup helpers
 └── automation/             Explicit loops and evals; never ambient
 ```

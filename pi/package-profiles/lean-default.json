@@ -1,8 +1,8 @@
 {
   "name": "lean-default",
-  "date": "2026-11-16",
+  "date": "2026-12-16",
   "scope": "user",
-  "runtime": { "pi": "1.5.2" },
+  "runtime": { "pi": "1.10.0" },
   "packages": [
     {
       "surface": "retained-observability-state",
@@ -11,7 +11,7 @@
     },
     {
       "surface": "web-search",
-      "source": "npm:pi-web-access@0.17.1"
+      "source": "npm:pi-web-access@0.48.0"
     },
     {
       "surface": "code-exploration",
@@ -20,7 +20,7 @@
     },
     {
       "surface": "subagents",
-      "source": "npm:pi-subagents@0.40.0",
+      "source": "npm:pi-subagents@0.90.0",
       "skills": [],
       "prompts": []
     },
@@ -52,8 +52,8 @@
   "skills": [
     "diagnose",
     "caveman",
-    "cmux-browser",
-    "shared-browser",
+    "prove-outcome",
+    "correct-pattern",
     "grill-with-docs",
     "handoff",
     "teach",
@@ -72,7 +72,7 @@
     },
     {
       "source": "npm:@malinamnam/pi-phone",
-      "reason": "Remote access uses Tailscale, SSH/Mosh, tmux, and cmux."
+      "reason": "Remote access uses T3 over Tailscale HTTPS. T3 Connect is explicit backup/push."
     }
   ]
 }

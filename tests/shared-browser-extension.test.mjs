@@ -23,7 +23,7 @@ import {
 	safeError,
 	unwrap,
 	viewerTunnel,
-} from "../pi/agent/extensions/shared-browser/transport.mjs";
+} from "../automation/legacy/shared-browser/transport.mjs";
 
 const ID = "00000000-0000-4000-8000-000000000001";
 const OTHER = "00000000-0000-4000-8000-000000000002";
@@ -702,7 +702,7 @@ test("thin Pi wiring registers inertly, declares only public actions, confirms s
 	const source = stripTypeScriptTypes(
 		await readFile(
 			new URL(
-				"../pi/agent/extensions/shared-browser/index.ts",
+				"../automation/legacy/shared-browser/index.ts",
 				import.meta.url,
 			),
 			"utf8",

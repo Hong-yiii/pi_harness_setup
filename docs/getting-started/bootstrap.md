@@ -4,7 +4,7 @@ Status: Shared Mac/Linux baseline; deployment evidence in the shared-sync operat
 
 ## Shared Runtime
 
-The shared profile pins Pi `1.5.2`, which requires Node `>=22.19.0`. Keep live
+The shared profile pins Pi `1.10.0`, which requires Node `>=22.19.0`. Keep live
 credentials, package installation state, and sessions host-local; Git carries
 the reproducible settings and profile.
 
@@ -15,25 +15,13 @@ mkdir -p ~/Projects
 cd ~/Projects
 git clone <repo-url> pi_harness_setup
 cd pi_harness_setup
-npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.10.0
 brew install tmux neovim hunk
-node scripts/apply-pi-setup.mjs
 ```
 
-Optional mobile/remote baseline:
-
-```bash
-brew install tailscale mosh
-```
-
-Mac cockpit (required for the primary homelab flow):
-
-```bash
-brew tap manaflow-ai/cmux
-brew install --cask cmux
-ln -sf /Applications/cmux.app/Contents/Resources/bin/cmux /opt/homebrew/bin/cmux
-cmux hooks pi install --yes
-```
+Continue with [Apply Pi Config](#apply-pi-config) below.
+Select this checkout in the intended T3 environment. See the
+[mobile guide](../guides/mobile-access.md) for the optional phone path.
 
 ## Ubuntu Homelab
 
@@ -46,13 +34,14 @@ git clone https://github.com/Hong-yiii/pi_harness_setup.git ~/pi_harness_setup
 cd ~/pi_harness_setup
 bash scripts/bootstrap-ubuntu-homelab.sh
 export PATH="$HOME/.local/bin:$PATH"
-node scripts/apply-pi-setup.mjs
 ```
+
+Continue with [Apply Pi Config](#apply-pi-config) below.
 
 The bootstrap may pause for the sudo password when installing tmux. It also
 installs pinned Hunk beside the user-scoped Node and Pi runtime. Pi `/login` is
 a separate interactive checkpoint; credentials must not enter Git or chat.
-See `docs/operations/ubuntu-homelab-setup.md` for exact validation, tmux/cmux
+See `docs/operations/ubuntu-homelab-setup.md` for exact validation, T3
 operation, and rollback.
 
 Hunk needs no account or initial config. Start with `hunk diff`; see
@@ -60,19 +49,24 @@ Hunk needs no account or initial config. Start with `hunk diff`; see
 
 ## Apply Pi Config
 
-On either host, from the repository root:
+On either host, **including a first install**, preview from the repository root:
 
 ```bash
-node scripts/apply-pi-setup.mjs
+node scripts/apply-pi-setup.mjs --check
 ```
 
+If the launch environment sets `XDG_CONFIG_HOME`, use the [managed directory
+instructions](../operations/shared-harness-sync.md#validate-and-apply). Review
+all `RETIRE` entries: a matching shared file can belong to another agent. An
+exception is not permission to proceed. After reviewing `DRIFT:`, run
+`node scripts/apply-pi-setup.mjs`, then repeat `--check` and the native loader.
+
 The script checks the common runtime pin, installs only missing package pins,
-publishes ten repo skills plus the enabled bundled BTW skill, global guidance,
+publishes the selected repo skills plus the enabled bundled BTW skill, global guidance,
 agents/prompts, subagent defaults/capacity and Open TUI enablement. It enforces
 neon-sakura with one UI owner, preserves unrelated settings/packages/files, and
 writes private timestamped backups. Host-peer compatibility and bundled plan
-mode are checked separately from package versions. cmux hooks remain an explicit
-OS-specific operation, not an apply side effect.
+mode are checked separately from package versions. Former managed discovery files move into the private backup.
 
 For existing installations, use [Shared harness sync](../operations/shared-harness-sync.md).
 Start with `node scripts/apply-pi-setup.mjs --check`; a Git pull or `/reload`
@@ -102,5 +96,6 @@ hunk --version
 hunk skill path
 pi --help | rg -- '--plan'
 pi list
-pi --no-session --thinking minimal --tools read -p 'If a skill named diagnose is listed as available to you, reply exactly SKILL_OK. Otherwise reply exactly SKILL_MISSING.'
+node scripts/apply-pi-setup.mjs --check
+node scripts/check-pi-children.mjs "$HOME/.pi/agent/npm/node_modules"
 ```

@@ -15,7 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { inspectHostPeers } from "../scripts/repair-pi-host-peers.mjs";
+import { inspectHostPeers, hostPeers } from "../scripts/repair-pi-host-peers.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const profile = JSON.parse(
@@ -53,6 +53,7 @@ function fixture(t, version = profile.runtime.pi) {
 		put(join(agent, "npm/node_modules", name, "package.json"), {
 			name,
 			version: pin,
+			peerDependencies: name === "pi-lens" ? {} : hostPeers[name],
 		});
 	}
 	const env = {
@@ -61,6 +62,7 @@ function fixture(t, version = profile.runtime.pi) {
 		PATH: `${home}/bin:${process.env.PATH}`,
 	};
 	delete env.PI_CODING_AGENT_DIR;
+	delete env.XDG_CONFIG_HOME;
 	const run = (...args) =>
 		spawnSync(process.execPath, [script, ...args], {
 			env,
@@ -69,6 +71,48 @@ function fixture(t, version = profile.runtime.pi) {
 		});
 	return { home, agent, run, env };
 }
+
+test("Web Access must select the managed file before apply, drift check or native loading", t => {
+	const { home, agent, env, run } = fixture(t);
+	const empty = join(home, "empty");
+	mkdirSync(empty);
+	const launch = (args, vars) => spawnSync(process.execPath, args, { env: vars, encoding: "utf8" });
+	const blocked = result => {
+		assert.notEqual(result.status, 0);
+		assert.match(result.stderr, /XDG_CONFIG_HOME.*PI_CODING_AGENT_DIR/);
+	};
+	env.XDG_CONFIG_HOME = join(home, "xdg");
+	const other = [join(env.XDG_CONFIG_HOME, "pi/web-search.json"), join(home, ".pi/web-search.json")];
+	for (const path of other) put(path, "leave untouched");
+	env.PI_CODING_AGENT_DIR = agent;
+	const installed = run();
+	assert.equal(installed.status, 0, installed.stderr);
+	assert.equal(run("--check").status, 0);
+	delete env.PI_CODING_AGENT_DIR;
+	for (const flags of [["--check"], ["--assets-only"], []]) blocked(run(...flags));
+	blocked(launch([join(root, "scripts/check-pi-host-peers.mjs"), join(home, "runtime"), join(agent, "npm/node_modules"), agent], env));
+	for (const path of other) assert.equal(readFileSync(path, "utf8"), "leave untouched");
+
+	blocked(launch([script], { ...env, HOME: empty, XDG_CONFIG_HOME: join(empty, "xdg") }));
+	assert.deepEqual(readdirSync(empty), []);
+	delete env.XDG_CONFIG_HOME;
+	env.PI_CODING_AGENT_DIR = join(home, "elsewhere");
+	blocked(run("--check"));
+});
+
+test("native loader finds the same host chunks from either Pi CLI layout or the package root", t => {
+	const { home, agent, env } = fixture(t);
+	const pkg = join(home, "runtime");
+	put(join(agent, "web-search.json"), json(join(root, "pi/agent/web-search.json")));
+	put(join(pkg, "dist/bundle/cli.js"), "");
+	// Stop at chunk import: this fixture tests host selection, not schema/extension loading.
+	put(join(pkg, "dist/bundle/chunks/virtual-modules-test.js"), 'throw Error("reached fixture host chunks");');
+	for (const input of [join(home, "bin/pi"), join(pkg, "dist/bundle/cli.js"), pkg]) {
+		const result = spawnSync(process.execPath, [join(root, "scripts/check-pi-host-peers.mjs"), input, join(agent, "npm/node_modules")], { env, encoding: "utf8" });
+		assert.equal(result.status, 1);
+		assert.match(result.stderr, /Error: reached fixture host chunks/);
+	}
+});
 
 function forwardPiThroughShim(home, env) {
 	// Do not consult the developer's real npm installation or extra Pi launchers.
@@ -213,14 +257,14 @@ test("direct runtime discovery never consults npm or masks a mismatched host man
 	}
 });
 
-test("fresh installs select native Sol 6.2/high without shadowing its catalog and retain Kimi/medium", (t) => {
-	assert.equal(profile.runtime.pi, "1.5.2");
+test("fresh installs select Astra 6.3/high, retain Kimi/medium and use native Astra and Sol metadata", (t) => {
+	assert.equal(profile.runtime.pi, "1.10.0");
 	const { agent, run } = fixture(t);
 	const result = run();
 	assert.equal(result.status, 0, result.stdout + result.stderr);
 	const settings = json(join(agent, "settings.json"));
 	assert.equal(settings.defaultProvider, "openai-codex");
-	assert.equal(settings.defaultModel, "gpt-6.2-sol");
+	assert.equal(settings.defaultModel, "gpt-6.3-astra");
 	assert.equal(settings.defaultThinkingLevel, "high");
 	assert.equal(settings.subagents.defaultModel, "kimi-coding/k3.1-pro:medium");
 	assert.deepEqual(
@@ -234,19 +278,20 @@ test("fresh installs select native Sol 6.2/high without shadowing its catalog an
 	);
 	for (const provider of ["openai", "openai-codex"]) {
 		const definition = json(join(agent, "models.json")).providers[provider];
-		assert.equal(
-			(definition?.models ?? []).some((model) => model.id === settings.defaultModel),
-			false,
-			`${provider}: custom Sol metadata must not shadow the native thinking levels`,
-		);
-		assert.equal(definition?.modelOverrides?.[settings.defaultModel], undefined);
+		for (const id of [settings.defaultModel, "gpt-6.2-sol"]) {
+			assert.ok(
+				!(definition?.models ?? []).some((model) => model.id === id),
+				`${provider} should use native metadata for ${id}`,
+			);
+			assert.equal(definition?.modelOverrides?.[id], undefined);
+		}
 	}
 	for (const [name, thinking] of Object.entries({
 		scout: "medium",
 		researcher: "medium",
 		planner: "high",
 		reviewer: "high",
-		worker: "xhigh",
+		worker: "medium",
 	})) {
 		const content = readFileSync(join(agent, "agents", `${name}.md`), "utf8");
 		assert.equal(
@@ -320,7 +365,7 @@ test("model publication merges by ID, preserves private config, rejects symlinks
 });
 
 test("peer repair refuses unreviewed runtimes before touching extension paths", (t) => {
-	for (const version of ["1.2.0", "1.4.0", "1.5.1", "1.5.3", "2.0.0"]) {
+	for (const version of ["1.2.0", "1.4.0", "1.5.1", "1.5.3", "1.7.0", "2.0.0"]) {
 		const { home } = fixture(t, version);
 		assert.throws(
 			() =>
@@ -329,7 +374,7 @@ test("peer repair refuses unreviewed runtimes before touching extension paths", 
 					join(home, "missing-modules"),
 					join(home, "compat"),
 				),
-			/requires the reviewed Pi 1\.5\.2/,
+			/requires the reviewed Pi 1\.10\.0/,
 		);
 		assert.equal(existsSync(join(home, "compat")), false);
 	}
@@ -392,6 +437,7 @@ test("Mac/Linux managed settings converge; host-local choices survive; check is 
 		const btw = packages.find((p) => (p.source ?? p).includes("pi-btw"));
 		assert.ok(btw && (!btw.skills || btw.skills.length > 0));
 		assert.deepEqual(json(join(agent, "extensions/subagent/config.json")), {
+			...json(join(root, "pi/agent/extensions/subagent/config.json")),
 			parallel: { concurrency: 12, maxTasks: 50, other: 1 },
 			custom: true,
 		});
@@ -404,6 +450,14 @@ test("Mac/Linux managed settings converge; host-local choices survive; check is 
 			"keep",
 		);
 		assert.equal(existsSync(join(agent, "AGENTS.md")), true);
+		for (const name of ["prove-outcome", "correct-pattern", "diagnose"]) {
+			assert.equal(settings.skills.filter(entry => entry === `+skills/${name}`).length, 1);
+			assert.deepEqual(
+				readFileSync(join(home, ".agents/skills", name, "SKILL.md")),
+				readFileSync(join(root, "skills", name, "SKILL.md")),
+			);
+		}
+		assert.equal(json(join(home, ".config/ponytail/config.json")).defaultMode, "lite");
 		const backups = join(home, ".config/pi_harness_setup/backups");
 		const backupCount = readdirSync(backups).length;
 		assert.equal(run().status, 0);
@@ -416,41 +470,41 @@ test("Mac/Linux managed settings converge; host-local choices survive; check is 
 	assert.deepEqual(states[0], states[1]);
 });
 
-test("browser skills and extension publish, detect drift, and preserve unrelated extension files", (t) => {
+test("retirement removes discovery, preserves edited files in backups and leaves user data alone", (t) => {
 	const { home, agent, run } = fixture(t);
-	put(join(agent, "extensions/unrelated.ts"), "keep");
-	assert.equal(run().status, 0);
-	for (const name of ["cmux-browser", "shared-browser"]) {
-		assert.deepEqual(
-			readFileSync(join(home, ".agents/skills", name, "SKILL.md")),
-			readFileSync(join(root, "skills", name, "SKILL.md")),
-		);
-		assert.ok(
-			json(join(agent, "settings.json")).skills.includes(`+skills/${name}`),
-		);
+	const paths = [
+		...["cmux", "cmux-remote", "cmux-workspace", "cmux-browser", "shared-browser"]
+			.map(name => ".agents/skills/" + name + "/SKILL.md"),
+		".pi/agent/extensions/cmux-session.ts",
+		".pi/agent/extensions/shared-browser/index.ts",
+		".pi/agent/extensions/shared-browser/transport.mjs",
+	];
+	for (const path of paths) put(join(home, path), "edited " + path);
+	const note = join(home, ".agents/skills/cmux/private.txt");
+	put(note, "untouched");
+	put(join(agent, "web-search.json"), { exaApiKey: "fixture-only", provider: "auto", searchRouting: { providers: ["openai"] } });
+	const drift = run("--check");
+	assert.equal(drift.status, 1);
+	assert.match(drift.stdout, /RETIRE/);
+	for (const path of paths) assert.ok(existsSync(join(home, path)));
+	const result = run();
+	assert.equal(result.status, 0, result.stderr);
+	assert.doesNotMatch(result.stdout, /fixture-only/);
+	const backup = result.stdout.match(/Recovery: (.*)/)[1];
+	for (const path of paths) {
+		assert.ok(!existsSync(join(home, path)));
+		assert.equal(readFileSync(join(backup, "retired", path), "utf8"), "edited " + path);
 	}
-	const target = join(agent, "extensions/shared-browser/index.ts");
-	assert.deepEqual(
-		readFileSync(target),
-		readFileSync(join(root, "pi/agent/extensions/shared-browser/index.ts")),
-	);
-	put(target, "changed");
-	const backups = join(home, ".config/pi_harness_setup/backups");
-	const before = readdirSync(backups);
-	const check = run("--check");
-	assert.equal(check.status, 1);
-	assert.match(check.stdout, /extensions\/shared-browser\/index\.ts/);
-	assert.equal(readFileSync(target, "utf8"), "changed");
-	assert.deepEqual(readdirSync(backups), before);
+	assert.equal(readFileSync(note, "utf8"), "untouched");
+	assert.deepEqual(json(join(agent, "web-search.json")), {
+		...json(join(root, "pi/agent/web-search.json")), exaApiKey: "fixture-only",
+	});
+	assert.equal(run("--check").status, 0);
+	assert.match(run().stdout, /Already current/);
+	put(join(home, paths[0]), "came back");
+	assert.equal(run("--check").status, 1);
 	assert.equal(run("--assets-only").status, 0);
-	assert.deepEqual(
-		readFileSync(target),
-		readFileSync(join(root, "pi/agent/extensions/shared-browser/index.ts")),
-	);
-	assert.equal(
-		readFileSync(join(agent, "extensions/unrelated.ts"), "utf8"),
-		"keep",
-	);
+	assert.equal(run("--check").status, 0);
 });
 
 test("browser extension symlink is rejected before publication", (t) => {
@@ -659,4 +713,19 @@ test("Ubuntu bootstrap refuses a runtime downgrade", {
 		);
 		assert.equal(result.status, version === newer ? 1 : 0, result.stderr);
 	}
+});
+
+test("released Subagents peer floor survives Lens repair and incompatible drift fails closed", t => {
+	const { agent, run } = fixture(t);
+	const manifest = join(agent, "npm/node_modules/pi-subagents/package.json");
+	const raw = readFileSync(manifest);
+	assert.equal(run().status, 0);
+	assert.deepEqual(readFileSync(manifest), raw);
+	const drift = json(manifest);
+	assert.equal(drift.peerDependencies["@earendil-works/pi-ai"], ">=1.2.0");
+	drift.peerDependencies["@earendil-works/pi-ai"] = "*";
+	put(manifest, drift);
+	assert.equal(run("--check").status, 1);
+	assert.match(run().stderr, /Unexpected released peer/);
+	assert.deepEqual(json(manifest), drift);
 });

@@ -1,5 +1,7 @@
 # cmux Setup Runbook
 
+> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+
 Status: Native cmux SSH adopted; Remote tmux retained as break-glass fallback
 Last updated: 2026-10-15
 
