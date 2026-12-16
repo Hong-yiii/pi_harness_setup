@@ -1,8 +1,6 @@
 # Publish and recover the shared harness
 
-This is a candidate for separate publication on each target. Git alone
-does not change a Pi session. Live deployment and phone checks are Untested.
-Keep validation receipts local. Older [publication records](https://github.com/Hong-yiii/pi_harness_setup/blob/c37fcd2/docs/operations/shared-harness-sync.md)
+Publish independently on each target. Git alone does not change a Pi session. See the [release evidence](../history/2026-12-16-portable-pi-acceptance.md) for tested publications, the headless CLI exit limitation and outstanding phone checks. Keep host receipts local. Older [publication records](https://github.com/Hong-yiii/pi_harness_setup/blob/c37fcd2/docs/operations/shared-harness-sync.md)
 describe earlier releases.
 
 ## Runtime migration
@@ -22,6 +20,12 @@ live homes, logins, SSH state, sessions, browser data or machine paths.
 An existing account can select `openai-codex/gpt-6.3-astra` and high thinking
 in Pi after checking native catalog availability and the account login.
 Keep this separate from apply. A resumed session retains its own selection.
+
+## Sync the source after merge
+
+Confirm the PR is merged into the expected repository and branch, and record the merge SHA. Do not publish a candidate branch as merged `main`. On each authorized host verify the checkout's origin, branch, worktree status and active jobs. Only pull a **clean `main`** that can fast-forward: `git pull --ff-only origin main`. Verify the resulting HEAD against the accepted merge; if `main` has advanced beyond it, review those changes before publication.
+
+Leave dirty, detached, divergent or in-use checkouts alone. For a missing or unsuitable checkout, use a separate clean clone in an unused path rather than switching branches, stashing, resetting or deleting local work. A staged source archive is not a Git checkout. On an account with active work, defer live profile changes; do not reload or restart sessions. A documentation-only merge with a clean `--check` needs no apply.
 
 ## Validate and apply
 

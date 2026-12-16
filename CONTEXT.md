@@ -19,6 +19,4 @@ HTTPS first. T3 Connect is reserved for explicit backup and push.
 No public entry point or listener changes are part of Pi setup.
 
 The [current plan](docs/current-plan.md) gates changes. Keep open questions in
-[scratchpad](scratchpad.md). Live account publication, inference, T3 UI actions,
-phone access, notifications and recovery across disconnects are Untested for
-this revision. Older runtime and terminal trials are historical evidence.
+[scratchpad](scratchpad.md). The [release evidence](docs/history/2026-12-16-portable-pi-acceptance.md) records live Pi and skill checks, one authenticated reviewer, and the headless CLI exit limitation. Phone access, notifications and recovery across disconnects remain unverified.

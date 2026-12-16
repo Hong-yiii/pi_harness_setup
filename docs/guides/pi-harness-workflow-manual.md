@@ -86,7 +86,7 @@ worker adds edit, write and bash. No nested delegation or inherited skills.
 Use `/scout-and-plan` to stop at a plan. `/implement` includes implementation.
 `/implement-and-review` requires independent review of the actual changes.
 A read-only attestation is self-reported. Checked worker acceptance adds
-structural checks, including a staged-index guard. Neither proves correctness.
+structural checks, including a staged-index guard **when Git status is available**. A missing-report rejection alone does not demonstrate that guard. Neither level proves correctness.
 Inspect failed or incomplete reports and stop dependent work.
 
 ## Research and UI specialists

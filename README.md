@@ -14,8 +14,7 @@ confirmed UI capability or an independent native search question.
 Start with the [daily guide](docs/guides/pi-harness-workflow-manual.md).
 
 This personal reference setup keeps private host state out of Git. Adapt
-the OS and private network layers to your environment. Host publication
-and live specialist and phone acceptance remain Untested for this revision.
+the OS and private network layers to your environment. The [release evidence](docs/history/2026-12-16-portable-pi-acceptance.md) distinguishes tested publications and live Pi turns from the remaining phone and desktop acceptance checks.
 
 ## Why Pi
 

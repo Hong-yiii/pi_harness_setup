@@ -27,5 +27,4 @@ pack, edits or delegation. A read of the manifest alone answers the lookup.
 
 Run `node --test tests/parcel.test.mjs` from the harness root to reproduce
 the failure and a valid control that adds the template only in a disposable
-copy. This checks the exercise, not a model's choice of skill. Live reader
-behavior is Untested.
+copy. This checks the exercise, not a model's choice of skill. The [separate live reader trial](../../../docs/history/2026-12-16-portable-pi-acceptance.md) records selection and the tied baseline result.

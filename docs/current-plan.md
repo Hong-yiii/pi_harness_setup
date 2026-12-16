@@ -1,7 +1,7 @@
 # Current Plan Review
 
 Date started: 2026-08-02
-Status: Reviewed T3-first batch, 16 December 2026. Host rollout pending.
+Status: T3-first candidate tested and published on selected accounts, 16 December 2026. Phone and remaining host acceptance are open.
 
 ## Purpose
 
@@ -40,20 +40,18 @@ Validate in a disposable HOME with scripts disabled, offline native loading,
 child scope and completion checks, search fixtures, repeat apply and drift
 tests. Publish independently per account only after review. Preserve prior
 runtime, packages and files for rollback. Credentials and receipts stay local.
-Live providers, UI and phone are Untested. Older build notes are historical.
+See the [dated acceptance record](history/2026-12-16-portable-pi-acceptance.md) for observed provider, skill and UI behavior and the outstanding checks. Older build notes are historical.
 
 ## Portable evidence skills — 16 December 2026
 
-Decided for the next reviewed batch. Add parent skill metadata for
-`prove-outcome` and manual-only `/skill:correct-pattern` through the shared
-profile and apply path. Replace diagnose's unavailable architecture handoff
-with a local next step. Keep project authority, child isolation, Ponytail
-lite, tools and package pins unchanged.
+Implemented in the candidate: `prove-outcome` is discoverable in the parent; `/skill:correct-pattern` is manual-only. Both use the shared profile and apply path. Diagnose ends with a local regression check. Project authority, child isolation, Ponytail lite, tools and package pins did not change in the skills update.
 
 Verify discovery, explicit expansion, an unrelated project, bad and good
 consumer observations, and repeat publication in a disposable home. For
 rollback restore the prior managed settings and diagnose file, then move
 only the new unchanged skill files out of discovery after checking for edits.
+
+**Pre-merge review gate — subagent model selection and acceptance.** Preflight must use the running Pi host's model and scope snapshots, not just the requested model string. In a disposable profile, observe the child provider/model and Pi thinking level. Distinguish a missing report from a valid worker report with a clean versus staged Git index. These are corrections to the existing guard and its checks, not new tools, roles or permissions. Do not publish a changed guard before review.
 
 ## Validation and history
 

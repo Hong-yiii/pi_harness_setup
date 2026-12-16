@@ -33,5 +33,4 @@ With Pi 1.10.0 the released tools loaded and the public keyless search for
 Pi skills returned Exa results including [Pi skills](https://docs.pi.dev/latest/skills).
 An explicit disabled provider was rejected. Synthetic foreground child
 requests exposed the intended tools and rejected completion without reports.
-These observations do not establish live Kimi quality, account availability
-or T3 UI behavior. Those remain Untested.
+These isolated observations do not establish live Kimi quality, account availability or T3 UI behavior. The [separate release evidence](../history/2026-12-16-portable-pi-acceptance.md) records one authenticated reviewer and the observed Lens headless-exit limitation.
