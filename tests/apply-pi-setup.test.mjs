@@ -62,6 +62,7 @@ function fixture(t, version = profile.runtime.pi) {
 		PATH: `${home}/bin:${process.env.PATH}`,
 	};
 	delete env.PI_CODING_AGENT_DIR;
+	delete env.XDG_CONFIG_HOME;
 	const run = (...args) =>
 		spawnSync(process.execPath, [script, ...args], {
 			env,
@@ -70,6 +71,48 @@ function fixture(t, version = profile.runtime.pi) {
 		});
 	return { home, agent, run, env };
 }
+
+test("Web Access must select the managed file before apply, drift check or native loading", t => {
+	const { home, agent, env, run } = fixture(t);
+	const empty = join(home, "empty");
+	mkdirSync(empty);
+	const launch = (args, vars) => spawnSync(process.execPath, args, { env: vars, encoding: "utf8" });
+	const blocked = result => {
+		assert.notEqual(result.status, 0);
+		assert.match(result.stderr, /XDG_CONFIG_HOME.*PI_CODING_AGENT_DIR/);
+	};
+	env.XDG_CONFIG_HOME = join(home, "xdg");
+	const other = [join(env.XDG_CONFIG_HOME, "pi/web-search.json"), join(home, ".pi/web-search.json")];
+	for (const path of other) put(path, "leave untouched");
+	env.PI_CODING_AGENT_DIR = agent;
+	const installed = run();
+	assert.equal(installed.status, 0, installed.stderr);
+	assert.equal(run("--check").status, 0);
+	delete env.PI_CODING_AGENT_DIR;
+	for (const flags of [["--check"], ["--assets-only"], []]) blocked(run(...flags));
+	blocked(launch([join(root, "scripts/check-pi-host-peers.mjs"), join(home, "runtime"), join(agent, "npm/node_modules"), agent], env));
+	for (const path of other) assert.equal(readFileSync(path, "utf8"), "leave untouched");
+
+	blocked(launch([script], { ...env, HOME: empty, XDG_CONFIG_HOME: join(empty, "xdg") }));
+	assert.deepEqual(readdirSync(empty), []);
+	delete env.XDG_CONFIG_HOME;
+	env.PI_CODING_AGENT_DIR = join(home, "elsewhere");
+	blocked(run("--check"));
+});
+
+test("native loader finds the same host chunks from either Pi CLI layout or the package root", t => {
+	const { home, agent, env } = fixture(t);
+	const pkg = join(home, "runtime");
+	put(join(agent, "web-search.json"), json(join(root, "pi/agent/web-search.json")));
+	put(join(pkg, "dist/bundle/cli.js"), "");
+	// Stop at chunk import: this fixture tests host selection, not schema/extension loading.
+	put(join(pkg, "dist/bundle/chunks/virtual-modules-test.js"), 'throw Error("reached fixture host chunks");');
+	for (const input of [join(home, "bin/pi"), join(pkg, "dist/bundle/cli.js"), pkg]) {
+		const result = spawnSync(process.execPath, [join(root, "scripts/check-pi-host-peers.mjs"), input, join(agent, "npm/node_modules")], { env, encoding: "utf8" });
+		assert.equal(result.status, 1);
+		assert.match(result.stderr, /Error: reached fixture host chunks/);
+	}
+});
 
 function forwardPiThroughShim(home, env) {
 	// Do not consult the developer's real npm installation or extra Pi launchers.

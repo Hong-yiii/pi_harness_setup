@@ -29,9 +29,19 @@ Leave dirty, detached, divergent or in-use checkouts alone. For a missing or uns
 
 ## Validate and apply
 
-From the checkout, with the intended Pi first in PATH and
-`PI_CODING_AGENT_DIR` unset, inspect drift. Exit 1 with DRIFT means a
-managed difference. An exception requires investigation before proceeding.
+Use the **account, PATH and environment that actually launch Pi**. The only
+managed agent directory is `~/.pi/agent`. When `XDG_CONFIG_HOME` is set,
+[Web Access 0.48.0](https://github.com/nicobailon/pi-web-access/blob/896d75bec55e316726db287a870eb166c4e3f40c/utils.ts#L11-L36)
+otherwise reads an XDG or legacy file instead. To use this profile with XDG,
+set `PI_CODING_AGENT_DIR` to the absolute `$HOME/.pi/agent` **in the launcher**
+(for a shell: `export PI_CODING_AGENT_DIR="$HOME/.pi/agent"`). Setting it only
+for the check does not configure T3. If a different Pi directory is intentional,
+stop. Apply and the loader reject conflicting environments without changing
+XDG, legacy files or services. With neither variable set, Web Access prefers
+the managed file once it exists.
+
+Inspect drift from the checkout. Exit 1 **with `DRIFT:`** means a managed
+difference. An exception is not a drift report; investigate it before applying.
 
 ```bash
 pi --version
@@ -53,14 +63,16 @@ node scripts/apply-pi-setup.mjs
 node scripts/apply-pi-setup.mjs --check
 agent="$HOME/.pi/agent"
 modules="$agent/npm/node_modules"
-host="$(dirname "$(realpath "$(command -v pi)")")/../.."
-PI_OFFLINE=1 node scripts/check-pi-host-peers.mjs "$host" "$modules" "$agent"
+PI_OFFLINE=1 node scripts/check-pi-host-peers.mjs "$(command -v pi)" "$modules" "$agent"
 node scripts/check-pi-children.mjs "$modules"
 ```
 
-The host expression assumes the selected npm CLI is `dist/bundle/cli.js`.
-For a forwarding launcher, pass the reviewed npm package root directly.
-The loader executes installed extensions. Use it only with reviewed code.
+The loader finds Pi's npm manifest from either direct CLI (`dist/cli.js` or
+`dist/bundle/cli.js`). For a forwarding script, pass the reviewed npm package
+root instead. `--check` inspects disk state only. The loader executes the
+reviewed extensions in this environment, checks their tool registrations and
+rejects a non-allowed search provider. It does not certify a differently
+launched service, a running session or a particular project's extra resources.
 The child command creates a disposable home and project, loads the reviewed
 npm modules and uses synthetic model streams. The empty extension warning
 for local roles is intentional. No child requires a separate provider extension.

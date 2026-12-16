@@ -168,10 +168,11 @@ printf 'npm:  %s (%s)\n' "$npm_version" "$(command -v npm)"
 printf 'Pi:   %s (%s)\n' "$pi_version" "$(command -v pi)"
 printf 'Hunk: %s (%s)\n' "$hunk_version" "$(command -v hunk)"
 printf 'tmux: %s\n' "$tmux_version"
-printf '\nNext, apply the profile:\n'
+printf '\nNext, preview the profile changes:\n'
 printf '  export PATH="$HOME/.local/bin:$PATH"\n'
 printf '  cd %q\n' "$REPO_ROOT"
-printf '  node scripts/apply-pi-setup.mjs\n'
+printf '  node scripts/apply-pi-setup.mjs --check\n'
+printf 'Review DRIFT and every RETIRE path before following docs/operations/shared-harness-sync.md.\n'
 printf '\nThen start the authentication tmux session:\n'
 printf '  tmux new-session -A -s pi-auth\n'
 printf '\nAfter tmux attaches, run inside it:\n'

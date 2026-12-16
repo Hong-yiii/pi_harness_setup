@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Bounded Pi 1.10.0 backport and optional shared-resource check; no session/model call.
 import { hostPeers } from "./repair-pi-host-peers.mjs";
+import { findPiHost, managedAgentDir, readJson } from "./pi-paths.mjs";
 import assert from "node:assert/strict";
 import {
 	mkdtempSync,
 	readdirSync,
-	readFileSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
@@ -14,21 +14,19 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-function readJson(path) {
-	try {
-		return JSON.parse(readFileSync(path, "utf8"));
-	} catch (cause) {
-		throw new Error(`Cannot parse ${path}`, { cause });
-	}
-}
-
 const [hostArg, modulesArg, agentArg] = process.argv.slice(2);
 if (!hostArg || !modulesArg) {
 	throw new Error(
-		"Usage: check-pi-host-peers.mjs <Pi package root> <extension node_modules> [agent directory]",
+		"Usage: check-pi-host-peers.mjs <direct Pi CLI or npm package root> <extension node_modules> [agent directory]",
 	);
 }
-const host = resolve(hostArg);
+const agent = managedAgentDir();
+if (agentArg) assert.equal(resolve(agentArg), agent, "run under the target HOME");
+assert.deepEqual(readJson(join(agent, "web-search.json")).webSearch?.allowedProviders, ["exa"]);
+const profile = readJson(join(import.meta.dirname, "../pi/package-profiles/lean-default.json"));
+const host = findPiHost(hostArg);
+assert.ok(host && readJson(join(host, "package.json")).version === profile.runtime.pi,
+	`Pass the direct Pi ${profile.runtime.pi} CLI or its reviewed npm package root (required for a forwarding launcher).`);
 const modules = resolve(modulesArg);
 const chunks = join(host, "dist/bundle/chunks");
 const virtualFiles = readdirSync(chunks).filter((name) =>
@@ -135,13 +133,7 @@ export default function () { assert.equal(LensText, Text, 'Lens/Pi TUI class ide
 		"PASS: no warnings/errors, 22 TypeBox + native pi-schema checks, subagent valid/invalid arguments, released peers, no shadow copies, shared TUI class",
 	);
 	if (agentArg) {
-		const agent = resolve(agentArg);
-		assert.equal(agent, join(process.env.HOME, ".pi/agent"), "run under the target HOME");
-		assert.deepEqual(readJson(join(agent, "web-search.json")).webSearch.allowedProviders, ["exa"]);
 		const settings = readJson(join(agent, "settings.json"));
-		const profile = readJson(
-			join(import.meta.dirname, "../pi/package-profiles/lean-default.json"),
-		);
 		// Check deployed filters before resolving locally; never fetch unmanaged extras.
 		const packageName = (entry) =>
 			(typeof entry === "string" ? entry : entry.source)

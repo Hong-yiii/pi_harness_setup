@@ -61,6 +61,18 @@ separates missing reports from a checked worker's clean and staged Git
 controls. Tools, roles, permissions and pins stay unchanged. Live use of
 this revision is Untested. Review before publishing the changed guard.
 
+## Pre-merge review gate — publication paths
+
+Decided for the installer and native loader: keep one managed Web Access file in
+`~/.pi/agent`. Reject a conflicting launch environment rather than migrating
+XDG or legacy files. At `0fe1b8f` the released extension registered an extra
+tool under unpinned XDG, and the documented Ubuntu path missed Pi's chunks.
+On macOS, the corrected native loader passed for both released CLI layouts
+in a disposable XDG home pinned to the managed directory; without the pin it
+stopped before loading extensions. This was not an Ubuntu installation or a
+live T3 service test. Preview retired paths on first install. See
+[shared sync](operations/shared-harness-sync.md#validate-and-apply).
+
 ## Validation and history
 
 See [ADR 0017](decisions/0017-t3-daily.md) for the decision,

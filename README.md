@@ -148,9 +148,14 @@ cd pi_harness_setup
 # Install the repository-pinned Pi version if needed.
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.10.0
 
-# Install selected packages and publish versioned assets.
-node scripts/apply-pi-setup.mjs
+# Preview changes, including on a first install. This does not write files.
+node scripts/apply-pi-setup.mjs --check
 ```
+
+Stop and read every `RETIRE` path: matching shared skill entry files are moved
+out of discovery even if you installed or edited them yourself. An exit of 1
+with `DRIFT:` is expected before first publication; an exception is not. If
+the changes are intended, follow [validate and apply](docs/operations/shared-harness-sync.md#validate-and-apply) in the environment that will launch Pi.
 
 The apply script:
 
@@ -158,7 +163,7 @@ The apply script:
 - writes timestamped backups before changing user configuration;
 - installs only missing/different pinned packages and preserves the reviewed host-peer backport;
 - publishes selected skills, agents, prompts, global guidance, subagent limits, Open TUI enablement and `piwt`;
-- applies the Pi-only skill allowlist without removing unrelated shared files;
+- limits which skills Pi discovers; the separate `RETIRE` moves also affect other agents that share those files;
 - supports read-only `--check` and config-only `--assets-only` modes;
 - links bundled plan mode per host and retires obsolete managed entry points into private backups.
 
@@ -187,7 +192,7 @@ git clone https://github.com/Hong-yiii/pi_harness_setup.git ~/pi_harness_setup
 cd ~/pi_harness_setup
 bash scripts/bootstrap-ubuntu-homelab.sh
 export PATH="$HOME/.local/bin:$PATH"
-node scripts/apply-pi-setup.mjs
+node scripts/apply-pi-setup.mjs --check
 ```
 
 Use the [Ubuntu operation](docs/operations/ubuntu-homelab-setup.md) for

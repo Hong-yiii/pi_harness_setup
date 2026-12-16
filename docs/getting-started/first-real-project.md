@@ -18,12 +18,8 @@ Choose a project with:
 
 ## Before The First Run
 
-Apply the user-level harness from this repository:
-
-```bash
-cd ~/Projects/pi_harness_setup
-node scripts/apply-pi-setup.mjs
-```
+If the user-level harness is not already published, follow the
+[bootstrap preview and apply steps](bootstrap.md#apply-pi-config) first.
 
 Select the actual project checkout in T3 Code and start a fresh Pi thread.
 Check the initial diff and working directory. Use `/plan` for ambiguous work.

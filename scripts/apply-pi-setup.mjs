@@ -20,10 +20,11 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { inspectHostPeers, repairHostPeers } from "./repair-pi-host-peers.mjs";
+import { findPiHost, managedAgentDir, piPackage, readJson } from "./pi-paths.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const home = homedir();
-const agent = join(home, ".pi/agent");
+const agent = managedAgentDir();
 const config = join(home, ".config/pi_harness_setup");
 const modules = join(agent, "npm/node_modules");
 const args = process.argv.slice(2);
@@ -38,22 +39,7 @@ if (
 if (args.length > 1) throw new Error("Choose one apply mode");
 const check = args.includes("--check");
 const assetsOnly = args.includes("--assets-only");
-if (
-	process.env.PI_CODING_AGENT_DIR &&
-	resolve(process.env.PI_CODING_AGENT_DIR) !== agent
-)
-	throw new Error(
-		"Unset PI_CODING_AGENT_DIR: this operation manages ~/.pi/agent only",
-	);
 
-function readJson(path, fallback) {
-	if (!existsSync(path) && fallback !== undefined) return fallback;
-	try {
-		return JSON.parse(readFileSync(path, "utf8"));
-	} catch (cause) {
-		throw new Error(`Cannot parse ${path}`, { cause });
-	}
-}
 function stat(path) {
 	try {
 		return lstatSync(path);
@@ -205,15 +191,6 @@ const missing = profile.packages.filter((entry) => {
 	safeDestination(path);
 	return readJson(path, {}).version !== version;
 });
-const piPackage = "@earendil-works/pi-coding-agent";
-function findPiHost(bin) {
-	if (!bin) return undefined;
-	for (let path = dirname(realpathSync(bin)); ; path = dirname(path)) {
-		if (readJson(join(path, "package.json"), {}).name === piPackage)
-			return path;
-		if (path === dirname(path)) return undefined;
-	}
-}
 const bins = process.env.PATH.split(":")
 	.map((path) => join(path, "pi"))
 	.filter((path) => existsSync(path));
