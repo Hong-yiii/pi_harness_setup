@@ -1,20 +1,8 @@
 # Pi Harness Workflow Manual
 
-Status: Draft
-Last updated: 2026-10-15
-
-## What This Harness Is
-
-This repo is the rebuildable source of truth for a personal Pi setup. Pi stays the upstream base. The repo adds the workflow around it: package choices, runbooks, prompts, user config templates, remote access notes, and decision records.
-
-The current north star is:
-
-- use Pi locally and on a homelab,
-- keep long-running sessions durable,
-- control work from a Mac, terminal, and eventually phone,
-- use worktrees and subagents for parallel work,
-- keep orchestration explicit and observable,
-- document decisions before adding more authority.
+Select the target environment and checkout in T3 Code. Start a fresh Pi
+thread and inspect the working directory, branch and existing changes.
+Parent credentials and model preferences stay local. See [Kimi](kimi.md).
 
 ## The Operating Loop
 
@@ -77,8 +65,47 @@ Explicitly out for now:
 | Repeated loop with routing or evals | explicit code under `automation/` | Ambient workflow triggers in normal sessions |
 | Small implementation/review cleanup | Ponytail `lite` | Ponytail during open-ended research if it becomes too terse |
 | Long-running command | background task, then `/tasks` or bounded logs | Blocking the main conversation or polling constantly |
-| Mac/remote interaction | Native `cmux ssh homelab` | TUI nesting, public listeners, or multiple daily controllers |
-| Phone interaction | cmux iOS companion through the Mac; SSH/Mosh + tmux fallback | Assuming direct iOS-to-Linux support before it is documented |
+| Phone interaction | [Private T3 access](mobile-access.md) | Changing existing public routes or listeners |
+
+## Choosing a child
+
+Pi handles small tasks directly. Use `subagent({agent, task})` for a
+separable brief. Each child has fresh context and runs in the foreground.
+The parent supplies constraints and criteria. Read-only agents have read,
+grep, find and ls. Only the researcher adds the four web tools. Only the
+worker adds edit, write and bash. No nested delegation or inherited skills.
+
+| Role | Evidence to check before advancing |
+| --- | --- |
+| scout | Inspected source ranges and entry point |
+| researcher | Primary URLs, contradictions and unanswered questions |
+| planner | Ordered changes, decision points and checks |
+| worker | Actual diff against starting state, changed paths and tests |
+| reviewer | Severity, findings or explicit no findings, scope and gaps |
+
+Use `/scout-and-plan` to stop at a plan. `/implement` includes implementation.
+`/implement-and-review` requires independent review of the actual changes.
+A read-only attestation is self-reported. Checked worker acceptance adds
+structural checks, including a staged-index guard. Neither proves correctness.
+Inspect failed or incomplete reports and stop dependent work.
+
+## Research and UI specialists
+
+Use `/research` for a focused question. For example, inspect a release's
+API docs through Pi. If the compatibility risk warrants independent evidence,
+give Codex native search a different question about affected client reports,
+including the URLs already checked. Collapse mirrored sources. Do not repeat
+queries on both services. `/deep-research` retains notes. `/skill:teach` is
+manual and disposable. Both use the [inline recipe](../../skills/teach/references/artifact-delivery.md).
+
+Before a specialist, call `orchestrator_capabilities`. Require a runnable
+Codex instance. Use T3 `delegate_task` with explicit driver and provider ID,
+role research or test, and a title beginning `[browser]`, `[desktop]` or
+`[native-search]`. Specify target, allowable actions, evidence and stop
+condition. Require the actual desktop capability for native apps. Follow T3's
+next instruction and retain pending status until terminal evidence arrives.
+Stop at missing tools or access. [Global instructions](../../pi/agent/AGENTS.md)
+give the exact contract. No connector installation or CLI substitution.
 
 ## Subagents Vs Repo-Owned Automation
 
@@ -128,9 +155,7 @@ git branch -d feat/auth
 ```
 
 For multiple active PRs, run one Pi session from each persistent worktree.
-Only let `pi-subagents` create temporary child worktrees when parallel writers
-are explicitly requested with `worktree: true`; integrate their patches before
-cleanup. Do not stack that mode with another worktree manager.
+Keep one writer per checkout. Wait for the foreground worker before editing.
 
 ## Plan Mode
 
@@ -160,52 +185,10 @@ Bad use:
 - package discovery,
 - situations where breadth matters more than minimality.
 
-## Remote And Mobile
+## Remote and mobile
 
-The normal architecture is:
-
-```text
-native cmux on Mac
-  -> SSH/Tailscale
-  -> Linux cmux-tui backend (native cmux 0.65.1)
-  -> project shell and Pi
-```
-
-Use the native workspace to organize work, not as proof of remote process
-teardown. Linux owns the process; older durable owners may coexist with the new
-helper. Same-PID reconnect was validated on 0.64.22, not retested on 0.65.1.
-Fresh SSH, terminal I/O, IPv4 HTTP Linux-origin routing and OSC notifications
-passed on 0.65.1. Linux session-API browser creation and notification synchronization
-also passed on 2026-10-15; use the inherited socket/terminal identity, not the
-legacy reverse CLI relay. Automatic Pi hooks, broader browser behavior and
-app-quit cleanup remain open. Follow the
-[current SSH runbook](cmux-ssh-remote.md) for version-specific limits.
-
-Fallback only:
-
-```text
-Mac -> cmux Remote tmux -> homelab tmux -> Pi
-phone terminal -> Tailscale -> SSH or Mosh -> homelab tmux -> Pi
-```
-
-The Ubuntu harness checkout lives at `~/pi_harness_setup`. Bootstrap and
-operate it with `docs/operations/ubuntu-homelab-setup.md`; credentials and Pi
-session files stay on that host rather than syncing through Git.
-
-Open the homelab from a terminal inside native cmux:
-
-```bash
-cmux ssh homelab
-```
-
-Then change to the project and start Pi normally. Each invocation creates one
-native remote workspace; `--name` and `--command` are optional conveniences.
-
-Daily use and implementation details are in
-`docs/guides/cmux-ssh-remote.md`. Remote tmux remains available only for
-existing fallback sessions.
-
-`pi-phone` and Usher are not in the default.
+Select the intended existing T3 environment. Use [mobile access](mobile-access.md)
+for phone checks. Keep environment selection and authentication local.
 
 ## Skill Shelf
 
@@ -213,33 +196,12 @@ Pi keeps eight repo skills: `diagnose`, `caveman`, `grill-with-docs`,
 `handoff`, `teach`, `to-prd`, `to-issues`, and `zoom-out`, plus BTW's bundled
 `btw` skill. `/skill:btw` teaches usage; `/btw:ask` starts a read-only side thread.
 
-The shared files remain under `~/.agents/skills`; Pi filters its own discovery,
-so Codex and other agents are unaffected. Pi Lens injects four additional
-tool-specific guides internally. Those remain while Pi Lens owns advanced code
-exploration. `zoom-out` is manual-only by design, so it appears as a skill
-command but not in the model's automatic skill catalog.
-
-## Vim And Mouse-Friendly TUI Basics
-
-The goal is not to become a Vim purist. The goal is to move confidently in TUIs while keeping mouse, Mac shortcuts, and visual affordances.
-
-Layer the controls:
-
-- cmux: Mac workspaces, panes, browser, notifications.
-- tmux: durable remote sessions, pane/window survival, phone fallback.
-- Vim/Neovim: editing and TUI-native navigation.
-
-Learn first:
-
-- `h/j/k/l`: left/down/up/right,
-- `/`, `n`, `N`: search and repeat search,
-- `Ctrl+d`, `Ctrl+u`: half-page down/up,
-- `gg`, `G`: top/bottom,
-- `w`, `b`, `e`: word movement,
-- `u`, `Ctrl+r`: undo/redo,
-- `ci"`, `daw`, `.`: text object change/delete/repeat.
-
-Keep mouse mode on in tmux. Use Neovim on machines you control, and plain Vim literacy for minimal servers.
+The [Pi skill catalog](https://docs.pi.dev/latest/skills) advertises names,
+descriptions and file paths. Pi reads full instructions on demand. Manual
+entries such as teach and zoom-out remain available via `/skill:name`.
+The shared directory can be visible to other agents. Project trust,
+package filters, extension-added resources and the child contract all
+affect discovery. Inspect a fresh session after publication.
 
 ## Rebuild And Verification
 
@@ -252,22 +214,6 @@ node scripts/apply-pi-setup.mjs
 Run `node scripts/apply-pi-setup.mjs --check` before and after apply on **both**
 hosts. Git pull is not publication. Runtime pins, managed boundaries, recovery
 and no-model checks are in `docs/operations/shared-harness-sync.md`.
-
-Core checks:
-
-```bash
-pi --version
-pi list --approve
-npm audit --prefix ~/.pi/agent/npm --omit dev
-~/.pi/agent/npm/node_modules/.bin/ast-grep --version
-~/.pi/agent/npm/node_modules/.bin/pi-lens build-graph --cwd "$PWD"
-pi --approve --no-session --thinking minimal -p "Reply with exactly: harness-smoke-ok"
-```
-
-Known local adjustment:
-
-- Pi's bundled example `subagent` symlink was disabled because it conflicts with `pi-subagents`.
-- Restore only after removing `pi-subagents`.
 
 ## Files To Know
 

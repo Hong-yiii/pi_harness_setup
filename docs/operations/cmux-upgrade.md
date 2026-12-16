@@ -1,5 +1,7 @@
 # cmux upgrade acceptance workflow
 
+> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+
 Status: **Trial — native runs attempted on 0.65.1/0.65.2; acceptance failed.**
 
 The [October 16 maintenance record](../history/2026-10-16-cmux-maintenance.md)

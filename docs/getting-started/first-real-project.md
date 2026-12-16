@@ -25,19 +25,8 @@ cd ~/Projects/pi_harness_setup
 node scripts/apply-pi-setup.mjs
 ```
 
-Then open the real project in cmux. For work that must survive disconnects,
-start or attach to a named tmux session first:
-
-```bash
-tmux new-session -A -s my-project
-```
-
-After tmux attaches, run inside that session:
-
-```bash
-cd ~/Projects/my-project
-pi --plan
-```
+Select the actual project checkout in T3 Code and start a fresh Pi thread.
+Check the initial diff and working directory. Use `/plan` for ambiguous work.
 
 Approve project trust only after reviewing its `.pi/`, `.agents/`, `AGENTS.md`,
 and `CLAUDE.md` files.
@@ -125,5 +114,4 @@ one reviewed batch instead of installing a package during the middle of project
 work.
 
 For Vim-style movement, learn only what the task exposes: `h/j/k/l`, `/`, `n`,
-`N`, `Ctrl+d`, `Ctrl+u`, `gg`, and `G`. Mouse support stays enabled in cmux and
-tmux, so learning does not have to become a productivity tax.
+`N`, `Ctrl+d`, `Ctrl+u`, `gg`, and `G`.

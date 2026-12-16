@@ -27,56 +27,12 @@ Default to **simple** unless the user says `max`, `maximum context`, `deep`,
 - If the target is too broad, split it into teach units and start with the
   highest-risk/highest-leverage unit. Ask only if the split is not obvious.
 
-## Output primitive
+## Output
 
-Both modes produce **one disposable self-contained HTML file**. The chat reply is
-only an openable link/command, a one-line summary, and the teach-back question.
-
-- Write to a temp path like `${TMPDIR:-/tmp}/pi-teach/<timestamp>-<slug>.html`.
-- First decide whether the HTML path is local to the cmux browser process:
-  - local cmux/Mac: open `file:///abs/path.html` directly in cmux; do not start
-    a loopback server or tunnel;
-  - remote cmux SSH/Linux: serve only the presentation directory on remote
-    loopback, then create a browser tab through the owning **cmux-tui session
-    API**; follow `references/artifact-delivery.md`;
-  - no integration: report the artifact's actual host and give a local opener
-    or explicit private-copy handoff; a Linux `file://` link does not open on Mac.
-- Do not present a bare `localhost`/`127.0.0.1` URL as if it is portable. It only
-  resolves to the remote host inside the cmux browser surface opened from that
-  remote workspace; outside it, loopback means the user's local machine.
-- Print the actual command and delivery status. Local Mac uses
-  `cmux browser open file:///abs/path.html`; Linux uses the verified session
-  socket, owning pane, and `cmux-tui ... tab create browser --url ...`.
-  Do not substitute the obsolete Linux `cmux browser open` relay command.
-- Do not write lessons, learning records, or Markdown session docs unless the
-  user explicitly asks for persistent learning state.
-- Keep CSS inline. Use tables, anchors, callouts, `<details>`, and diagrams when
-  useful.
-- Do not load remote scripts/styles. Inline JavaScript only when interaction
-  needs it, and never for network calls or data exfiltration.
-- Include a small "delete me" footer with the exact `rm <path>` command.
-- If file-writing is unavailable, return the full HTML in a fenced code block and
-  say it was not written.
-
-## Open flow
-
-After writing the HTML, read [the artifact delivery recipe](references/artifact-delivery.md)
-and make it viewable using the appropriate host path. That recipe is shared
-with the deep-research prompt; it does not change teach's disposable-output rule.
-
-- On Mac, open the local file directly; no server.
-- On Linux, require the inherited `CMUX_TUI_SOCKET` (or `CMUX_MUX_SOCKET`) and
-  `CMUX_TUI_TERMINAL_ID`, verify the API, and resolve a unique owning pane.
-  Never classify the session solely by whether `cmux ping` succeeds.
-- Start a loopback-only presentation server with a finite timeout and retained
-  task ID/PID. Create one browser tab and retain its Linux receipt for cleanup.
-- Verify the rendered artifact on the Mac or label rendering unverified.
-  A mutation receipt proves creation, not that the user can see the page.
-- Include the exact open command, artifact path, URL labeled **cmux remote
-  workspace only**, server deadline/cleanup, and teach-back question.
-- If identity or delivery is unavailable, report the blocker and use an explicit
-  Mac-controller/private-copy handoff. Do not restart owners or repair a stale
-  legacy relay merely to deliver the artifact.
+Deliver one self-contained HTML lesson inline in the parent T3 thread.
+Follow [the delivery recipe](references/artifact-delivery.md) using
+`html_preview` then `html_render`. Keep the reply to one teach-back question
+or a precise delivery blocker. Save no persistent lesson unless requested.
 
 ## Learner calibration
 
@@ -145,11 +101,9 @@ For each unit, cover exactly this:
    - `scout`: local map, source seams, callers, tests;
    - `researcher`: external docs/specs/version behavior;
    - `reviewer`: adversarial review of design, validation, or simplicity;
-   - `oracle`: inherited-session decision drift or risky direction check.
 4. Keep child tasks read-only. If implementation is requested, do not launch a
    child writer from teach mode; switch to the normal implementation flow after
-   the teach/review unit. Prefer fresh context for scouts/reviewers/researchers;
-   fork only when session history is the evidence. Do not let children teach the
+   the teach/review unit. Use fresh Kimi roles and supply relevant excerpts. Do not let children teach the
    lesson.
 5. The parent must personally read the load-bearing sources before teaching.
    Subagent agreement is not proof.
@@ -192,12 +146,6 @@ HTML sections:
 - Writing the disposable HTML inside the repo by accident.
 - Simple mode quietly turning into max mode through subagent fanout.
 - File-name soup: paths and symbols with no role or flow context.
-- Starting a remote loopback server when the artifact is local and cmux can open
-  the `file://` path directly.
-- Returning a bare `localhost`/`127.0.0.1` URL without saying it only works in the
-  cmux remote browser surface; clicked elsewhere, it targets the wrong machine.
-- Starting an unbounded remote HTTP server; closing the browser tab does not stop
-  that process.
 - Starting too narrow before explaining the system shape.
 - Prose-only explanations for flows or relationships that need a diagram.
 - Jargon-first explanation.

@@ -1,12 +1,20 @@
 {
   "theme": "neon-sakura",
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.2-sol",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "defaultProjectTrust": "ask",
   "cacheWarming": "off",
   "subagents": {
-    "defaultModel": "kimi-coding/k3.1-pro:medium"
+    "defaultModel": "kimi-coding/k3.1-pro:medium",
+    "disableBuiltins": true,
+    "defaultExtensions": [],
+    "defaultSubagentOnlyExtensions": [],
+    "modelScope": {
+      "strict": true,
+      "enforce": true,
+      "allow": ["kimi-coding/k3.1-pro"]
+    }
   },
   "skills": [
     "!skills/**",

@@ -1,7 +1,7 @@
 # 0016: Use a service-owned shared Linux browser
 
 Date: 2026-10-15
-Status: Accepted by owner; implementation/host evidence in the operation
+Status: Superseded for daily use by [0017](0017-t3-daily.md). Previously accepted by owner; implementation/host evidence in the operation
 
 ## Decision
 

@@ -21,7 +21,7 @@ This repo documents and reconstructs a personal Pi coding-agent harness.
 
 This repository records one person's working harness, not a universal machine
 specification. Treat its macOS workstation, Ubuntu x86_64 homelab, Tailscale,
-cmux, and phone workflow as a tested reference architecture—not assumptions
+T3 Code and phone workflow as a tested reference architecture—not assumptions
 about the next user's environment.
 
 Before changing or applying the harness for someone else:
@@ -36,7 +36,7 @@ Before changing or applying the harness for someone else:
    configuration, terminal, network boundaries, and whether remote/mobile use
    exists at all.
 
-A local-only user does not need the homelab, cmux SSH, tmux durability, Tailscale,
+A local-only user does not need the homelab, Tailscale,
 or mobile layers. A different server OS or CPU must not run the Ubuntu x86_64
 bootstrap unchanged. Reuse the portable Pi assets and package profile first;
 adapt host-specific scripts and runbooks only after documenting the new target
@@ -67,4 +67,4 @@ state, or private paths to another installation.
 - Local machine: macOS workstation.
 - Remote: homelab reachable over private networking.
 - Mobile: phone as a control surface for existing sessions.
-- Terminal baseline: tmux and/or cmux over private networking; vim/neovim learning path optional but encouraged.
+- Daily control and inline artifacts use T3. Phone access uses Tailscale HTTPS with T3 Connect explicitly for backup and push.

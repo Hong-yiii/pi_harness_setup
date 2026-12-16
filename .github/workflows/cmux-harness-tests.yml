@@ -45,7 +45,7 @@ jobs:
         run: |
           for file in tests/*.mjs tests/cmux/*.mjs scripts/*.mjs \
             scripts/browser-service/*.mjs \
-            pi/agent/extensions/shared-browser/*.mjs \
+            automation/legacy/shared-browser/*.mjs pi/agent/extensions/daily/*.js pi/agent/extensions/daily/*.mjs \
             automation/cmux-upgrade.mjs; do
             node --check "$file"
           done

@@ -4,7 +4,7 @@ argument-hint: "<task>"
 ---
 Task: $@
 
-Use parent-controlled `subagent` calls. Give every child the original task and relevant decisions, constraints, and success criteria from this conversation. Discover the available agents before launching. Keep one writer in the workspace; do not edit alongside a worker. Record the starting change state so review can distinguish pre-existing work.
+Use parent-controlled `subagent` calls. Give every child the original task and relevant decisions, constraints, and success criteria from this conversation. Use fresh managed Kimi roles, one foreground call per brief. Check acceptance and evidence before advancing. Keep one writer in the workspace; do not edit alongside a worker. Record the starting change state so review can distinguish pre-existing work.
 
 1. Ask `worker` to implement and validate the task. Inspect its result; resolve blockers before proceeding rather than treating partial work as complete.
 2. Ask a fresh-context `reviewer` to inspect the actual changes against the original task. Supply the starting change state, worker report, changed paths, validation evidence, and any acceptance metadata available. Review must not rely solely on the worker's summary.

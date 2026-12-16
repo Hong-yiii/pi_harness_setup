@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Bounded Pi 1.5.2 backport and optional shared-resource check; no session/model call.
+// Bounded Pi 1.10.0 backport and optional shared-resource check; no session/model call.
+import { hostPeers } from "./repair-pi-host-peers.mjs";
 import assert from "node:assert/strict";
 import {
 	mkdtempSync,
@@ -46,27 +47,23 @@ const { DefaultResourceLoader, SettingsManager } =
 const { validateToolArguments } = VIRTUAL_MODULES["@earendil-works/pi-ai"];
 function checkToolSchema({ definition }) {
 	VIRTUAL_MODULES["typebox/compile"].Compile(definition.parameters);
-	// Pi 1.5 uses pi-schema at execution time, not the TypeBox compiler above.
+	// Pi uses pi-schema at execution time, not the TypeBox compiler above.
 	try {
 		validateToolArguments(definition, { name: definition.name, arguments: {} });
 	} catch (error) {
 		assert.match(error.message, /^Validation failed for tool /);
 	}
 }
-const names = ["pi-web-access", "pi-lens", "pi-subagents"];
+const names = Object.keys(hostPeers);
 for (const name of names) {
 	const file = join(modules, name, "package.json");
 	const manifest = readJson(file);
-	for (const peer of [
-		"typebox",
-		...(name === "pi-lens" ? ["@earendil-works/pi-tui"] : []),
-		...(name === "pi-subagents" ? ["@earendil-works/pi-ai"] : []),
-	]) {
+	for (const [peer, range] of Object.entries(hostPeers[name])) {
 		assert.ok(
-			!(peer in manifest.dependencies),
+			!manifest.dependencies?.[peer],
 			`${name}: ${peer} must not be a dependency`,
 		);
-		assert.equal(manifest.peerDependencies[peer], "*");
+		assert.equal(manifest.peerDependencies[peer], range);
 		assert.throws(
 			() => createRequire(file).resolve(peer),
 			{ code: "MODULE_NOT_FOUND" },
@@ -110,7 +107,11 @@ export default function () { assert.equal(LensText, Text, 'Lens/Pi TUI class ide
 	const tools = extensions.flatMap((extension) => [
 		...extension.tools.values(),
 	]);
-	assert.equal(tools.length, 20);
+	const webNames = ["fetch_content", "get_search_content", "source_check", "web_search"];
+	const registered = (name) => [...extensions.find(ex => ex.path.startsWith(join(modules, name) + "/")).tools.keys()].sort();
+	assert.deepEqual(registered("pi-web-access"), webNames);
+	assert.deepEqual(registered("pi-subagents"), ["bg_wait", "contact_supervisor", "subagent", "subagent_launch"]);
+	assert.equal(registered("pi-lens").length, 14);
 	for (const tool of tools) checkToolSchema(tool);
 	const subagent = tools.find(
 		({ definition }) => definition.name === "subagent",
@@ -126,15 +127,17 @@ export default function () { assert.equal(LensText, Text, 'Lens/Pi TUI class ide
 		() =>
 			validateToolArguments(subagent, {
 				name: "subagent",
-				arguments: { concurrency: "not-a-number" },
+				arguments: { async: "not-a-boolean" },
 			}),
 		/Validation failed/,
 	);
 	console.log(
-		"PASS: no warnings/errors, 20 TypeBox + native pi-schema checks, subagent valid/invalid arguments, wildcard peers, no shadow copies, shared TUI class",
+		"PASS: no warnings/errors, 22 TypeBox + native pi-schema checks, subagent valid/invalid arguments, released peers, no shadow copies, shared TUI class",
 	);
 	if (agentArg) {
 		const agent = resolve(agentArg);
+		assert.equal(agent, join(process.env.HOME, ".pi/agent"), "run under the target HOME");
+		assert.deepEqual(readJson(join(agent, "web-search.json")).webSearch.allowedProviders, ["exa"]);
 		const settings = readJson(join(agent, "settings.json"));
 		const profile = readJson(
 			join(import.meta.dirname, "../pi/package-profiles/lean-default.json"),
@@ -178,36 +181,30 @@ export default function () { assert.equal(LensText, Text, 'Lens/Pi TUI class ide
 		]);
 		assert.ok(commands.includes("btw:ask"));
 		assert.ok(commands.includes("open-tui"));
-		assert.equal(commands.filter((name) => name === "browser").length, 1);
-		assert.equal(
-			loaded.extensions
-				.flatMap((extension) => [...extension.tools.keys()])
-				.filter((name) => name === "shared_browser").length,
-			1,
-		);
+		assert.ok(!commands.includes("browser"));
+		assert.ok(!loaded.extensions.some(ex => ex.tools.has("shared_browser")));
+		assert.ok(loaded.extensions.some(ex => ex.path.endsWith("/daily/index.js") && ex.handlers.has("tool_call")));
 		assert.ok(!commands.includes("obs"), "Observability UI must be disabled");
 		const fullTools = loaded.extensions.flatMap((extension) => [
 			...extension.tools.values(),
 		]);
 		for (const tool of fullTools) checkToolSchema(tool);
-		const browser = fullTools.find(
-			({ definition }) => definition.name === "shared_browser",
-		).definition;
-		assert.deepEqual(
-			validateToolArguments(browser, {
-				name: "shared_browser",
-				arguments: { action: "status" },
-			}),
-			{ action: "status" },
-		);
-		assert.throws(
-			() =>
-				validateToolArguments(browser, {
-					name: "shared_browser",
-					arguments: { action: "start" },
-				}),
-			/Validation failed/,
-		);
+		for (const [name, args] of Object.entries({
+			web_search: { query: "fixture", workflow: "none", provider: "exa" },
+			source_check: { claim: "fixture", provider: "exa" },
+			get_search_content: { responseId: "fixture" },
+			fetch_content: { url: "https://example.org", mode: "raw" },
+			subagent: { agent: "researcher", task: "read", async: false,
+				model: "kimi-coding/k3.1-pro:medium", worktree: false,
+				options: { context: "fresh", agentScope: "user", acceptance: "attested" } },
+		})) {
+			const definition = fullTools.find(tool => tool.definition.name === name).definition;
+			assert.deepEqual(validateToolArguments(definition, { name, arguments: args }), args);
+		}
+		const search = fullTools.find(tool => tool.definition.name === "web_search").definition;
+		await assert.rejects(() => search.execute("forbidden-provider", {
+			query: "fixture", provider: "brave", workflow: "none",
+		}, undefined, undefined, { hasUI: false }), /disabled provider/);
 		for (const resources of [
 			full.getSkills(),
 			full.getPrompts(),
@@ -215,6 +212,8 @@ export default function () { assert.equal(LensText, Text, 'Lens/Pi TUI class ide
 		])
 			assert.deepEqual(resources.diagnostics, []);
 		const skills = full.getSkills().skills.map((skill) => skill.name);
+		assert.ok(!skills.some(name => /^(?:cmux(?:-|$)|shared-browser$|pi-subagents$|council-mode$)/.test(name)));
+		assert.ok(full.getSkills().skills.find(skill => skill.name === "teach")?.disableModelInvocation);
 		for (const name of [...profile.skills, "btw"])
 			assert.equal(skills.filter((skill) => skill === name).length, 1, name);
 		assert.deepEqual(
@@ -227,7 +226,7 @@ export default function () { assert.equal(LensText, Text, 'Lens/Pi TUI class ide
 				.prompts.some((prompt) => prompt.name === "deep-research"),
 		);
 		console.log(
-			"PASS: shared profile loads, browser command/tool, BTW command + skill, Open TUI alone, neon-sakura, selected skills/prompts; no resource warnings",
+			"PASS: shared profile loads, daily guard, retired browser absent, restricted search, BTW command + skill, Open TUI alone, neon-sakura, selected skills/prompts; no resource warnings",
 		);
 	}
 } finally {

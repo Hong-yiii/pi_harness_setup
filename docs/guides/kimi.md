@@ -1,28 +1,25 @@
 # Kimi Code in Pi
 
-Status: Model/default files published on Mac and Linux, then revalidated with
-Pi 1.5.2 on 2026-11-16. Native catalog and all nine fresh-context launch contracts
-passed on both hosts; Mac live Kimi/Pi-medium inference passed. Linux Kimi
-inference is **Blocked** pending `/login kimi-coding`. Coding/tool use and
-unattended work remain **Untested**.
+Use Pi's `kimi-coding` provider for Kimi Code subscriptions. As of 16 December
+2026, the shared profile selects GPT-6.3 Astra with high thinking for new
+installations and Kimi K3.1 Pro with Pi medium thinking for subagents.
+[Shared harness sync](../operations/shared-harness-sync.md) covers the native
+Astra catalog and the separate steps for switching an existing account.
 
-Use Pi's existing `kimi-coding` provider, not Moonshot pay-as-you-go. The owner
-selected Sol 6.2/high for main orchestration and Kimi K3.1 Pro/Pi medium for
-subagents on both hosts. Sol now uses the [native Pi catalog](../operations/shared-harness-sync.md#native-sol-62-thinking-levels--2026-11-18),
-not the temporary bridge. Run `pi update --models` after provider login and
-reselect Sol through `/model` to refresh an existing session's thinking choices.
-No additional plugin or runtime upgrade is required.
-Do not full-apply the older dirty Linux checkout, which would restore Sol. Use the retained [full-publication snapshot](../operations/shared-harness-sync.md#pi-152-full-publication--2026-11-16) until Git is reconciled.
+On 16 November 2026, Pi 1.5.2 passed native catalog and nine fresh-context
+launch checks on Mac and Linux. Mac live Kimi/Pi-medium inference passed.
+Linux Kimi inference was pending `/login kimi-coding`. Those checks did not
+cover coding, tool use or unattended work.
 
 ## Add the missing model
 
 `pi update --models` refreshes catalogs without upgrading Pi or extensions.
-The isolated refresh on this date still lacked `k3.1-pro`, so the Mac setup
+The isolated refresh on 16 November 2026 still lacked `k3.1-pro`, so the Mac setup
 added the entry below to its previously absent `~/.pi/agent/models.json`.
 The credential-free entry is now versioned in `pi/agent/models.json`; the shared
 apply script merges managed models by provider/ID, preserving unrelated models
 and private provider configuration. Normal apply still requires the reviewed
-runtime pin (now 1.5.2). This preserves the explicitly tested Anthropic-compatible
+runtime pin (now 1.10.0). This preserves the explicitly tested Anthropic-compatible
 model entry; it does not silently migrate it to the newer built-in Kimi Chat
 Completions path.
 
@@ -74,25 +71,19 @@ spoofing are added.
 ```json
 {
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.2-sol",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "subagents": { "defaultModel": "kimi-coding/k3.1-pro:medium" }
 }
 ```
 
-The native `:medium` suffix takes precedence over ordinary role thinking fields,
-including builtins, so the five role prompts need no edits. Explicit per-run or
-per-agent model overrides still win. A bare per-run model override can resume the
-role's own thinking level; include a suffix when overriding deliberately.
-Use fresh context for Kimi children: signed Anthropic thinking in a fork can
-force thinking off, which K3.1 Pro does not support.
+Daily child calls pin Kimi with the explicit `:medium` suffix. Pi maps that
+to high API effort. Fork context and per-call model substitution are blocked.
 
-Existing parent choices are normally preserved by apply. This owner's explicit
-switch also sets the live Sol 6.2 per-model thinking preference to `high` on both
-hosts so a cached `xhigh` choice cannot override it. Start a new session to use
-new parent defaults; resumed sessions retain their recorded model. Do not restart
-active sessions. Fresh subagent discovery must be verified after publication;
-reload only when background work is idle if an existing session is stale.
+Normal apply preserves existing parent choices, including per-model thinking
+preferences. Start a new session to verify an updated main default. Resumed
+sessions can retain their recorded model. Leave active sessions running
+and wait for background work to finish before using `/reload`.
 
 ## Authenticate privately
 
@@ -106,60 +97,11 @@ The configuration retains Pi's built-in `api.kimi.com` endpoint. Kimi also
 documents `https://api.kimi.ai/coding/` for overseas Anthropic-compatible access;
 regional/account acceptance has not been tested here.
 
-## Start separate sessions
+## Verify
 
-Complex tasks:
-
-```bash
-pi --provider kimi-coding --model k3.1-pro --thinking high
-```
-
-Routine tasks:
-
-```bash
-pi --provider kimi-coding --model kimi-for-coding --thinking low
-```
-
-The second command starts another main session, **not a background subagent**.
-For an explicitly delegated routine task, use the existing worker with a per-run
-`model: "kimi-coding/kimi-for-coding:low"` override and `context: "fresh"`.
-This per-run override leaves the shared K3.1 Pro/medium default intact. Keep one
-writer per checkout; use separate worktrees for concurrent implementations.
-
-Start a fresh session when changing model or thinking effort. Kimi warns that
-switches invalidate cache and can affect quality. Keep automatic compaction on;
-1M context is a ceiling, not a target. Subscription usage shares plan quota;
-a faster model is not inherently cheaper, and Max is not unlimited autonomy.
-
-## Check and recover
-
-After login, confirm both models appear:
-
-```bash
-pi --list-models kimi
-```
-
-Then start each command above and request a short greeting before a coding task.
-This consumes a small amount of subscription quota. Live tool use and unattended
-work need a separate bounded trial; a successful greeting does not validate them.
-
-Observed: Pi 1.2.0's native loader listed both models in an isolated HOME with a
-placeholder key, offline and without extensions or inference. Source inspection
-shows adaptive thinking sends `output_config.effort`; the inspected provider
-uses Pi's User-Agent rather than the historical `KimiCLI` identity override.
-After the owner logged in, `pi auth check --provider kimi-coding --json
---no-refresh` reported OAuth ready. Separate no-tools, no-context-files,
-no-extensions, no-session calls returned `kimi-pro-ok` with Pro/high and
-`kimi-routine-ok` with K2.8/low (both exit 0). This verifies basic authenticated
-inference, not full-context entitlement, tool use or unattended reliability.
-Exact wire payloads were not captured.
-
-Rollback of the shared-default publication: restore only the changed settings
-and model files from each host's publication backup after checking for later
-edits. The original optional Mac catalog setup created a previously absent file;
-it had no prior-file backup. When Pi's upstream catalog includes Pro, review
-removal of the managed override in source and verify the native medium mapping
-before removing it on either host. Never copy authentication between hosts.
+Use the [publication checks](../operations/shared-harness-sync.md) first.
+A live child needs an account-local login. Verify one bounded task and
+inspect its evidence. Do not infer tool access or quality from a greeting.
 
 Sources: [Kimi model IDs, effort, plans and cache guidance](https://www.kimi.com/code/docs/en/kimi-code/models),
 [Pi model configuration](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models.md).

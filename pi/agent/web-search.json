@@ -1,0 +1,29 @@
+{
+  "toolActivation": "eager",
+  "toolExposure": "direct",
+  "toolNames": {
+    "webSearch": "web_search",
+    "sourceCheck": "source_check",
+    "fetchContent": "fetch_content",
+    "getSearchContent": "get_search_content"
+  },
+  "tools": {
+    "webSearch": { "enabled": true },
+    "sourceCheck": { "enabled": true },
+    "fetchContent": { "enabled": true },
+    "getSearchContent": { "enabled": true }
+  },
+  "commands": {
+    "curator": { "enabled": false },
+    "search": { "enabled": false },
+    "websearch": { "enabled": false },
+    "google-account": { "enabled": false }
+  },
+  "allowBrowserCookies": false,
+  "provider": "exa",
+  "searchProvider": "exa",
+  "webSearch": { "enabled": true, "allowedProviders": ["exa"] },
+  "workflow": "none",
+  "fetchRouting": { "providers": ["http"], "allowRemoteHostedProviders": false },
+  "fetch": { "defaultMode": "readable", "allowedModes": ["readable", "raw"] }
+}

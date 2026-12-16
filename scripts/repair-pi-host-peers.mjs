@@ -18,9 +18,15 @@ import { pathToFileURL } from "node:url";
 import { homedir } from "node:os";
 
 const pins = {
-	"pi-web-access": "0.17.1",
+	"pi-web-access": "0.48.0",
 	"pi-lens": "3.8.74",
-	"pi-subagents": "0.40.0",
+	"pi-subagents": "0.90.0",
+};
+// Preserve the released semver floor. Only Lens needs a manifest backport.
+export const hostPeers = {
+	"pi-web-access": { typebox: "*", "@earendil-works/pi-tui": "*", "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*" },
+	"pi-subagents": { typebox: "*", "@earendil-works/pi-tui": "*", "@earendil-works/pi-ai": ">=1.2.0", "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-agent-core": "*" },
+	"pi-lens": { typebox: "*", "@earendil-works/pi-tui": "*" },
 };
 const shadows = [
 	"typebox",
@@ -66,9 +72,9 @@ export function inspectHostPeers(host, modules, compat) {
 	const manifest = readJson(join(host, "package.json"));
 	if (
 		manifest.name !== "@earendil-works/pi-coding-agent" ||
-		manifest.version !== "1.5.2"
+		manifest.version !== "1.10.0"
 	)
-		throw new Error("Peer repair requires the reviewed Pi 1.5.2 npm runtime");
+		throw new Error("Peer repair requires the reviewed Pi 1.10.0 npm runtime");
 	noSymlinks(modules);
 	noSymlinks(compat);
 	const drift = [];
@@ -84,12 +90,8 @@ export function inspectHostPeers(host, modules, compat) {
 			drift.push(`${name}: version`);
 			continue;
 		}
-		for (const peer of [
-			"typebox",
-			...(name === "pi-lens" ? ["@earendil-works/pi-tui"] : []),
-			...(name === "pi-subagents" ? ["@earendil-works/pi-ai"] : []),
-		]) {
-			if (value.dependencies?.[peer] || value.peerDependencies?.[peer] !== "*")
+		for (const [peer, range] of Object.entries(hostPeers[name])) {
+			if (value.dependencies?.[peer] || value.peerDependencies?.[peer] !== range)
 				drift.push(`${name}: ${peer}`);
 		}
 	}
@@ -134,20 +136,23 @@ export function repairHostPeers(host, modules, backup, compat) {
 		const value = readJson(path);
 		if (value.version !== version)
 			throw new Error(`Review peer repair for ${name}@${value.version}`);
+		if (name !== "pi-lens") {
+			for (const [peer, range] of Object.entries(hostPeers[name])) {
+				if (value.dependencies?.[peer] || value.peerDependencies?.[peer] !== range)
+					throw new Error(`Unexpected released peer: ${name} ${peer}. Reinstall the pinned package.`);
+			}
+		}
 		return { name, path, value };
 	});
 	// The caller snapshots the complete npm tree first; retain changed files too.
 	mkdirSync(backup, { recursive: true, mode: 0o700 });
 	for (const { name, path, value } of manifests) {
+		if (name !== "pi-lens") continue;
 		const saved = join(backup, name, "package.json");
 		mkdirSync(dirname(saved), { recursive: true });
 		cpSync(path, saved, { errorOnExist: true, force: false });
 		value.peerDependencies ??= {};
-		for (const peer of [
-			"typebox",
-			...(name === "pi-lens" ? ["@earendil-works/pi-tui"] : []),
-			...(name === "pi-subagents" ? ["@earendil-works/pi-ai"] : []),
-		]) {
+		for (const peer of Object.keys(hostPeers[name])) {
 			delete value.dependencies?.[peer];
 			value.peerDependencies[peer] = "*";
 		}

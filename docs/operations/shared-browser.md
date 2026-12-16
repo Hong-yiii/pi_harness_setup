@@ -1,5 +1,7 @@
 # Shared Linux Browser
 
+> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+
 Status: initial service/client published and natively exercised on 2026-10-15–16.
 The client follow-up and PR #21 target-routing clarification were published on
 both hosts with Pi 1.5.2 on 2026-11-16. Browser service installer publication and

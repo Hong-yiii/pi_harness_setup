@@ -4,11 +4,11 @@ Task-oriented instructions for using the harness.
 
 | Task | Guide | Status |
 | --- | --- | --- |
-| Understand the overall workflow | [`pi-harness-workflow-manual.md`](pi-harness-workflow-manual.md) | Draft; reflects the current lean model |
-| Use native cmux SSH with the homelab | [`cmux-ssh-remote.md`](cmux-ssh-remote.md) | Primary Mac-to-homelab workflow |
+| Understand the overall workflow | [`pi-harness-workflow-manual.md`](pi-harness-workflow-manual.md) | T3 daily workflow |
+| Configure Kimi | [Kimi](kimi.md) | Shared child default |
 | Review changes with Hunk | [`hunk.md`](hunk.md) | Adopted |
 | Ask a side question without derailing main | [`side-questions.md`](side-questions.md) | Local BTW trial; interactive acceptance pending |
-| Use a phone as a control surface | [`mobile-access.md`](mobile-access.md) | Draft; partially untested |
+| Use a phone as a control surface | [`mobile-access.md`](mobile-access.md) | Untested |
 
 Installation and recovery procedures live under [`../operations/`](../operations/). Start with the guide for normal use; follow an operation only when installing, rebuilding, or diagnosing the relevant layer.
 

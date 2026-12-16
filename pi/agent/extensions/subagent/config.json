@@ -1,4 +1,20 @@
 {
+  "toolActivation": "eager",
+  "pinToolDeclarations": false,
+  "asyncByDefault": false,
+  "forceTopLevelAsync": false,
+  "autoResume": false,
+  "defaultSubagentContext": "fresh",
+  "maxSubagentDepth": 1,
+  "enableSlashCommands": false,
+  "intercomBridge": { "mode": "off" },
+  "scheduledRuns": { "enabled": false },
+  "missions": { "enabled": false },
+  "disabledFeatures": [
+    "workflow-scripts", "agent-management", "external-machines", "session-sharing",
+    "extension-bindings", "control-overrides", "missions", "panes", "watchdog",
+    "lane-management", "spawn-budget-grants", "gates"
+  ],
   "parallel": {
     "maxTasks": 50,
     "concurrency": 12

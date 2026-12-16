@@ -1,5 +1,7 @@
 # Native cmux SSH Remote Runbook
 
+> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+
 Status: Primary Mac-to-homelab workflow; cmux-tui API delivery validated
 Last updated: 2026-10-15
 
