@@ -55,7 +55,7 @@ node scripts/apply-pi-setup.mjs
 ```
 
 The script checks the common runtime pin, installs only missing package pins,
-publishes eight repo skills plus the enabled bundled BTW skill, global guidance,
+publishes the selected repo skills plus the enabled bundled BTW skill, global guidance,
 agents/prompts, subagent defaults/capacity and Open TUI enablement. It enforces
 neon-sakura with one UI owner, preserves unrelated settings/packages/files, and
 writes private timestamped backups. Host-peer compatibility and bundled plan

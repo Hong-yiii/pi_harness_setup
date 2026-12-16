@@ -192,9 +192,20 @@ for phone checks. Keep environment selection and authentication local.
 
 ## Skill Shelf
 
-Pi keeps eight repo skills: `diagnose`, `caveman`, `grill-with-docs`,
-`handoff`, `teach`, `to-prd`, `to-issues`, and `zoom-out`, plus BTW's bundled
-`btw` skill. `/skill:btw` teaches usage; `/btw:ask` starts a read-only side thread.
+The [shared profile](../../pi/package-profiles/lean-default.json) selects the
+personal skills. BTW supplies its own skill and read-only `/btw:ask`.
+
+- **prove-outcome** is discoverable when success at one step may conceal
+  failure for the consumer. Use the caller's observation as evidence. This
+  follows [Testing Library's guiding principles](https://github.com/testing-library/testing-library-docs/blob/d277da123215ea39ce91702282e8168cebb32e57/docs/guiding-principles.mdx).
+- **/skill:correct-pattern** is manual. Bring two independent incidents or
+  one costly false pass. Find the owner and check both a failure and a valid
+  neighbor. The method draws on Lauren Tan's [correct](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/correct/SKILL.md)
+  and [Make it yours](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/09-make-it-yours.md).
+
+Both follow the current project's instructions and permissions. Ponytail
+stays at `lite`. Give children specific evidence requests. They inherit no
+personal skill catalog. Try the [independent reader exercise](../../tests/fixtures/parcel/README.md).
 
 The [Pi skill catalog](https://docs.pi.dev/latest/skills) advertises names,
 descriptions and file paths. Pi reads full instructions on demand. Manual

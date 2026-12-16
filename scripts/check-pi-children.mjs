@@ -9,9 +9,16 @@ import { join, resolve } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 const modules = resolve(process.argv[2] ?? "");
 if (!process.argv[2]) throw Error("Usage: check-pi-children.mjs <reviewed extension node_modules>");
-const home = mkdtempSync(join(tmpdir(), "pi-native-children-"));
+const scratch = mkdtempSync(join(tmpdir(), "pi-native-children-"));
+const home = join(scratch, "home");
+const project = join(scratch, "unrelated-project");
 try {
 	const agent = join(home, ".pi/agent");
+	cpSync(join(root, "tests/fixtures/parcel/source"), project, { recursive: true });
+	const profile = JSON.parse(readFileSync(join(root, "pi/package-profiles/lean-default.json")));
+	const shared = join(home, ".agents/skills");
+	for (const name of profile.skills)
+		cpSync(join(root, "skills", name), join(shared, name), { recursive: true });
 	cpSync(join(root, "pi/agent"), agent, { recursive: true });
 	mkdirSync(join(agent, "npm"));
 	symlinkSync(modules, join(agent, "npm/node_modules"));
@@ -23,12 +30,37 @@ try {
 	const probe = join(home, "fixture.ts");
 	cpSync(join(root, "tests/fixtures/synthetic-provider.ts"), probe);
 	const roles = ["scout", "planner", "reviewer", "researcher", "worker"];
-	execFileSync("pi", ["--offline", "--no-session", "--provider", "fixture", "--model", "parent",
-		"-e", probe, "-p", "Run the local test cases."], {
-		cwd: home, timeout: 90000,
-		env: { HOME: home, TMPDIR: home, PATH: process.env.PATH, PI_OFFLINE: "1", ROLES: roles.join(",") },
-	});
-	const log = readFileSync(join(home, "observed"), "utf8").trim().split("\n").map(line => JSON.parse(line));
+	function run(prompt, children = []) {
+		const path = join(project, "observed");
+		writeFileSync(path, "");
+		execFileSync("pi", ["--offline", "--no-session", "--provider", "fixture", "--model", "parent",
+			"-e", probe, "-p", prompt], {
+			cwd: project, timeout: 90000,
+			env: { HOME: home, TMPDIR: scratch, PATH: process.env.PATH, PI_OFFLINE: "1", ROLES: children.join(",") },
+		});
+		return readFileSync(path, "utf8").trim().split("\n").map(line => JSON.parse(line));
+	}
+
+	const log = run("Run the local test cases.", roles);
+	const { prompt, user } = log.shift();
+	const body = name => readFileSync(join(shared, name, "SKILL.md"), "utf8").split("\n---\n")[1].trim();
+	const automaticBody = body("prove-outcome");
+	const manualBody = body("correct-pattern");
+	assert.equal(prompt.split("<name>prove-outcome</name>").length, 2);
+	assert.ok(prompt.includes(join(shared, "prove-outcome/SKILL.md")));
+	assert.ok(prompt.includes("Use when a green check"));
+	assert.ok(!prompt.includes("correct-pattern"));
+	for (const text of [automaticBody, manualBody]) {
+		const heading = text.split("\n")[0];
+		assert.ok(!prompt.includes(heading));
+		assert.ok(!JSON.stringify(user).includes(heading));
+	}
+	const [manual] = run("/skill:correct-pattern examine these incidents");
+	const userText = typeof manual.user === "string" ? manual.user : manual.user.map(part => part.text).join("");
+	assert.ok(userText.includes(manualBody));
+	assert.ok(userText.includes("examine these incidents"));
+	assert.ok(!userText.includes(automaticBody));
+	console.log("PASS unrelated project: automatic metadata only, manual body and argument on explicit invocation");
 	const local = ["read", "grep", "find", "ls"];
 	for (const role of roles) {
 		const child = log.shift();
@@ -43,5 +75,5 @@ try {
 	}
 	assert.equal(log.length, 0);
 } finally {
-	rmSync(home, { recursive: true, force: true });
+	rmSync(scratch, { recursive: true, force: true });
 }

@@ -42,6 +42,19 @@ tests. Publish independently per account only after review. Preserve prior
 runtime, packages and files for rollback. Credentials and receipts stay local.
 Live providers, UI and phone are Untested. Older build notes are historical.
 
+## Portable evidence skills — 16 December 2026
+
+Decided for the next reviewed batch. Add parent skill metadata for
+`prove-outcome` and manual-only `/skill:correct-pattern` through the shared
+profile and apply path. Replace diagnose's unavailable architecture handoff
+with a local next step. Keep project authority, child isolation, Ponytail
+lite, tools and package pins unchanged.
+
+Verify discovery, explicit expansion, an unrelated project, bad and good
+consumer observations, and repeat publication in a disposable home. For
+rollback restore the prior managed settings and diagnose file, then move
+only the new unchanged skill files out of discovery after checking for edits.
+
 ## Validation and history
 
 See [ADR 0017](decisions/0017-t3-daily.md) for the decision,

@@ -19,7 +19,13 @@ export default function fixture(pi) {
 				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 128000, maxTokens: 8192 }],
 			streamSimple(model, context) {
 				const stream = createAssistantMessageEventStream();
-				if (parent) current = roles.shift();
+				if (parent) {
+					if (current === undefined) {
+						const user = context.messages.find(message => message.role === "user");
+						record({ prompt: getCurrentSystemPrompt(context.messages), user: user.content });
+					}
+					current = roles.shift();
+				}
 				else record({ role: current, tools: getCurrentTools(context.messages).map(t => t.name),
 					skills: getCurrentSystemPrompt(context.messages).includes("available_skills") });
 				const call = parent && current;

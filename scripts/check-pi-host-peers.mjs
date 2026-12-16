@@ -211,11 +211,12 @@ export default function () { assert.equal(LensText, Text, 'Lens/Pi TUI class ide
 			full.getThemes(),
 		])
 			assert.deepEqual(resources.diagnostics, []);
-		const skills = full.getSkills().skills.map((skill) => skill.name);
-		assert.ok(!skills.some(name => /^(?:cmux(?:-|$)|shared-browser$|pi-subagents$|council-mode$)/.test(name)));
-		assert.ok(full.getSkills().skills.find(skill => skill.name === "teach")?.disableModelInvocation);
+		const skills = full.getSkills().skills;
+		assert.ok(!skills.some(({ name }) => /^(?:cmux(?:-|$)|shared-browser$|pi-subagents$|council-mode$)/.test(name)));
+		for (const name of ["teach", "correct-pattern", "prove-outcome"])
+			assert.equal(skills.find(skill => skill.name === name)?.disableModelInvocation, name !== "prove-outcome", name);
 		for (const name of [...profile.skills, "btw"])
-			assert.equal(skills.filter((skill) => skill === name).length, 1, name);
+			assert.equal(skills.filter((skill) => skill.name === name).length, 1, name);
 		assert.deepEqual(
 			full.getThemes().themes.map((theme) => theme.name),
 			["neon-sakura"],

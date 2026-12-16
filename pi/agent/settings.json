@@ -20,6 +20,8 @@
     "!skills/**",
     "+skills/diagnose",
     "+skills/caveman",
+    "+skills/prove-outcome",
+    "+skills/correct-pattern",
     "+skills/grill-with-docs",
     "+skills/handoff",
     "+skills/teach",

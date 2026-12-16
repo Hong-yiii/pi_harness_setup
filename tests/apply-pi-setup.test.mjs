@@ -407,6 +407,14 @@ test("Mac/Linux managed settings converge; host-local choices survive; check is 
 			"keep",
 		);
 		assert.equal(existsSync(join(agent, "AGENTS.md")), true);
+		for (const name of ["prove-outcome", "correct-pattern", "diagnose"]) {
+			assert.equal(settings.skills.filter(entry => entry === `+skills/${name}`).length, 1);
+			assert.deepEqual(
+				readFileSync(join(home, ".agents/skills", name, "SKILL.md")),
+				readFileSync(join(root, "skills", name, "SKILL.md")),
+			);
+		}
+		assert.equal(json(join(home, ".config/ponytail/config.json")).defaultMode, "lite");
 		const backups = join(home, ".config/pi_harness_setup/backups");
 		const backupCount = readdirSync(backups).length;
 		assert.equal(run().status, 0);
