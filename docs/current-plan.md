@@ -51,7 +51,15 @@ consumer observations, and repeat publication in a disposable home. For
 rollback restore the prior managed settings and diagnose file, then move
 only the new unchanged skill files out of discovery after checking for edits.
 
-**Pre-merge review gate — subagent model selection and acceptance.** Preflight must use the running Pi host's model and scope snapshots, not just the requested model string. In a disposable profile, observe the child provider/model and Pi thinking level. Distinguish a missing report from a valid worker report with a clean versus staged Git index. These are corrections to the existing guard and its checks, not new tools, roles or permissions. Do not publish a changed guard before review.
+## Pre-merge review gate — subagent model selection and acceptance
+
+Decided and tested in isolation after the [90d2293 release observations](history/2026-12-16-portable-pi-acceptance.md).
+The guard now checks the running host's catalog, parent and scope on each
+launch. The [native smoke](operations/shared-harness-sync.md) observed five
+synthetic Kimi requests at Pi medium and blocked a near-match model. It
+separates missing reports from a checked worker's clean and staged Git
+controls. Tools, roles, permissions and pins stay unchanged. Live use of
+this revision is Untested. Review before publishing the changed guard.
 
 ## Validation and history
 

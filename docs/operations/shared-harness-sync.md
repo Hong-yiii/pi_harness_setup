@@ -61,9 +61,23 @@ node scripts/check-pi-children.mjs "$modules"
 The host expression assumes the selected npm CLI is `dist/bundle/cli.js`.
 For a forwarding launcher, pass the reviewed npm package root directly.
 The loader executes installed extensions. Use it only with reviewed code.
-The child command creates an isolated home, loads the reviewed npm modules
-and uses synthetic model streams. The empty extension warning for local
-roles is intentional. No child requires a separate provider extension.
+The child command creates a disposable home and project, loads the reviewed
+npm modules and uses synthetic model streams. The empty extension warning
+for local roles is intentional. No child requires a separate provider extension.
+
+Expect five requests for `kimi-coding/k3.1-pro` with Pi thinking `medium`,
+the intended tools, no personal skills and rejection of a bare completion.
+The probe reads `high` from the managed effort map without sending an API
+request. A near-match ID must fail before a child starts. Preflight checks
+model and role authority. Exact session paths and equality of runtime and
+preflight digests are outside this check.
+
+The worker then returns the same fenced report twice in a temporary Git
+repository. Both ledgers must pass the child's `evidence:no-staged-files`
+claim. The separate host `no-staged-files` check must pass with a clean
+index and be the sole failure after staging `label.txt`. A skipped check
+cannot pass this test. The released package can skip that check when Git
+status is unavailable. Review the actual ledger and diff on real work.
 
 For a clean rehearsal, use a disposable HOME and a clean environment for
 all commands above. Keep PATH pointing at the selected runtime. No login is

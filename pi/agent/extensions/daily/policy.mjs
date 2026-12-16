@@ -2,6 +2,8 @@ import { isDeepStrictEqual } from "node:util";
 import webPolicy from "./web.js";
 
 const roles = ["scout", "planner", "researcher", "reviewer", "worker"];
+const managedModel = "kimi-coding/k3.1-pro";
+const thinking = "medium";
 const block = (reason) => ({ block: true, reason });
 const only = (value, keys) => Object.keys(value).every(key => keys.includes(key));
 const named = (tool, name) => tool === name || tool.endsWith("__" + name) || tool === "t3_code_" + name;
@@ -36,11 +38,30 @@ function scopeChild(input) {
 		(input.options?.agentScope ?? "user") !== "user")
 		return block("Use one managed Kimi role with {agent, task}, fresh foreground context and no overrides.");
 	input.async = false;
-	input.model = "kimi-coding/k3.1-pro:medium";
+	input.model = `${managedModel}:${thinking}`;
 	input.worktree = false;
 	input.options = {
 		...input.options, context: "fresh", agentScope: "user",
 		acceptance: input.agent === "worker" ? "checked" : "attested",
+	};
+}
+
+// Match the foreground resolver's model inputs. Never pass a host model object
+// (it can include headers) or the registry itself across this boundary.
+function modelSnapshot(ctx) {
+	const { provider, id } = ctx.model ?? {};
+	if (!provider || !id) return;
+	const availableModels = ctx.modelRegistry.getAvailable().map(
+		({ provider, id, api, reasoning, thinkingLevelMap }) => ({
+			provider, id, fullId: `${provider}/${id}`, api, reasoning, thinkingLevelMap,
+		}));
+	const matches = availableModels.filter(model => model.fullId === managedModel);
+	if (matches.length !== 1 || matches[0].reasoning !== true ||
+		matches[0].thinkingLevelMap?.[thinking] === null) return;
+	const providers = [...new Set(ctx.modelRegistry.getAll().map(model => model.provider))];
+	return {
+		availableModels, knownProviders: () => providers, parentModel: { provider, id },
+		scopedModelIds: ctx.scopedModels.map(({ model }) => `${model.provider}/${model.id}`),
 	};
 }
 
@@ -54,8 +75,11 @@ function matchesRole(contract, input) {
 		extensions.push("~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js",
 			"~/.pi/agent/extensions/daily/web.js");
 	}
+	// 0.90.0 also marks unknown session paths host_required. This guard
+	// checks launch authority without predicting the executor's session root.
 	return agent.source === "user" && agent.name === input.agent &&
-		contract.model === input.model && contract.context === "fresh" &&
+		contract.model === input.model && contract.thinking === thinking && contract.context === "fresh" &&
+		!contract.diagnostics.some(d => d.code === "host_required" && !d.message.startsWith("No sessionRoot/sessionDir")) &&
 		contract.inheritSkills === false && contract.inheritGlobalContext === false &&
 		!skills.requested.length && tools.explicitAllowlist && !tools.fanoutAuthorized &&
 		tools.disableAmbientExtensions && !tools.requiredExtensionIds.length &&
@@ -85,7 +109,10 @@ export default function daily(pi, resolveContract) {
 			if (rejected) return rejected;
 			if (input.action === "list") return;
 			try {
+				const snapshot = modelSnapshot(ctx);
+				if (!snapshot) return block("Cannot verify the managed Kimi model and Pi medium thinking on this host.");
 				const result = await resolveContract({
+					...snapshot,
 					agent: input.agent, task: input.task, cwd: ctx.cwd,
 					model: input.model, context: "fresh", agentScope: "user",
 					projectTrusted: ctx.isProjectTrusted(),
@@ -93,9 +120,9 @@ export default function daily(pi, resolveContract) {
 				});
 				if (!result.ok) return block(result.message);
 				if (!matchesRole(result.contract, input))
-					return block("Child contract drift. Check role, project overrides, tools and skill inheritance.");
-			} catch (error) {
-				return block("Cannot verify the child launch contract: " + error.message);
+					return block("Child contract drift. Check model, scope, role, project overrides, tools and skill inheritance.");
+			} catch {
+				return block("Cannot verify the child launch contract. Check the host model registry and role settings.");
 			}
 			if (input.agent === "worker") {
 				const message = ctx.sessionManager.getBranch().findLast(e =>

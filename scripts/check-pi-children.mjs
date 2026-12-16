@@ -2,7 +2,7 @@
 // Real Pi sessions, deterministic local provider. No inherited keys, home or user projects.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -30,18 +30,30 @@ try {
 	const probe = join(home, "fixture.ts");
 	cpSync(join(root, "tests/fixtures/synthetic-provider.ts"), probe);
 	const roles = ["scout", "planner", "reviewer", "researcher", "worker"];
-	function run(prompt, children = []) {
-		const path = join(project, "observed");
+	const models = JSON.parse(readFileSync(join(agent, "models.json"))).providers["kimi-coding"].models;
+	// Use the managed effort map without loading the real provider endpoint.
+	const mapping = models.find(model => model.id === "k3.1-pro").thinkingLevelMap;
+	rmSync(join(agent, "models.json"));
+	const env = { MAPPING: JSON.stringify(mapping), HOME: home, TMPDIR: scratch, PATH: process.env.PATH, PI_OFFLINE: "1" };
+	function run(prompt, children = [], { report, modelId = "k3.1-pro" } = {}) {
+		const dir = mkdtempSync(join(scratch, "launch-"));
+		const path = join(dir, "observed");
 		writeFileSync(path, "");
 		execFileSync("pi", ["--offline", "--no-session", "--provider", "fixture", "--model", "parent",
 			"-e", probe, "-p", prompt], {
 			cwd: project, timeout: 90000,
-			env: { HOME: home, TMPDIR: scratch, PATH: process.env.PATH, PI_OFFLINE: "1", ROLES: children.join(",") },
+			env: { ...env, TMPDIR: dir, OBSERVED: path, ROLES: children.join(","),
+				MODEL_ID: modelId, REPORT: JSON.stringify(report) },
 		});
-		return readFileSync(path, "utf8").trim().split("\n").map(line => JSON.parse(line));
+		const events = readFileSync(path, "utf8").trim().split("\n").map(line => JSON.parse(line));
+		// The full acceptance ledger lives in per-child metadata, even on tool failure.
+		const metadata = readdirSync(dir, { recursive: true }).filter(name => name.endsWith("_meta.json"))
+			.map(name => JSON.parse(readFileSync(join(dir, name))));
+		return { events, metadata };
 	}
 
-	const log = run("Run the local test cases.", roles);
+	const { events: log, metadata } = run("Run the local test cases.", roles);
+	assert.equal(metadata.length, roles.length);
 	const { prompt, user } = log.shift();
 	const body = name => readFileSync(join(shared, name, "SKILL.md"), "utf8").split("\n---\n")[1].trim();
 	const automaticBody = body("prove-outcome");
@@ -55,7 +67,7 @@ try {
 		assert.ok(!prompt.includes(heading));
 		assert.ok(!JSON.stringify(user).includes(heading));
 	}
-	const [manual] = run("/skill:correct-pattern examine these incidents");
+	const [manual] = run("/skill:correct-pattern examine these incidents").events;
 	const userText = typeof manual.user === "string" ? manual.user : manual.user.map(part => part.text).join("");
 	assert.ok(userText.includes(manualBody));
 	assert.ok(userText.includes("examine these incidents"));
@@ -65,15 +77,70 @@ try {
 	for (const role of roles) {
 		const child = log.shift();
 		assert.equal(child.role, role);
+		assert.equal(child.provider, "kimi-coding");
+		assert.equal(child.model, "k3.1-pro");
+		assert.equal(child.thinking, "medium");
+		assert.equal(child.mapped, "high");
 		assert.equal(child.skills, false);
 		const tools = [...local];
 		if (role === "worker") tools.push("edit", "write", "bash");
 		if (role === "researcher") tools.push("web_search", "fetch_content", "get_search_content", "source_check");
 		assert.deepEqual(child.tools.sort(), tools.sort());
-		assert.deepEqual(log.shift(), { rejected: true }, "bare completion must fail acceptance");
-		console.log("PASS", role, tools.join(","), "no ambient skills, premature completion rejected");
+		const ledger = metadata.find(m => m.agent === role).acceptance;
+		assert.equal(ledger.explicit, true);
+		assert.equal(ledger.effectiveAcceptance.level, role === "worker" ? "checked" : "attested");
+		assert.equal(ledger.status, "rejected");
+		assert.deepEqual(ledger.runtimeChecks.filter(check => check.status === "failed").map(check => check.id), ["attestation"]);
+		const result = log.shift();
+		assert.equal(result.error, true);
+		assert.match(result.failure, /Acceptance rejected: Structured acceptance report not found/);
+		console.log("PASS", role, child.provider + "/" + child.model, "Pi", child.thinking, "mapped", child.mapped,
+			tools.join(","), "no ambient skills, premature completion rejected");
 	}
 	assert.equal(log.length, 0);
+
+	const unavailable = run("Inspect the fixture.", ["scout"], { modelId: "k3-1-pro" });
+	assert.equal(unavailable.events.length, 2);
+	assert.equal(unavailable.metadata.length, 0);
+	assert.equal(unavailable.events[1].error, true);
+	assert.match(unavailable.events[1].failure, /Cannot verify the managed Kimi model/);
+	console.log("PASS near-match model blocked before launch");
+
+	const exec = (command, ...args) => execFileSync(command, args, { cwd: project, env, encoding: "utf8" });
+	exec("git", "init", "-q");
+	const summary = exec(process.execPath, "label.mjs", "42").trim();
+	assert.equal(summary, "Parcel 42");
+	const report = {
+		criteriaSatisfied: [{ id: "criterion-1", status: "satisfied", evidence: summary }],
+		changedFiles: [], testsAddedOrUpdated: [], residualRisks: [],
+		commandsRun: [{ command: "node label.mjs 42", result: "passed", summary }],
+		noStagedFiles: true,
+	};
+	for (const staged of [false, true]) {
+		if (staged) exec("git", "add", "--", "label.txt");
+		const before = exec("git", "status", "--short");
+		const { events, metadata } = run("Check the label command.", ["worker"], { report });
+		assert.equal(events.length, 3);
+		assert.equal(events[1].role, "worker");
+		assert.equal(events[2].error, staged);
+		assert.equal(metadata.length, 1);
+		assert.equal(metadata[0].agent, "worker");
+		const ledger = metadata[0].acceptance;
+		assert.equal(ledger.explicit, true);
+		assert.equal(ledger.effectiveAcceptance.level, "checked");
+		assert.equal(ledger.status, staged ? "rejected" : "checked");
+		assert.deepEqual(ledger.childReport, report);
+		const checks = ledger.runtimeChecks;
+		// Both child reports claim a clean index. Only the independent host check can disagree.
+		assert.equal(checks.find(c => c.id === "evidence:no-staged-files").status, "passed");
+		const index = checks.find(c => c.id === "no-staged-files");
+		assert.equal(index.status, staged ? "failed" : "passed");
+		assert.deepEqual(checks.filter(c => c.status === "failed").map(c => c.id), staged ? ["no-staged-files"] : []);
+		if (staged) assert.match(index.message, /Staged files present: A  label\.txt$/);
+		assert.equal(exec("git", "status", "--short"), before);
+		assert.equal(exec("git", "diff", "--cached", "--name-only"), staged ? "label.txt\n" : "");
+		console.log("PASS worker", ledger.status, "host", index.id, index.status, index.message);
+	}
 } finally {
 	rmSync(scratch, { recursive: true, force: true });
 }

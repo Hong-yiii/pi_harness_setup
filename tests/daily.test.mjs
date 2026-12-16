@@ -12,11 +12,16 @@ const local = ["read", "grep", "find", "ls"];
 const web = ["web_search", "fetch_content", "get_search_content", "source_check"];
 const writers = ["edit", "write", "bash"];
 
-function fixture(change = () => {}) {
+const kimi = { provider: "kimi-coding", id: "k3.1-pro", api: "anthropic-messages",
+	reasoning: true, thinkingLevelMap: { medium: "high" } };
+const parent = { provider: "fixture", id: "parent", headers: { authorization: "private" } };
+
+function fixture(change = () => {}, available = [kimi]) {
 	const handlers = {};
 	daily({ on(name, handler) { (handlers[name] ??= []).push(handler); } }, async input => {
 		const contract = {
-			agent: { name: input.agent, source: "user" }, model, context: "fresh",
+			agent: { name: input.agent, source: "user" }, model, thinking: "medium", context: "fresh",
+			diagnostics: [{ code: "host_required", message: "No sessionRoot/sessionDir was supplied; exact child session paths require the Pi host session-root policy." }],
 			inheritSkills: false, inheritGlobalContext: false, skills: { requested: [] },
 			tools: {
 				explicitAllowlist: true, fanoutAuthorized: false, disableAmbientExtensions: true,
@@ -26,7 +31,7 @@ function fixture(change = () => {}) {
 					["~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js", "~/.pi/agent/extensions/daily/web.js"] : [],
 			},
 		};
-		change(contract);
+		change(contract, input);
 		return { ok: true, contract };
 	});
 	async function emit(name, event, ctx) {
@@ -38,6 +43,11 @@ function fixture(change = () => {}) {
 	function call(toolName, input, ids = ["a"]) {
 		return emit("tool_call", { toolName, input, toolCallId: "a" }, {
 			cwd: root, isProjectTrusted: () => false,
+			model: parent, scopedModels: [{ model: parent }, { model: kimi }],
+			modelRegistry: {
+				getAvailable: () => available,
+				getAll: () => [parent, kimi, { provider: "signed-out" }],
+			},
 			sessionManager: {
 				getSessionId: () => "fixture",
 				getBranch: () => [{ type: "message", message: { role: "assistant",
@@ -49,6 +59,33 @@ function fixture(change = () => {}) {
 		{ toolName, toolCallId: "a", result: { structuredContent: data }, isError });
 	return { call, end, settle: () => emit("agent_before_settle", { entries: [] }) };
 }
+
+test("preflight takes fresh registry and scope metadata without passing credentials", async () => {
+	let snapshot;
+	const available = [{ ...kimi, headers: parent.headers, apiKey: "private", baseUrl: "private" }];
+	const { call } = fixture((_, input) => { snapshot = input; }, available);
+	const launch = () => call("subagent", { agent: "scout", task: "read" });
+	assert.equal(await launch(), undefined);
+	assert.deepEqual(snapshot.parentModel, { provider: "fixture", id: "parent" });
+	assert.deepEqual(snapshot.availableModels, [{ ...kimi, fullId: "kimi-coding/k3.1-pro" }]);
+	assert.deepEqual(snapshot.scopedModelIds, ["fixture/parent", "kimi-coding/k3.1-pro"]);
+	assert.deepEqual(snapshot.knownProviders(), ["fixture", "kimi-coding", "signed-out"]);
+	available.pop();
+	assert.ok((await launch()).block);
+	assert.equal(await call("subagent", { action: "list" }), undefined);
+	assert.equal(await call("read", { path: "README.md" }), undefined);
+});
+
+test("an echoed request cannot prove provider availability, Pi thinking or a complete model snapshot", async () => {
+	const launch = f => f.call("subagent", { agent: "reviewer", task: "read" });
+	for (const patch of [
+		{ id: "k3-1-pro" }, { provider: "other" }, { reasoning: false }, { thinkingLevelMap: { medium: null } },
+	]) assert.ok((await launch(fixture(undefined, [{ ...kimi, ...patch }]))).block);
+	for (const change of [
+		c => c.thinking = "high",
+		c => c.diagnostics.push({ code: "host_required", message: "No availableModels snapshot was supplied" }),
+	]) assert.ok((await launch(fixture(change))).block);
+});
 
 test("ordinary calls are fresh foreground Kimi with explicit acceptance", async () => {
 	for (const agent of ["scout", "planner", "reviewer", "researcher", "worker"]) {

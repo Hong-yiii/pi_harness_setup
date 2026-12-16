@@ -77,8 +77,17 @@ spoofing are added.
 }
 ```
 
-Daily child calls pin Kimi with the explicit `:medium` suffix. Pi maps that
-to high API effort. Fork context and per-call model substitution are blocked.
+Daily child calls pin `kimi-coding/k3.1-pro:medium`. Pi requests medium
+thinking. The managed model maps that level to high API effort. Fork
+context and per-call model substitution are blocked.
+
+Before launch, the guard requires one exact available model that supports
+Pi medium. It gives the released resolver model metadata, provider names
+from the full catalog, the current parent ID and the session's scoped IDs.
+Pi Subagents expands `scoped` only when a scope rule uses that token. The
+managed allowlist names Kimi directly. If the model cannot be verified,
+check availability and project settings. Role listing and ordinary local
+reads remain available.
 
 Normal apply preserves existing parent choices, including per-model thinking
 preferences. Start a new session to verify an updated main default. Resumed
