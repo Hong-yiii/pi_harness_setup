@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 362" width="920" height="362" role="img" aria-labelledby="title desc">
+  <title id="title">Two ways I delegate from a Pi thread</title>
+  <desc id="desc">Pi runs fresh Kimi roles on the current host, singly, together or in sequence. T3 can start a full Pi or Codex thread locally or on a linked host. A Pi thread can delegate further with permission; a Kimi role cannot.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #f5f7ff; font-size: 20px }
+    .name { font-size: 27px; font-weight: 700 }
+    .cap { font: bold 16px monospace; letter-spacing: 1px }
+    .muted { fill: #c4cbe6 }
+    .mint { fill: #73ffe3 }
+    .purple { fill: #d4baff }
+  </style>
+  <defs>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="16" height="16"><circle cx="8" cy="8" r="1" fill="#413c65"/></pattern>
+  </defs>
+  <rect width="920" height="362" rx="18" fill="#101329"/>
+  <rect width="920" height="362" rx="18" fill="url(#grid)"/>
+  <path d="M188 181H219V90H275m-10-9 10 9-10 9" stroke="#73ffe3" fill="none" stroke-width="3"/>
+  <path d="M219 181V272H275m-10-9 10 9-10 9" stroke="#c59cfe" fill="none" stroke-width="3"/>
+  <circle cx="219" cy="181" r="7" fill="#ff88b3" stroke="#101329" stroke-width="3"/>
+  <rect x="24" y="116" width="168" height="130" rx="12" fill="#25213f" stroke="#8c6ab3"/>
+  <path d="M87 161v-6h6v-5h37v7h-6v19h5v6h-11v-5h-2v-20h-12v18h-4v6H89v-6h7v-18h-4v4z" fill="#ff95bc"/>
+  <text x="108" y="219" text-anchor="middle" font-weight="600">Pi parent</text>
+  <rect x="288" y="22" width="608" height="138" rx="14" fill="#102e38" stroke="#42978d"/>
+  <text x="312" y="56" class="cap mint">PI SUBAGENT</text>
+  <text x="312" y="97" class="name">Kimi</text>
+  <text x="312" y="132" class="muted">Current host</text>
+  <path d="M501 44V138" stroke="#38616a"/>
+  <text x="525" y="66" font-weight="600">A focused role</text>
+  <text x="525" y="100" class="muted">Run one, a batch or a chain.</text>
+  <text x="525" y="128" class="muted">No further delegation.</text>
+  <rect x="288" y="202" width="608" height="138" rx="14" fill="#282242" stroke="#8065b3"/>
+  <text x="312" y="236" class="cap purple">T3 SUBAGENT</text>
+  <text x="312" y="277" class="name">Pi or Codex</text>
+  <text x="312" y="312" class="muted">Local or linked</text>
+  <path d="M501 224V318" stroke="#59467b"/>
+  <text x="525" y="246" font-weight="600">A full child thread</text>
+  <text x="525" y="280" class="muted">Choose its tools and host.</text>
+  <text x="525" y="308" class="muted">It can delegate if authorized.</text>
+</svg>
