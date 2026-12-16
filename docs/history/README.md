@@ -1,6 +1,6 @@
 # History
 
-Start with the [T3 Code and Pi acceptance record](2026-12-16-portable-pi-acceptance.md).
+Start with the [three-machine T3 rollout](2026-12-17-t3-rollout.md).
 The cmux workflow is **deprecated** under [ADR 0017](../decisions/0017-t3-daily.md).
 The logs below preserve the results of earlier experiments, not current setup instructions.
 
@@ -10,6 +10,7 @@ The logs below preserve the results of earlier experiments, not current setup in
 
 ## Rollouts
 
+- [Three-machine T3 rollout, 17 December 2026](2026-12-17-t3-rollout.md) — publication, six directed links, live calls and remaining checks.
 - [Portable Pi acceptance, 16 December 2026](2026-12-16-portable-pi-acceptance.md) — actual reader and reviewer results, headless CLI exit limitation, and unverified phone checks.
 - [`homelab-linux-rollout-plan.md`](homelab-linux-rollout-plan.md) — executed Ubuntu homelab rollout; later Mac control-plane steps were superseded.
 

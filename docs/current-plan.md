@@ -1,7 +1,7 @@
 # Current Plan Review
 
 Date started: 2026-08-02
-Status: T3-first changes merged in [#25](https://github.com/Hong-yiii/pi_harness_setup/pull/25). Source sync, Pi publication and end-to-end acceptance are separate. See [post-merge observations](history/2026-12-16-portable-pi-acceptance.md#post-merge-observations).
+Status: [#27](https://github.com/Hong-yiii/pi_harness_setup/pull/27) published on three hosts. See [rollout evidence and remaining checks](history/2026-12-17-t3-rollout.md).
 
 ## Purpose
 
@@ -24,19 +24,17 @@ Before any meaningful build/configuration pass:
 
 ## Decided · native fan-out and T3 orchestration cutover
 
-Approved for the next build: replace the foreground-only / Codex-specialist
-policy below. Pi owns local Kimi leaves (including native async batches and
-isolated writers); T3 owns full sessions, same-host and linked delegation.
-Keep per-environment provider discovery. Publish the parent skill, prompts,
-model/role checks and tests together. No compatibility switch or new runner.
+[ADR 0018](decisions/0018-t3-orchestration.md) replaces the foreground-only
+and Codex-specialist restrictions below. Pi owns local Kimi leaves and
+isolated writers. T3 owns full sessions and per-environment provider choice.
+Full Access on trusted threads and links is an operator decision, not an
+installer action or a sandbox.
 
-Use a disposable home to check discovery, child authority, parallel execution,
-patch integration and failed launches. After merge follow [shared sync](operations/shared-harness-sync.md)
-on each host. Full Access for trusted Mac, x1-dev and homelab threads and links
-is a separate operator cutover, not a sandbox or an installer action. Test
-both directions and a delegated Pi fan-out before claiming deployment. Live
-linked work: **Untested**. Revoke trial links and restore the preceding managed
-release if needed. See [ADR 0018](decisions/0018-t3-orchestration.md).
+The Mac, temporary Lightsail development host and homelab passed publication
+and native synthetic tests. Six directed links passed identity and access
+checks. Mac-originated Codex tasks returned from both Linux hosts. The
+[fresh-session nested check](operations/shared-harness-sync.md#nested-delegation-check)
+and thread handoff remain **Untested**.
 
 ## Prior review — environment and installer defaults
 
@@ -83,8 +81,8 @@ managed terminal/browser routing and hooks from discovery with recoverable
 backups. No service or listener changes. [Phone access](guides/mobile-access.md)
 uses Tailscale HTTPS, with T3 Connect reserved for backup and push.
 
-[Linked-machine delegation and thread handoff](guides/pi-harness-workflow-manual.md#delegation-between-machines)
-are **Untested** on the reference hosts. A client connection does not establish
+At this earlier review, linked delegation and handoff were untested.
+See the [current status](history/2026-12-17-t3-rollout.md). A client connection does not establish
 agent permissions. Verify the target and returned evidence separately from
 phone routing, notification delivery and reconnect behavior.
 
