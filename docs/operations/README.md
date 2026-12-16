@@ -9,7 +9,15 @@ Environment-sensitive procedures for installing, rebuilding, maintaining, and re
 | Provision or rebuild the Ubuntu homelab | [`ubuntu-homelab-setup.md`](ubuntu-homelab-setup.md) | Ubuntu x86_64 reference host |
 | Validate or extend observability | [`observability.md`](observability.md) | Local status baseline active; trace backend open |
 
-For initial adoption, begin with [`../getting-started/bootstrap.md`](../getting-started/bootstrap.md). For normal remote use after setup, use [`../guides/pi-harness-workflow-manual.md`](../guides/pi-harness-workflow-manual.md).
+Start with [bootstrap](../getting-started/bootstrap.md) on each Pi host.
+Use [T3 Code](../guides/pi-harness-workflow-manual.md) for daily work and
+[linked environments](../guides/pi-harness-workflow-manual.md#delegation-between-machines)
+for cross-machine delegation. Installing Pi does not link machines.
+
+The cmux [setup](cmux-setup.md), [upgrade](cmux-upgrade.md) and
+[rollback](cmux-rollback.md) runbooks and [shared browser service](shared-browser.md)
+are **deprecated**. They document the former installation, not steps for a
+new host. The old browser installer now requires explicit legacy opt-in.
 
 Before running an operation:
 

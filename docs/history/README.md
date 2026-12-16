@@ -1,6 +1,8 @@
 # History
 
-Completed rollout plans and experiment logs retained as bookkeeping and validation evidence.
+Start with the [T3 Code and Pi acceptance record](2026-12-16-portable-pi-acceptance.md).
+The cmux workflow is **deprecated** under [ADR 0017](../decisions/0017-t3-daily.md).
+The logs below preserve the results of earlier experiments, not current setup instructions.
 
 ## Maintenance Records
 

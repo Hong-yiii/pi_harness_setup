@@ -1,7 +1,7 @@
 # Homelab Linux Rollout Plan
 
 Date: 2026-08-26
-Status: Executed; Mac control-plane steps first superseded by ADR 0012, then replaced by the current ADR 0013
+Status: Executed. The Mac workflow evolved through ADRs 0012 and 0013. [ADR 0017](../decisions/0017-t3-daily.md) supersedes both cmux paths with T3 Code.
 Target branch: `homelab-linux-rollout`
 Target host: SSH alias `homelab`
 

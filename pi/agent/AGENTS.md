@@ -42,7 +42,9 @@ primary sources. Deduplicate URLs and syndicated copies before synthesis.
 
 ## T3 specialists only
 
-Use T3 `orchestrator_capabilities` before `delegate_task`. Select an available
+Use T3 `orchestrator_capabilities` before `delegate_task`. For a linked host,
+match discovery's `environmentId` to `target.environmentId`; omit both for
+local work. Never reuse another machine's provider list. Select an available
 Codex instance explicitly with `target.driverKind="codex"` and its returned
 `target.providerInstanceId`. Use role `test` or `research` and a title starting
 with exactly one of these tags.

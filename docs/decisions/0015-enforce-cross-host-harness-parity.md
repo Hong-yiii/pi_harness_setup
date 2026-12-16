@@ -3,6 +3,10 @@
 Date: 2026-10-15
 Status: Accepted by owner; host deployment evidence belongs in the operation
 
+The package list below records the original batch. The [current profile](../../pi/package-profiles/lean-default.json)
+excludes `pi-observability` instead of installing it disabled. [ADR 0017](0017-t3-daily.md)
+supersedes the cmux workflow without changing the parity rule.
+
 ## Decision
 
 Mac and Linux are two installations of **one portable harness**. A feature

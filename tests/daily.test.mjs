@@ -41,7 +41,7 @@ function fixture(change = () => {}, available = [kimi]) {
 		}
 	}
 	function call(toolName, input, ids = ["a"]) {
-		return emit("tool_call", { toolName, input, toolCallId: "a" }, {
+		return emit("tool_call", { toolName, input, toolCallId: ids[0] }, {
 			cwd: root, isProjectTrusted: () => false,
 			model: parent, scopedModels: [{ model: parent }, { model: kimi }],
 			modelRegistry: {
@@ -55,8 +55,8 @@ function fixture(change = () => {}, available = [kimi]) {
 			},
 		});
 	}
-	const end = (toolName, data = {}, isError = false) => emit("tool_execution_end",
-		{ toolName, toolCallId: "a", result: { structuredContent: data }, isError });
+	const end = (toolName, data = {}, isError = false, toolCallId = "a") => emit("tool_execution_end",
+		{ toolName, toolCallId, result: { structuredContent: data }, isError });
 	return { call, end, settle: () => emit("agent_before_settle", { entries: [] }) };
 }
 
@@ -133,6 +133,7 @@ test("specialists require explicit target and purpose, pending work cannot disap
 	const specialist = { role: "test", title: "[desktop] Inspect menu", task: "Observe only",
 		target: { providerInstanceId: "selected", driverKind: "codex" } };
 	assert.ok((await call("delegate_task", specialist)).block);
+	await call("orchestrator_capabilities", {});
 	await end("orchestrator_capabilities", { providers: [
 		{ driverKind: "codex", providerInstanceId: "selected", canRunChildTask: true, canRunCrossProviderChildTask: true },
 		{ driverKind: "codex", providerInstanceId: "blocked", canRunChildTask: false, canRunCrossProviderChildTask: false },
@@ -149,6 +150,31 @@ test("specialists require explicit target and purpose, pending work cannot disap
 	assert.ok(await settle());
 	await end("task_status", { taskId: "t", status: "completed" });
 	assert.equal(await settle(), undefined);
+});
+
+test("Codex discovery is scoped to the requested environment and latest matching call", async () => {
+	const { call, end } = fixture();
+	const caps = "mcp__t3-code__orchestrator_capabilities";
+	const providers = [{ driverKind: "codex", providerInstanceId: "same", canRunChildTask: true, canRunCrossProviderChildTask: true }];
+	const launch = environmentId => call("delegate_task", {
+		role: "test", title: "[browser] Check title", task: "Observe only",
+		target: { driverKind: "codex", providerInstanceId: "same", environmentId },
+	});
+	await call(caps, { environmentId: "A" }, ["one"]);
+	await call(caps, { environmentId: "B" }, ["two"]);
+	await end(caps, { providers }, false, "two");
+	assert.equal(await launch("B"), undefined);
+	assert.ok((await launch("A")).block);
+	assert.ok((await launch()).block);
+	await call(caps, { environmentId: "A" }, ["refresh"]);
+	await end(caps, { providers }, true, "refresh");
+	await end(caps, { providers }, false, "one");
+	assert.ok((await launch("A")).block);
+	assert.equal(await launch("B"), undefined);
+	await call(caps, { environmentId: "B" });
+	assert.ok((await launch("B")).block);
+	await end(caps, {}, true);
+	assert.ok((await launch("B")).block);
 });
 
 test("no search fanout, credentialed fetch or summary workflow", async () => {

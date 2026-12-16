@@ -1,11 +1,13 @@
 # cmux Setup Runbook
 
-> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+> **Deprecated in this harness.** Use [T3 Code](../guides/pi-harness-workflow-manual.md) and [Pi bootstrap](../getting-started/bootstrap.md) instead. Historical only ([ADR 0017](../decisions/0017-t3-daily.md)).
 
-Status: Native cmux SSH adopted; Remote tmux retained as break-glass fallback
+The tmux template referenced below was [removed after this revision](https://github.com/Hong-yiii/pi_harness_setup/blob/e45e28b/terminal/tmux/tmux.conf). It is no longer installed or maintained.
+
+Historical status: Native cmux SSH adopted; Remote tmux retained as break-glass fallback
 Last updated: 2026-10-15
 
-Current installation: **0.65.1 (110)**, with a matching Linux `cmux-tui` helper.
+Installation at the time: **0.65.1 (110)**, with a matching Linux `cmux-tui` helper.
 See [executed upgrade and limitations](cmux-upgrade-0.65.1.md) and the
 [updated remote guide](../guides/cmux-ssh-remote.md). Older version observations,
 relay instructions, and helper paths below remain historical evidence; they do

@@ -1,6 +1,6 @@
 # cmux 0.65.1 Coordinated Upgrade
 
-> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+> **Deprecated in this harness.** Historical upgrade only ([ADR 0017](../decisions/0017-t3-daily.md)). This is not an upgrade step for [T3 Code](../guides/pi-harness-workflow-manual.md).
 
 Status: Mac and Linux helper updated on 2026-10-14; core native acceptance passed.
 Linux session-API browser/notification delivery passed on 2026-10-15 (below).

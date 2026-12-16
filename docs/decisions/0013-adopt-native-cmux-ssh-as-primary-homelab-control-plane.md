@@ -1,7 +1,7 @@
 # 0013: Adopt Native cmux SSH As The Primary Homelab Control Plane
 
 Date: 2026-08-27
-Status: Superseded for daily use by [0017](0017-t3-daily.md). Previously accepted
+Status: Deprecated in this harness. [ADR 0017](0017-t3-daily.md) replaces native cmux SSH with T3 Code. The decision below records the former workflow.
 
 ## Decision
 

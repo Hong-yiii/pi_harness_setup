@@ -430,10 +430,7 @@ test("Mac/Linux managed settings converge; host-local choices survive; check is 
 		);
 		const packages = settings.packages;
 		assert.ok(packages.includes("npm:unrelated@1.0.0"));
-		assert.deepEqual(
-			packages.find((p) => p.source?.includes("pi-observability")).extensions,
-			[],
-		);
+		assert.ok(!packages.some(p => (p.source ?? p).includes("pi-observability")));
 		const btw = packages.find((p) => (p.source ?? p).includes("pi-btw"));
 		assert.ok(btw && (!btw.skills || btw.skills.length > 0));
 		assert.deepEqual(json(join(agent, "extensions/subagent/config.json")), {
@@ -468,6 +465,28 @@ test("Mac/Linux managed settings converge; host-local choices survive; check is 
 		states.push(settings);
 	}
 	assert.deepEqual(states[0], states[1]);
+});
+
+test("Observability leaves discovery without reinstalling it or touching local state", t => {
+	const source = "npm:pi-observability@1.3.2";
+	for (const entry of [source, { source, extensions: [] }]) {
+		const { agent, run } = fixture(t);
+		const settings = join(agent, "settings.json");
+		const state = join(agent, "observability/local.txt");
+		put(settings, { packages: [entry] });
+		put(state, "keep");
+		const preview = run("--check");
+		assert.equal(preview.status, 1);
+		assert.doesNotMatch(preview.stdout, /PACKAGE .*pi-observability/);
+		assert.deepEqual(json(settings).packages, [entry]);
+		const applied = run();
+		assert.equal(applied.status, 0, applied.stderr);
+		const backup = applied.stdout.match(/Recovery: (.*)/)[1];
+		assert.deepEqual(json(join(backup, "files/.pi/agent/settings.json")).packages, [entry]);
+		assert.ok(!json(settings).packages.some(p => (p.source ?? p).includes("pi-observability")));
+		assert.equal(readFileSync(state, "utf8"), "keep");
+		assert.equal(run("--check").status, 0);
+	}
 });
 
 test("retirement removes discovery, preserves edited files in backups and leaves user data alone", (t) => {
@@ -649,14 +668,20 @@ test("installer failure keeps a full npm snapshot and original settings recovery
 test("fresh install failure after one success records original absence, not a fictional snapshot", (t) => {
 	const { home, agent, run } = fixture(t);
 	rmSync(join(agent, "npm"), { recursive: true });
+	const first = profile.packages[0].source;
+	const [, name, pin] = /^npm:(.+)@([^@]+)$/.exec(first);
+	const preview = run("--check");
+	assert.match(preview.stdout, /PACKAGE npm:pi-web-access@/);
+	assert.doesNotMatch(preview.stdout, /pi-observability/);
 	put(
 		join(home, "runtime/dist/cli.js"),
 		`#!/bin/sh
 if [ "$1" = --version ]; then echo ${profile.runtime.pi}; exit 0; fi
 if [ ! -e "$HOME/installed-once" ]; then
-  mkdir -p "$HOME/.pi/agent/npm/node_modules/pi-observability"
-  printf '%s' '{"name":"pi-observability","version":"1.3.2"}' > "$HOME/.pi/agent/npm/node_modules/pi-observability/package.json"
-  printf '%s' '{"packages":["npm:pi-observability@1.3.2"]}' > "$HOME/.pi/agent/settings.json"
+  [ "$2" = "${first}" ] || exit 92
+  mkdir -p "$HOME/.pi/agent/npm/node_modules/${name}"
+  printf '%s' '{"name":"${name}","version":"${pin}"}' > "$HOME/.pi/agent/npm/node_modules/${name}/package.json"
+  printf '%s' '{"packages":["${first}"]}' > "$HOME/.pi/agent/settings.json"
   touch "$HOME/installed-once"
   exit 0
 fi
@@ -680,9 +705,20 @@ exit 91
 	);
 	assert.equal(existsSync(join(backup, "npm")), false);
 	assert.equal(
-		json(join(agent, "npm/node_modules/pi-observability/package.json")).version,
-		"1.3.2",
+		json(join(agent, "npm/node_modules", name, "package.json")).version,
+		pin,
 	);
+});
+
+test("Ubuntu bootstrap rejects options and does not manage terminal sessions", (t) => {
+	const { home } = fixture(t);
+	const script = join(root, "scripts/bootstrap-ubuntu-homelab.sh");
+	assert.doesNotMatch(readFileSync(script, "utf8"), /tmux|sudo|apt-get/i);
+	const result = spawnSync("/bin/bash", [script, "--unknown"], {
+		env: { HOME: home, PATH: "/usr/bin:/bin" }, encoding: "utf8",
+	});
+	assert.equal(result.status, 1);
+	assert.match(result.stderr, /usage:/);
 });
 
 test("Ubuntu bootstrap refuses a runtime downgrade", {

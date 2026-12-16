@@ -1,250 +1,155 @@
 <div align="center">
 
-# Pi Harness
+# Pi Harness for T3 Code
 
-**A reproducible coding-agent control plane built for inspection, remote durability, and deliberate autonomy.**
+**One Pi setup for a Mac workstation and an Ubuntu homelab.**
 
-[![Pi 1.10.0](https://img.shields.io/badge/Pi-1.10.0-f06292?style=flat-square)](https://github.com/earendil-works/pi) ![macOS + Ubuntu](https://img.shields.io/badge/runtime-macOS%20%2B%20Ubuntu-38bdf8?style=flat-square) [![ADR-driven](https://img.shields.io/badge/architecture-ADR--driven-a78bfa?style=flat-square)](docs/decisions/README.md) [![last commit](https://img.shields.io/github/last-commit/Hong-yiii/pi_harness_setup?style=flat-square&color=64748b)](https://github.com/Hong-yiii/pi_harness_setup/commits/main)
+[![T3 Code](https://img.shields.io/badge/T3_Code-daily_workspace-66e4cf?style=flat-square)](https://github.com/pingdotgg/t3code) [![Pi 1.10.0](https://img.shields.io/badge/Pi-1.10.0-f06292?style=flat-square)](https://github.com/earendil-works/pi) [![Kimi](https://img.shields.io/badge/Kimi-5_subagent_roles-a78bfa?style=flat-square)](docs/guides/kimi.md) [![last commit](https://img.shields.io/github/last-commit/Hong-yiii/pi_harness_setup?style=flat-square&color=64748b)](https://github.com/Hong-yiii/pi_harness_setup/commits/main)
+
+[Setup](#quick-start) · [First task](docs/getting-started/first-real-project.md) · [Daily workflow](docs/guides/pi-harness-workflow-manual.md) · [All docs](docs/README.md)
 
 </div>
 
-T3 Code owns the daily thread and inline artifacts. Pi handles ordinary work
-with five scoped Kimi roles. Give Codex a separate T3 task only for a
-confirmed UI capability or an independent native search question.
-Start with the [daily guide](docs/guides/pi-harness-workflow-manual.md).
+## Start in T3 Code
 
-This personal reference setup keeps private host state out of Git. Adapt
-the OS and private network layers to your environment. The [release evidence](docs/history/2026-12-16-portable-pi-acceptance.md) distinguishes tested publications and live Pi turns from the remaining phone and desktop acceptance checks.
+I use [T3 Code](https://github.com/pingdotgg/t3code) to choose a machine,
+open a project, follow a thread and review results inline. [Pi](https://github.com/earendil-works/pi)
+runs in the selected Git worktree. This repo gives Pi the same tools, skills
+and agent roles on both hosts without copying credentials or live sessions.
 
-## Why Pi
+One machine is enough. Start a Pi thread, confirm the branch and existing
+changes, then ask for a plan or a small edit. Add a second environment only
+when you need its checkout, tools or runtime.
 
-I chose [Pi](https://github.com/badlogic/pi-mono) because it behaves more like a
-small terminal agent runtime than a sealed coding product. Its compact core
-leaves the important decisions in this repository:
+## Pi subagents
 
-- which package owns web access, code exploration, delegation, background work,
-  and observability;
-- which behaviors belong in prompts and which need extension-level enforcement;
-- what loads into every interactive session and what runs only as explicit
-  automation;
-- how local and remote sessions survive transport failures;
-- how the same setup is rebuilt without copying credentials or opaque runtime
-  state.
+Pi handles small tasks directly. For a separate question, give one Kimi
+subagent a fresh brief with a goal, boundaries and a stopping point.
 
-The goal is not minimalism for its own sake. It is **bounded authority**: every
-high-impact capability should be visible, versioned, testable, and reversible.
-
-## What This Demonstrates
-
-- **Capability governance:** one active owner per high-authority surface, with
-  overlapping packages rejected or isolated as trials.
-- **Reproducible delivery:** a named package profile and idempotent apply script
-  rebuild the portable harness while preserving unrelated user state.
-- **Failure-aware concurrency:** native Git worktrees keep Pi, tools, and
-  subagents on one real working directory with one writer per lane.
-- **Multi-host operations** use one profile, per-host publication and private T3 access.
-- **Decision hygiene:** research, current policy, ADRs, runbooks, trial evidence,
-  and unsettled ideas have distinct homes.
-- **Honest validation:** tested behavior and remaining unknowns are recorded
-  separately instead of being implied by configuration alone.
-
-## Architecture
-
-The repository carries portable intent. Each host keeps its own credentials,
-OAuth state, package installation state, browser data, and live sessions. This
-lets the two runtimes converge without turning Git into a secret store or a
-machine image. Mac and Linux mirror the same managed features, theme, skills,
-and pins—not private state. A Git pull is not deployment: run the shared
-[check/apply procedure](docs/operations/shared-harness-sync.md) on each host.
-
-## Design Rules
-
-| Rule | Why it exists |
+| Role | What to ask for |
 | --- | --- |
-| Keep upstream Pi as the base | A small, inspectable runtime lets this repo own the behavior. Richer distributions such as OMP remain benchmark lanes until they win on observed workflow and reproducibility. |
-| One owner per authority surface | Duplicate web, edit, worktree, orchestration, or status systems create conflicting tools, instructions, and lifecycle state. |
-| Keep normal sessions lean | Daily tools can stay ambient; routing loops, retries, budgets, and evals belong in explicit repo-owned automation. |
-| Enter the real worktree before starting Pi | Process cwd, Pi context, file tools, artifacts, and child agents resolve the same path. |
-| Separate portable intent from host-local state | Configuration and pins travel through Git; credentials, sessions, and generated state do not. |
-| Keep one thread owner | Use T3 for thread selection and inline delivery. Verify recovery separately on each target. |
-| Review changes in batches | Every meaningful harness change names the affected surface, trust boundary, rollback, and smoke test before implementation. |
+| **Scout** | Trace the entry point and return exact file and line references. |
+| **Researcher** | Check primary sources and flag conflicts or gaps. |
+| **Planner** | Propose ordered changes and a way to verify each one. |
+| **Worker** | Make a scoped change and report the actual diff and checks. |
+| **Reviewer** | Inspect the brief and diff independently, then report findings and coverage gaps. |
 
-## Current Capability Owners
+Only the worker can edit. The parent waits for it, then checks the result.
+Fresh installs use GPT-6.3 Astra for the parent and Kimi K3.1 Pro for these
+roles. Existing parent preferences stay local.
 
-The lean profile deliberately has a small number of named owners:
+> Try it: “Ask a scout to trace how the installer selects packages. Return
+> the entry point, file paths and line ranges. Don’t edit anything.”
 
-| Surface | Owner | Boundary |
-| --- | --- | --- |
-| Agent runtime | upstream Pi `1.10.0` | Latest-stable migration tracked in the shared-sync operation; OMP is a separate trial lane. |
-| Web and fetch | `pi-web-access@0.48.0` | Single-provider Exa search, direct fetch, no browser cookies. |
-| Code exploration | `pi-lens@3.8.74` | No competing semantic index or read/edit replacement in the default. |
-| Conversational delegation | `pi-subagents@0.90.0` | Fresh Kimi roles and checked worker handoffs. |
-| Human-visible status | `pi-open-tui@0.3.11` | Single persistent UI; Observability retained but disabled. |
-| Palette | `awesome-pi-themes@1.2.19` | Only neon-sakura; companion extensions disabled. |
-| Side questions | `pi-btw@0.8.0` + bundled skill | Prefer read-only `/btw:ask`; not a concurrent writer. |
-| Background commands | `pi-background-tasks@0.6.0` | Pinned before later releases added unrelated always-on orchestration. |
-| Implementation taste | `@dietrichgebert/ponytail@4.8.4` | Runs at `lite`; it does not own research or orchestration. |
-| Persistent PR lanes | native Git worktrees + optional `piwt` | One real cwd and one writer per lane. |
-| Deterministic loops and evals | code under `automation/` | Explicit invocation only; nothing becomes ambient by existing there. |
-| Thread and artifacts | T3 Code | Preview and render self-contained HTML inline. |
-| Specialist work | T3 `delegate_task` | Select Codex explicitly for browser, desktop or distinct native search evidence. |
-| Phone | Tailscale HTTPS | T3 Connect only for explicit backup and push. |
+[Subagent workflow](docs/guides/pi-harness-workflow-manual.md#pi-subagents) · [Kimi setup](docs/guides/kimi.md) · [Delegation policy](pi/agent/AGENTS.md)
 
-The machine-readable profile is
-[`pi/package-profiles/lean-default.json`](pi/package-profiles/lean-default.json).
+## Delegation between machines
 
-## How A Change Earns Its Place
+Already have a checkout? [Open the existing folder or find past conversations](docs/guides/pi-harness-workflow-manual.md#find-existing-work)
+on the machine where the agent ran. You don't need to clone the repo to read a thread.
 
-```text
-observe real friction
-        ↓
-capture it in the current plan
-        ↓
-name the authority surface and current owner
-        ↓
-research fit, trust, maturity, install, and rollback
-        ↓
-implement one reviewed batch
-        ↓
-smoke-test the real workflow and record what happened
-```
+![T3 Code can open either host directly. A separate Mac-to-Ubuntu link allows delegation or handoff. Each checkout has one writer.](docs/assets/pi-harness-architecture.svg)
 
-This keeps package discovery from becoming a shopping spree and makes rejected
-or superseded experiments useful evidence instead of lost context.
-
-## Proven Paths
-
-| Path | Recorded evidence |
+| If you want to… | In T3 Code… |
 | --- | --- |
-| Lean user-level package profile and repeatable apply | [ADR 0009](docs/decisions/0009-adopt-lean-default-and-separate-automation.md) and the [package operation](docs/operations/initialize-packages.md) |
-| Native worktrees with aligned Pi/tool/subagent cwd | [ADR 0010](docs/decisions/0010-use-native-worktrees-for-pr-lanes.md) |
-| Shared harness on an Ubuntu x86_64 homelab | [ADR 0011](docs/decisions/0011-use-shared-harness-with-host-local-linux-runtime.md) and the [rollout record](docs/history/homelab-linux-rollout-plan.md) |
-| Opt-in human review of local changesets | [Hunk guide](docs/guides/hunk.md) |
-| Reader-oriented documentation with history kept as evidence | [ADR 0014](docs/decisions/0014-organize-documentation-by-reader-intent.md) |
+| Start on Linux | Select the Ubuntu environment and open a Pi thread there. Its Kimi subagents work on Ubuntu too. |
+| Keep editing on the Mac but check a Linux preview | Use a **linked environment** for a read-only Codex specialist. Ask for a specific observation from the Ubuntu browser. |
+| Finish the same change on Linux | Choose **Continue on another machine**. The thread and edits move to a new worktree; the source becomes read-only. |
 
-## Choose Your Path
+This harness reserves T3 specialists for browser checks, confirmed desktop
+control and independent native search. A link is directional, and a read-only
+link cannot launch a task. See [link permissions, example request and handoff](docs/guides/pi-harness-workflow-manual.md#delegation-between-machines).
 
-| Goal | Start here |
-| --- | --- |
-| Understand the project in five minutes | [`docs/README.md`](docs/README.md) |
-| Install the portable local harness | [`docs/getting-started/bootstrap.md`](docs/getting-started/bootstrap.md) |
-| Learn it on one bounded task | [`docs/getting-started/first-real-project.md`](docs/getting-started/first-real-project.md) |
-| Understand the full working model | [`docs/guides/pi-harness-workflow-manual.md`](docs/guides/pi-harness-workflow-manual.md) |
-| Use T3 from a phone | [`docs/guides/mobile-access.md`](docs/guides/mobile-access.md) |
-| Rebuild the Ubuntu runtime | [`docs/operations/ubuntu-homelab-setup.md`](docs/operations/ubuntu-homelab-setup.md) |
-| See current choices and pending work | [`docs/current-plan.md`](docs/current-plan.md) |
-| Follow the reasoning behind a choice | [`docs/decisions/README.md`](docs/decisions/README.md) |
+## Phone access: Tailscale and T3 Connect
 
-## Quick Start
+![Tailscale HTTPS is the preferred phone route. T3 Connect provides backup access and delivers background notifications from the host.](docs/assets/t3-access.svg)
 
-The smallest useful path applies only the portable, user-level Pi harness.
-Pi `1.10.0` requires Node `>=22.19.0`. Existing hosts need the separate
-[runtime migration](docs/operations/shared-harness-sync.md#runtime-migration).
+I prefer **Tailscale HTTPS** for private access and use **T3 Connect** for
+backup and push. Both routes reach the same thread. Switching routes doesn't
+move code or give agents permission to work on another host. A Tailscale
+route discovered through Connect may still need Connect to sign in; pair it
+directly before relying on it independently.
+
+[Phone setup and route checks](docs/guides/mobile-access.md) · [T3 Code remote access](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md)
+
+**Verification status:** The [release record](docs/history/2026-12-16-portable-pi-acceptance.md)
+covers Mac and Linux publication checks, a live Kimi reviewer, browser navigation
+and inline HTML. [Post-merge checks](docs/history/2026-12-16-portable-pi-acceptance.md#post-merge-observations)
+confirmed readable imports on two Linux environments and host-side Connect
+and activity publishing on three machines. Cross-machine delegation and
+handoff, native desktop control, phone steering, fallback, push delivery and
+reconnect remain **Untested** end to end.
+
+**Deprecated here:** cmux, the shared browser service, the dynamic workflow
+template and `pi-observability`. T3 Code owns daily work. Open TUI and `piwt`
+remain available for terminal use. The tmux installer and template are removed.
+If `~/.tmux.conf` links to the [old template](https://github.com/Hong-yiii/pi_harness_setup/blob/e45e28b/terminal/tmux/tmux.conf),
+save a standalone copy before updating that checkout.
+The [former runbooks](docs/operations/README.md), [trial records](docs/history/README.md)
+and [decision history](docs/decisions/0017-t3-daily.md) remain available.
+
+## Quick start
+
+These steps configure Pi on the machine where you want it to run. They don't
+install T3 Code, link machines or change network access. Pi `1.10.0` requires
+Node `>=22.19.0`. For an existing installation, read the [runtime migration](docs/operations/shared-harness-sync.md#runtime-migration) first.
 
 ```bash
 git clone https://github.com/Hong-yiii/pi_harness_setup.git
 cd pi_harness_setup
-
-# Install the repository-pinned Pi version if needed.
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.10.0
-
-# Preview changes, including on a first install. This does not write files.
 node scripts/apply-pi-setup.mjs --check
 ```
-
-Stop and read every `RETIRE` path: matching shared skill entry files are moved
-out of discovery even if you installed or edited them yourself. An exit of 1
-with `DRIFT:` is expected before first publication; an exception is not. If
-the changes are intended, follow [validate and apply](docs/operations/shared-harness-sync.md#validate-and-apply) in the environment that will launch Pi.
-
-The apply script:
-
-- preserves unrelated Pi settings and packages;
-- writes timestamped backups before changing user configuration;
-- installs only missing/different pinned packages and preserves the reviewed host-peer backport;
-- publishes selected skills, agents, prompts, global guidance, subagent limits, Open TUI enablement and `piwt`;
-- limits which skills Pi discovers; the separate `RETIRE` moves also affect other agents that share those files;
-- supports read-only `--check` and config-only `--assets-only` modes;
-- links bundled plan mode per host and retires obsolete managed entry points into private backups.
-
-Enable the optional native-worktree helper with:
-
-```zsh
-source ~/.config/pi_harness_setup/piwt.zsh
-```
-
-Then use `piwt <branch> [base]` to create a persistent sibling Git worktree,
-enter it, and start Pi from the real worktree directory.
 
 > [!CAUTION]
-> Read the [bootstrap guide](docs/getting-started/bootstrap.md) before applying
-> this to an existing setup. The script is intentionally conservative, but it
-> still changes user-level Pi configuration and installs packages.
+> Preview first. Exit 1 with `DRIFT:` is expected before first publication;
+> an exception is not. Review every `RETIRE` path: applying moves matching
+> files out of discovery even if you installed or edited them yourself.
 
-## Optional Homelab Layer
+Follow [validate and apply](docs/operations/shared-harness-sync.md#validate-and-apply)
+in the environment T3 Code uses to launch Pi. The installer backs up managed
+changes and preserves unrelated settings. Verify the result in a fresh thread.
+Repeat on each host; pulling Git alone doesn't publish the harness.
 
-The tested reference environment applies the same lean profile to an Ubuntu
-x86_64 homelab while keeping credentials, package state, and sessions local to
-each host.
+[Mac setup](docs/getting-started/bootstrap.md) · [Ubuntu x86_64 setup](docs/operations/ubuntu-homelab-setup.md) · [Recovery](docs/operations/shared-harness-sync.md) · [Standalone worktrees](docs/guides/pi-harness-workflow-manual.md#worktrees)
 
-```bash
-git clone https://github.com/Hong-yiii/pi_harness_setup.git ~/pi_harness_setup
-cd ~/pi_harness_setup
-bash scripts/bootstrap-ubuntu-homelab.sh
-export PATH="$HOME/.local/bin:$PATH"
-node scripts/apply-pi-setup.mjs --check
-```
+## What this repo manages
 
-Use the [Ubuntu operation](docs/operations/ubuntu-homelab-setup.md) for
-prerequisites and the [mobile guide](docs/guides/mobile-access.md) for private access.
+| Path | Contents |
+| --- | --- |
+| [Pi profile](pi/package-profiles/lean-default.json) | Exact runtime and package pins, resource filters and selected skills. |
+| [Pi assets](pi/agent/) | Agent roles, prompts, guidance and extensions that check tool and delegation boundaries. |
+| [Skills](skills/) | Shared skill sources published to `~/.agents/skills`. |
+| [Scripts](scripts/) | Host setup, publication, drift checks and validation. |
+| [Terminal](terminal/) | Optional `piwt` helper, terminal templates and legacy configuration. |
+| [Automation](automation/) | Explicit scripts and evaluations, never loaded into ordinary Pi threads. |
 
-## Repository Map
+<details>
+<summary>Pi tools and their responsibilities</summary>
 
-```text
-.
-├── README.md               Public landing page
-├── AGENTS.md               Repository instructions for coding agents
-├── CONTEXT.md              Current mental model and open questions
-├── scratchpad.md           Unsettled observations and ideas
-├── docs/
-│   ├── README.md           Human documentation index
-│   ├── current-plan.md     Active review gate and current state
-│   ├── assets/             Public visuals and their provenance
-│   ├── getting-started/    Installation and first-use paths
-│   ├── guides/             Task-oriented usage guides
-│   ├── operations/         Rebuild, maintenance, and recovery procedures
-│   ├── reference/          Dated research and comparisons
-│   ├── decisions/          Durable ADR-style decisions
-│   └── history/            Executed plans and trial evidence
-├── pi/                     Versioned Pi assets and package profiles
-├── skills/                 Selected cross-agent skill sources
-├── terminal/               Terminal templates and optional zsh helper
-├── scripts/                Idempotent setup helpers
-└── automation/             Explicit loops and evals; never ambient
-```
+| Surface | Owner | Boundary |
+| --- | --- | --- |
+| Subagents | `pi-subagents` | One foreground Kimi child at a time. |
+| Public research | `pi-web-access` | Exa search and direct fetch, no browser cookies. |
+| Code exploration | `pi-lens` | Code navigation and diagnostics. |
+| Terminal status and palette | `pi-open-tui` + `awesome-pi-themes` | Pi terminal only, neon-sakura theme. |
+| Side questions | `pi-btw` | Prefer read-only `/btw:ask` while the parent works. |
+| Background commands | `pi-background-tasks` | Long-running commands and completion notifications. |
+| Implementation style | `@dietrichgebert/ponytail` | `lite`, not an orchestrator. |
+| Parallel edits | Native Git worktrees | One writer per checkout. |
 
-The bookkeeping model is intentional:
+See [package installation](docs/operations/initialize-packages.md) and the [worktree decision](docs/decisions/0010-use-native-worktrees-for-pr-lanes.md).
 
-- **What is true now:** [`CONTEXT.md`](CONTEXT.md) and
-  [`docs/current-plan.md`](docs/current-plan.md).
-- **Why it was chosen:** [`docs/decisions/`](docs/decisions/).
-- **How to use or rebuild it:** [`docs/getting-started/`](docs/getting-started/),
-  [`docs/guides/`](docs/guides/), and
-  [`docs/operations/`](docs/operations/).
-- **What informed the choice:** [`docs/reference/`](docs/reference/).
-- **What was tried or completed:** [`docs/history/`](docs/history/).
-- **What is not settled yet:** [`scratchpad.md`](scratchpad.md).
+</details>
 
-Research and historical records remain available even when their recommendations
-are superseded. Dates and status labels matter.
+## Maintaining the harness
 
-## For Coding Agents
+Start with [CONTEXT.md](CONTEXT.md) and the [current plan](docs/current-plan.md).
+Review changes in batches: name the owner, trust boundary, rollback and
+smoke test. Record durable choices in [decisions](docs/decisions/README.md),
+research in [reference](docs/reference/README.md), results in [history](docs/history/README.md)
+and open questions in [scratchpad.md](scratchpad.md).
 
-The human-readable docs remain canonical. Agents should start with
-[`AGENTS.md`](AGENTS.md), then follow the same reader path through this README,
-[`CONTEXT.md`](CONTEXT.md), and the relevant guide or operation. Before changing
-a high-authority harness surface, consult
-[`docs/current-plan.md`](docs/current-plan.md) and the related decision records.
-
-Do not inspect or commit local `.pi/`, `.pi-subagents/`, credentials, browser
-state, session logs, or generated package state.
+Coding agents should read [AGENTS.md](AGENTS.md) first. Keep credentials,
+browser data, local `.pi/` and `.pi-subagents/` state, session logs and
+generated package trees out of Git.

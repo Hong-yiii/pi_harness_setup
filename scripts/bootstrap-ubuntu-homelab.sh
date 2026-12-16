@@ -37,6 +37,8 @@ install_managed_link() {
 	ln -s "$source" "$destination"
 }
 
+[[ $# -eq 0 ]] || die "usage: $0"
+
 [[ $EUID -ne 0 ]] || die "run this as the homelab user, not root"
 [[ $(uname -s) == "Linux" ]] || die "this bootstrap supports Linux only"
 [[ $(uname -m) == "x86_64" ]] || die "this bootstrap currently supports x86_64 only"
@@ -49,31 +51,9 @@ ubuntu | debian) ;;
 *) die "supported distributions are Ubuntu and Debian; found ${ID:-unknown}" ;;
 esac
 
-for command in curl git install ln mktemp mv readlink sha256sum sort tail tar xz; do
+for command in awk curl git ln mktemp mv readlink sha256sum sort tail tar xz; do
 	require_command "$command"
 done
-
-if ! command -v tmux >/dev/null 2>&1; then
-	if [[ ! -t 0 || ! -t 1 ]]; then
-		cat >&2 <<'EOF'
-tmux is missing and sudo needs an interactive terminal.
-Run this in your own SSH terminal, then rerun the bootstrap:
-
-  sudo apt-get update
-  sudo apt-get install -y tmux
-EOF
-		exit 20
-	fi
-	require_command sudo
-	sudo apt-get update
-	sudo apt-get install -y tmux
-fi
-
-tmux_version="$(tmux -V | awk '{ print $2 }')"
-[[ $tmux_version =~ ^([0-9]+)\.([0-9]+) ]] || die "cannot parse tmux version: $tmux_version"
-if ((BASH_REMATCH[1] < 3 || (BASH_REMATCH[1] == 3 && BASH_REMATCH[2] < 2))); then
-	die "tmux 3.2 or newer is required; found $tmux_version"
-fi
 
 mkdir -p "$HOME/.local/opt" "$LOCAL_BIN"
 
@@ -138,26 +118,10 @@ install_managed_link "$PI_CLI" "$LOCAL_BIN/pi"
 install_managed_link "$NODE_ROOT/bin/hunk" "$LOCAL_BIN/hunk"
 install_managed_link "$NODE_ROOT/bin/hunkdiff" "$LOCAL_BIN/hunkdiff"
 
-readonly TMUX_SOURCE="$REPO_ROOT/terminal/tmux/tmux.conf"
-readonly TMUX_DESTINATION="$HOME/.tmux.conf"
-[[ -f $TMUX_SOURCE ]] || die "missing tmux template: $TMUX_SOURCE"
-
-if [[ -e $TMUX_DESTINATION || -L $TMUX_DESTINATION ]]; then
-	if ! cmp --silent "$TMUX_SOURCE" "$TMUX_DESTINATION"; then
-		mkdir -p "$BACKUP_DIR"
-		cp -a "$TMUX_DESTINATION" "$BACKUP_DIR/tmux.conf"
-		rm -f "$TMUX_DESTINATION"
-		install -m 0644 "$TMUX_SOURCE" "$TMUX_DESTINATION"
-	fi
-else
-	install -m 0644 "$TMUX_SOURCE" "$TMUX_DESTINATION"
-fi
-
 node_version="$(node --version)" || die "Node validation failed"
 npm_version="$(npm --version)" || die "npm validation failed"
 pi_version="$(pi --version)" || die "Pi validation failed"
 hunk_version="$(hunk --version)" || die "Hunk validation failed"
-tmux_version="$(tmux -V)" || die "tmux validation failed"
 [[ $node_version == "v$NODE_VERSION" ]] || die "unexpected Node version after install: $node_version"
 [[ $pi_version == "$PI_VERSION" ]] || die "unexpected Pi version after install: $pi_version"
 [[ $hunk_version == *"$HUNK_VERSION"* ]] || die "unexpected Hunk version after install: $hunk_version"
@@ -167,19 +131,13 @@ printf 'Node: %s (%s)\n' "$node_version" "$(command -v node)"
 printf 'npm:  %s (%s)\n' "$npm_version" "$(command -v npm)"
 printf 'Pi:   %s (%s)\n' "$pi_version" "$(command -v pi)"
 printf 'Hunk: %s (%s)\n' "$hunk_version" "$(command -v hunk)"
-printf 'tmux: %s\n' "$tmux_version"
 printf '\nNext, preview the profile changes:\n'
 printf '  export PATH="$HOME/.local/bin:$PATH"\n'
 printf '  cd %q\n' "$REPO_ROOT"
 printf '  node scripts/apply-pi-setup.mjs --check\n'
 printf 'Review DRIFT and every RETIRE path before following docs/operations/shared-harness-sync.md.\n'
-printf '\nThen start the authentication tmux session:\n'
-printf '  tmux new-session -A -s pi-auth\n'
-printf '\nAfter tmux attaches, run inside it:\n'
-printf '  export PATH="$HOME/.local/bin:$PATH"\n'
-printf '  cd %q\n' "$REPO_ROOT"
-printf '  pi\n'
-printf '  # Then run /login interactively.\n'
+printf 'After publication, authenticate privately with /login in Pi.\n'
+printf 'Select this environment and your project in T3 Code, then start a fresh Pi thread.\n'
 if [[ -d $BACKUP_DIR ]]; then
 	printf 'Backup: %s\n' "$BACKUP_DIR"
 fi

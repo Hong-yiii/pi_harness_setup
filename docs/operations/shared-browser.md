@@ -1,6 +1,6 @@
 # Shared Linux Browser
 
-> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+> **Historical only.** The cmux browser workflow is deprecated ([ADR 0017](../decisions/0017-t3-daily.md)). Use [T3 Code specialists](../guides/pi-harness-workflow-manual.md#research-and-ui-specialists) for current browser checks.
 
 Status: initial service/client published and natively exercised on 2026-10-15–16.
 The client follow-up and PR #21 target-routing clarification were published on
@@ -32,8 +32,9 @@ No sudo, Docker/Podman, or Chrome `--no-sandbox` is used.
 
 ## Install / Publish
 
-Review `docs/current-plan.md` before installation. On the Linux host, from a
-complete trusted checkout or isolated source snapshot:
+The commands below record the old process. The current installer refuses to
+run without explicit `--legacy` opt-in. Current Pi apply retires the browser
+client rather than publishing it. Do not use this sequence for a new setup.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"

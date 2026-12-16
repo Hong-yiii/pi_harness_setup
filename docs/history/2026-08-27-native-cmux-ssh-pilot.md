@@ -1,6 +1,6 @@
 # Native cmux SSH Pilot Log — 2026-08-27
 
-This is an execution log, not an accepted architecture decision.
+This is an execution log for the deprecated cmux workflow. [ADR 0017](../decisions/0017-t3-daily.md) supersedes ADR 0013 with T3 Code.
 
 Compared path:
 

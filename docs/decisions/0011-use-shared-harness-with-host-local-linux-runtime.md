@@ -1,10 +1,11 @@
 # 0011: Use A Shared Harness With A Host-Local Linux Runtime
 
 Date: 2026-08-26
-Status: Superseded in part by ADR 0013
+Status: Control plane superseded by [ADR 0017](0017-t3-daily.md)
 
-ADR 0013 replaces only the Mac control-plane choice. The shared profile,
-host-local state, and Remote tmux fallback remain active. ADR 0015 strengthens
+T3 Code replaces the cmux control and fallback paths below. Those details
+record the earlier setup, not current operating instructions. The shared
+profile and host-local state remain active. ADR 0015 strengthens
 the shared-profile contract: selected daily features, UI, skills and pins must
 converge on both hosts through check/apply. Host-only experiments cannot silently
 become permanent configuration forks.

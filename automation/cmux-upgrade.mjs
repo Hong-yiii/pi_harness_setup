@@ -33,6 +33,7 @@ export function compareReports(baseline, candidate) {
 }
 
 async function main(args) {
+  process.stderr.write('Deprecated: cmux checks are historical and do not validate T3 Code.\n');
   const [phase, ...rest] = args;
   if (!phase || phase === '--help') {
     process.stdout.write(`cmux upgrade verification workflow (not an installer)\n\nCommands:\n  baseline <acceptance options>\n  candidate <acceptance options>\n  post-install <acceptance options>\n  compare <baseline-report.json> <candidate-report.json>\n\n${HELP}`);
@@ -40,7 +41,13 @@ async function main(args) {
   }
   if (['baseline', 'candidate', 'post-install'].includes(phase)) return nativeMain(rest, phase);
   if (phase === 'compare' && rest.length === 2) {
-    const reports = await Promise.all(rest.map(async (path) => JSON.parse(await readFile(path, 'utf8'))));
+    let reports;
+    try {
+      reports = await Promise.all(rest.map(async (path) => JSON.parse(await readFile(path, 'utf8'))));
+    } catch {
+      process.stderr.write('BLOCKED: unreadable or invalid cmux receipt. Check both report files.\n');
+      return 2;
+    }
     const result = compareReports(...reports);
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     return result.status === 'PASS' ? 0 : result.status === 'FAIL' ? 1 : 2;

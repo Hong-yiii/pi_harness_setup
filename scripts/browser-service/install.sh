@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Install only this on-demand user service; never mutate the system package database.
 set -euo pipefail
+if [[ $# != 1 || ${1:-} != --legacy ]]; then
+	printf 'Deprecated: use T3 Code. For an intentional legacy installation only, review docs/operations/shared-browser.md and pass --legacy.\n' >&2
+	exit 2
+fi
 umask 077
 src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 source "$src/dependencies.sh"

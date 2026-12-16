@@ -4,8 +4,7 @@ Use this bootstrap only after verifying Ubuntu x86_64, the package manager,
 a user-local prefix, existing launchers, and private network boundaries.
 Review [the bootstrap](../../scripts/bootstrap-ubuntu-homelab.sh) and preserve
 any previous selectors and runtime trees before running it. The script
-installs user-scoped Node and Pi from the profile, plus terminal utilities.
-Installing missing system packages may require local administrator access.
+installs user-scoped Node, Pi and Hunk without sudo or terminal configuration.
 
 ```bash
 bash scripts/bootstrap-ubuntu-homelab.sh

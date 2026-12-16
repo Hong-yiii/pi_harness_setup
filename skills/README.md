@@ -17,10 +17,11 @@ operation; pulling the repository alone does not publish resources.
 
 Local additions:
 
-- `teach`: manual, instruction-only teaching/review mode with simple and
-  maximum-context paths that emit disposable temp HTML.
-- `cmux-browser`: harness-scoped native Mac browser guidance adapted from the
-  official cmux skill at v0.65.1 (`8a853dcc9`); no runtime dependency or profile import.
-- `shared-browser`: instructions for the repository-owned shared Linux browser
-  service and Pi client. The extension provides executable controls; this skill
-  does not implement lifecycle or authorization. See ADR 0016.
+- `teach`: manual teaching and review with [inline T3 Code delivery](teach/references/artifact-delivery.md).
+- `prove-outcome`: check what the caller actually receives.
+- `correct-pattern`: manual review of recurring or costly mistakes.
+
+The former `cmux-browser` and `shared-browser` skills are deprecated, not
+part of the [published profile](../pi/package-profiles/lean-default.json).
+Use [T3 Code specialists](../docs/guides/pi-harness-workflow-manual.md#research-and-ui-specialists)
+for browser checks. Pi subagents do not inherit this skill catalog.
