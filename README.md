@@ -55,7 +55,7 @@ on the machine where the agent ran. You don't need to clone the repo to read a t
 | --- | --- |
 | Start on Linux | Select the Ubuntu environment and open a Pi thread there. Its Kimi subagents work on Ubuntu too. |
 | Run lengthy builds or Linux tests while editing on Mac | Delegate the exact revision to **x1-dev**. |
-| Verify CUDA behavior | Use **homelab** for its RTX 2080, checking service load first. |
+| Verify CUDA behavior | Use **homelab** after checking GPU availability and service load. |
 | Finish the same change on Linux | Choose **Continue on another machine**. The thread and edits move to a new worktree; the source becomes read-only. |
 
 The [T3 orchestration skill](skills/t3-orchestration/SKILL.md) routes research,
@@ -78,9 +78,10 @@ directly before relying on it independently.
 covers Mac and Linux publication checks, a live Kimi reviewer, browser navigation
 and inline HTML. [Post-merge checks](docs/history/2026-12-16-portable-pi-acceptance.md#post-merge-observations)
 confirmed readable imports on two Linux environments and host-side Connect
-and activity publishing on three machines. Cross-machine delegation and
-handoff, native desktop control, phone steering, fallback, push delivery and
-reconnect remain **Untested** end to end.
+and activity publishing on three machines. The [three-machine rollout](docs/history/2026-12-17-t3-rollout.md)
+verified six directed links and live Codex tasks from the Mac to both Linux
+hosts. Nested Pi delegation, thread handoff, native desktop control, phone
+steering, fallback, push delivery and reconnect remain **Untested** end to end.
 
 **Deprecated here:** cmux, the shared browser service, the dynamic workflow
 template and `pi-observability`. T3 Code owns daily work. Open TUI and `piwt`

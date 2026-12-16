@@ -74,7 +74,9 @@ originals local. Recheck the diff and tests before continuing imported work.
 
 ## Delegation between machines
 
-**Untested across the three live hosts.** These steps follow T3 Code's
+The [December rollout](../history/2026-12-17-t3-rollout.md) verified all six
+link directions and Mac-originated Codex tasks on both Linux hosts. Nested
+Pi delegation and thread handoff remain **Untested**. These steps follow T3 Code's
 [linked environments documentation](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md#link-another-environment)
 and the [Pi delegation policy](../../pi/agent/AGENTS.md).
 
@@ -89,7 +91,9 @@ doesn't grant an agent on the Mac permission to delegate to it.
 **Delegate work** to keep the parent here. After [operator setup](../operations/shared-harness-sync.md#t3-cutover),
 Pi can choose any already trusted direct destination. Prefer x1-dev for Linux
 checks, long jobs and heavy builds; Mac for interactive or macOS work; homelab
-only for its RTX 2080 / CUDA or resident services, not spare compute.
+only for required CUDA or resident services, not spare compute. During the
+temporary Lightsail deployment, x1-dev denotes the cloud development role,
+not the original guest. Confirm the actual destination before dispatch.
 
 1. Use `t3_environment_links` and confirm the destination project. Check load
    before substantial work. Don't assume the target has the parent's edits.

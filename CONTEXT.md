@@ -13,8 +13,10 @@ the start. No silent provider substitution. A browser isn't a desktop.
 
 Prefer Mac for interactive work, x1-dev for long jobs, and homelab only for
 required CUDA or resident services. No host is disposable. The [workflow manual](docs/guides/pi-harness-workflow-manual.md#delegation-between-machines)
-distinguishes client selection, delegation and moving a thread. Live linked
-delegation and handoff remain **Untested**.
+distinguishes client selection, delegation and moving a thread. The
+[December rollout](docs/history/2026-12-17-t3-rollout.md) used temporary
+Lightsail capacity for x1-dev. All six links and Mac-originated Codex tasks
+to both Linux hosts passed. Nested Pi delegation and handoff remain **Untested**.
 
 [Find past conversations](docs/guides/pi-harness-workflow-manual.md#find-existing-work)
 on the account where the agent ran. Registering an existing Git folder does

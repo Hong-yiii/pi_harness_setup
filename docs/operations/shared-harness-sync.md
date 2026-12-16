@@ -65,9 +65,9 @@ there too. Review unrelated overrides and any separate copies manually.
 node scripts/apply-pi-setup.mjs
 node scripts/apply-pi-setup.mjs --check
 agent="$HOME/.pi/agent"
-modules="$agent/npm/node_modules"
-PI_OFFLINE=1 node scripts/check-pi-host-peers.mjs "$(command -v pi)" "$modules" "$agent"
-node scripts/check-pi-children.mjs "$modules"
+deps="$agent/npm/node_modules"
+PI_OFFLINE=1 node scripts/check-pi-host-peers.mjs "$(command -v pi)" "$deps" "$agent"
+node scripts/check-pi-children.mjs "$deps"
 ```
 
 The loader finds Pi's npm manifest from either direct CLI (`dist/cli.js` or
@@ -119,8 +119,9 @@ can consume quota and requires local login. See [mobile](../guides/mobile-access
 
 ## T3 cutover
 
-**After merge; live linked acceptance Untested.** Publish the reviewed SHA
-on Mac, x1-dev and homelab using the steps above. Verify the actual account,
+After merge, publish the reviewed SHA on the Mac, the active development
+host and the homelab. The [December rollout](../history/2026-12-17-t3-rollout.md)
+used Lightsail in place of the original X1. Verify the actual account,
 Pi login, `t3-orchestration` discovery, and target projects in fresh sessions.
 Keep active jobs on their existing sessions. No T3 source patch is required
 by this profile. The Pi installer doesn't link machines or set permissions.
@@ -131,16 +132,39 @@ by this profile. The Pi installer doesn't link machines or set permissions.
    parent or link narrows delegated access. Don't change unrelated projects.
 2. Privately confirm each pair via **Settings → Environments → Linked environments
    → Link**. Use the reverse-link option too. Verify all six directed routes
-   with `t3_environment_links`; links don't chain. Never paste codes in chat.
+   by checking access and expiry with `t3_environment_links` on each source.
+   Confirm each destination with `t3_environment_read`. Links don't chain.
+   Never paste codes in chat.
 3. Per direction use a small, non-mutating check of the destination account,
-   project and agreed SHA. Require returned evidence. On x1-dev, delegate a Pi
-   thread explicitly authorized to run two Kimi scouts concurrently. Verify
-   both results and parent wake. In a disposable project request two isolated
-   writer patches, inspect, integrate and test them. Check independent local
-   Codex research too. Don't exercise persistent services or load homelab for
-   a smoke test. Record unavailable capabilities as blockers, not as passes.
+   project and agreed SHA. Require returned evidence. Run the nested check
+   below on the development host. Check independent local Codex research
+   too. Don't exercise persistent services or load the homelab for a smoke
+   test. Record unavailable capabilities as blockers, not as passes.
 4. If access needs reversal, revoke only the new links on the receiving hosts
    and restore previous T3 modes. Recover managed files separately below.
+
+### Nested delegation check
+
+Start a **fresh Mac T3 Pi thread** after publication. Choose a disposable Git
+project on the linked development host with a clean commit, a documented
+local test and no shared dependencies. Record its SHA and starting status. A T3
+worktree may have a different path: compare `git rev-parse --path-format=absolute --git-common-dir`
+and `git rev-parse HEAD` with the intended repository and revision.
+
+> Delegate to Pi/Astra on the confirmed development host and project. Verify
+> the host, account, repository and supplied SHA first. You may use local
+> Kimi subagents. Run two scouts in one async batch to identify the test
+> command and the expected output independently. Then launch two workers
+> in one isolated batch to add `left.txt` containing `left` and `right.txt`
+> containing `right`, one file per worker. Return both scout observations,
+> run IDs, evidence of overlap, acceptance results and retrievable patches.
+> No commits, pushes, installs or changes outside the disposable project.
+
+Require native completion to wake the parent. Verify the four results and
+that the source stayed clean. Inspect both patches, apply them together in
+an unused disposable checkout at the recorded SHA, check both files and run
+its tests. A model listing, a successful login or a synthetic run cannot
+substitute for that evidence.
 
 ## Rollback
 
