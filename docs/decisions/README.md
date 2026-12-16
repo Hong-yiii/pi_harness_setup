@@ -4,7 +4,8 @@ Numbered ADR-style records preserve durable choices and their tradeoffs. Status 
 
 ## Current Decisions To Read First
 
-- [0017](0017-t3-daily.md) — T3 Code, scoped Kimi subagents and explicit specialists. The cmux workflows in 0012 and 0013 are deprecated.
+- [0018](0018-t3-orchestration.md) — local and linked T3 threads, native Kimi fan-out and workspace isolation.
+- [0017](0017-t3-daily.md) — T3 Code daily control. The cmux workflows in 0012 and 0013 are deprecated.
 
 - [`0015`](0015-enforce-cross-host-harness-parity.md) — authoritative portable harness parity, shared UI/BTW, host-local private state.
 
@@ -33,7 +34,8 @@ Numbered ADR-style records preserve durable choices and their tradeoffs. Status 
 | [0014](0014-organize-documentation-by-reader-intent.md) | Documentation organized by reader intent | Accepted |
 | [0015](0015-enforce-cross-host-harness-parity.md) | Enforce cross-host harness parity | Accepted |
 | [0016](0016-use-a-service-owned-shared-browser.md) | Service-owned shared Linux browser | Superseded for daily use by 0017 |
-| [0017](0017-t3-daily.md) | T3 daily control and scoped Pi delegation | Accepted |
+| [0017](0017-t3-daily.md) | T3 daily control and scoped Pi delegation | Delegation revised by 0018 |
+| [0018](0018-t3-orchestration.md) | T3 threads and native Pi fan-out | Accepted |
 
 For current operational state, consult [`../current-plan.md`](../current-plan.md). An accepted ADR explains a durable choice; it does not replace the relevant guide or operation.
 

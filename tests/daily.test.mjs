@@ -103,8 +103,8 @@ test("reject old defaults, alternate agents, indirect launches and overrides", a
 	const { call } = fixture();
 	for (const patch of [
 		{ agent: "delegate" }, { agent: "codex-exec" }, { model: "inherit" },
-		{ task: " " }, { action: "resume" }, { async: true }, { workflow: true },
-		{ chain: [] }, { tasks: [] }, { worktree: true }, { cwd: "/tmp" },
+		{ task: " " }, { action: "resume" }, { workflow: true },
+		{ chain: [] }, { tasks: [] }, { cwd: "/tmp" },
 		{ options: { extensionBindings: {} } }, { options: { agentScope: "both" } },
 		{ options: { context: "fork" } }, { options: { skill: "teach" } },
 		{ options: { acceptance: false } }, { options: { gate: "true" } },
@@ -117,32 +117,64 @@ test("reject old defaults, alternate agents, indirect launches and overrides", a
 	]) assert.ok((await fixture(change).call("subagent", { agent: "scout", task: "read" })).block);
 });
 
-test("worker requires the entire tool turn and releases ownership on failure", async () => {
-	const { call, end } = fixture();
-	const job = () => ({ agent: "worker", task: "edit" });
-	assert.ok((await call("subagent", job(), ["b", "a"])).block);
-	assert.equal(await call("subagent", job()), undefined);
-	assert.ok((await call("write", {})).block);
-	assert.ok((await call("subagent", job())).block);
-	await end("subagent", {}, true);
-	assert.equal(await call("write", {}), undefined);
+test("native batches preflight every leaf; only shared foreground writers need an exclusive turn", async () => {
+	const seen = [];
+	const { call } = fixture((_, input) => seen.push(input.agent));
+	const scout = { agent: "scout", task: "read" };
+	const worker = { agent: "worker", task: "edit" };
+	const readers = { tasks: [scout, scout] };
+	const chain = { chain: [{ ...scout, as: "source" }, { parallel: [scout, worker] }] };
+	const writers = { tasks: [worker, worker], worktree: false };
+	for (const job of [readers, chain, writers, { ...worker, async: true }]) {
+		assert.equal(await call("subagent", job, ["a", "b"]), undefined);
+		assert.equal(job.model, model);
+		assert.equal(job.async, true);
+		assert.equal(job.worktree, job !== readers);
+		assert.equal(job.options.agentScope, "user");
+		assert.equal(job.options.context, "fresh");
+	}
+	assert.deepEqual(seen, ["scout", "scout", "scout", "scout", "worker", "worker", "worker", "worker"]);
+	assert.equal(writers.options.acceptance, "checked");
+	const forward = { chain: [scout, { agent: "reviewer" }] };
+	assert.equal(await call("subagent", forward), undefined);
+	assert.equal(forward.chain[1].task, "{previous}");
+	assert.ok((await call("subagent", { ...worker }, ["a", "b"])).block);
+	assert.equal(await call("subagent", { ...worker, worktree: true }, ["a", "b"]), undefined);
+	for (const action of ["status", "stop"]) assert.equal(await call("subagent", { action, id: "mine" }), undefined);
 });
 
-test("specialists require explicit target and purpose, pending work cannot disappear on timeout", async () => {
+test("a disallowed leaf or later contract drift blocks the entire batch", async () => {
+	const scout = { agent: "scout", task: "read" };
+	const { call } = fixture(contract => { if (contract.agent.name === "planner") contract.inheritSkills = true; });
+	for (const patch of [{ agent: "other" }, { task: " " }, { cwd: "/tmp" }, { model: "other" },
+		{ agent: "planner" }, { options: { acceptance: false } }]) {
+		const tasks = [scout, { ...scout, ...patch }];
+		for (const input of [{ tasks }, { chain: tasks }, { chain: [{ parallel: tasks }] }])
+			assert.ok((await call("subagent", input)).block);
+	}
+});
+
+test("T3 respects runnable provider/driver pairs and original briefs; pending work survives timeout", async () => {
 	const { call, end, settle } = fixture();
 	const specialist = { role: "test", title: "[desktop] Inspect menu", task: "Observe only",
 		target: { providerInstanceId: "selected", driverKind: "codex" } };
 	assert.ok((await call("delegate_task", specialist)).block);
 	await call("orchestrator_capabilities", {});
-	await end("orchestrator_capabilities", { providers: [
+	await end("orchestrator_capabilities", { inheritedProviderInstanceId: "pi", providers: [
+		{ driverKind: "pi", providerInstanceId: "pi", canRunChildTask: true, canRunCrossProviderChildTask: false },
+		{ driverKind: "other", providerInstanceId: "restricted", canRunChildTask: true, canRunCrossProviderChildTask: false },
 		{ driverKind: "codex", providerInstanceId: "selected", canRunChildTask: true, canRunCrossProviderChildTask: true },
 		{ driverKind: "codex", providerInstanceId: "blocked", canRunChildTask: false, canRunCrossProviderChildTask: false },
 	] });
-	for (const patch of [{ title: "code review" }, { role: "implementation" }, { target: {} },
-		{ target: { driverKind: "codex" } }, { target: { driverKind: "codex", providerInstanceId: "blocked" } }, { isolation: "worktree" }])
-		assert.ok((await call("delegate_task", { ...specialist, ...patch })).block);
-	assert.equal(await call("mcp__t3_code__delegate_task", specialist), undefined);
-	assert.match(specialist.task, /Confirm the requested capability/);
+	for (const target of [{}, { driverKind: "codex" }, { driverKind: "codex", providerInstanceId: "blocked" },
+		{ driverKind: "other", providerInstanceId: "restricted" }, { driverKind: "pi", providerInstanceId: "selected" }])
+		assert.ok((await call("delegate_task", { ...specialist, target })).block);
+	for (const target of [specialist.target, { driverKind: "pi", providerInstanceId: "pi" }]) {
+		const job = { role: "implementation", task: "Implement and fan out", isolation: "worktree", target };
+		assert.equal(await call("mcp__t3_code__delegate_task", job), undefined);
+		assert.equal(job.task, "Implement and fan out");
+	}
+	assert.equal(await call("delegate_task", { ...specialist, title: "Independent research", role: "research" }), undefined);
 	await end("delegate_task", { taskId: "t", status: "running" });
 	await end("task_status", { taskId: "t", status: "completed", hasPendingChildRuns: true });
 	assert.match((await settle()).entries.at(-1).content, /outstanding/);
@@ -197,6 +229,8 @@ test("published resources cannot revive old owners or package workflows", () => 
 	assert.equal(settings.subagents.disableBuiltins, true);
 	assert.deepEqual(settings.subagents.modelScope.allow, ["kimi-coding/k3.1-pro"]);
 	const config = json("pi/agent/extensions/subagent/config.json");
+	assert.equal(config.worktreeProvider, "native");
+	assert.equal(config.maxSubagentDepth, 1);
 	assert.equal(config.autoResume, false);
 	assert.equal(config.asyncByDefault, false);
 	assert.equal(config.scheduledRuns.enabled, false);
@@ -211,6 +245,8 @@ test("published resources cannot revive old owners or package workflows", () => 
 		...readdirSync(join(root, "pi/agent/prompts")).map(name => "pi/agent/prompts/" + name)];
 	for (const path of paths)
 		assert.doesNotMatch(read(path), /cmux|shared[_-]browser|context7|http\.server|localhost:\d/i, path);
+	for (const path of ["pi/agent/AGENTS.md", ...readdirSync(join(root, "pi/agent/prompts")).map(name => "pi/agent/prompts/" + name)])
+		assert.match(read(path), /t3-orchestration/, path);
 	for (const path of ["skills/teach/SKILL.md", "pi/agent/prompts/deep-research.md"])
 		assert.match(read(path), /html_preview[\s\S]*html_render/);
 });

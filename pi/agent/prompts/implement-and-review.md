@@ -4,7 +4,7 @@ argument-hint: "<task>"
 ---
 Task: $@
 
-Use parent-controlled `subagent` calls. Give every child the original task and relevant decisions, constraints, and success criteria from this conversation. Use fresh managed Kimi roles, one foreground call per brief. Check acceptance and evidence before advancing. Keep one writer in the workspace; do not edit alongside a worker. Record the starting change state so review can distinguish pre-existing work.
+Use Pi `subagent` roles, `t3-orchestration` threads or both, including independent Codex review. Give every child the original task, relevant decisions, constraints and success criteria. Record the starting diff. Parallelize independent work in separate writer worktrees. Integrate and verify the combined changes before review.
 
 1. Ask `worker` to implement and validate the task. Inspect its result; resolve blockers before proceeding rather than treating partial work as complete.
 2. Ask a fresh-context `reviewer` to inspect the actual changes against the original task. Supply the starting change state, worker report, changed paths, validation evidence, and any acceptance metadata available. Review must not rely solely on the worker's summary.

@@ -80,7 +80,7 @@ The child command creates a disposable home and project, loads the reviewed
 npm modules and uses synthetic model streams. The empty extension warning
 for local roles is intentional. No child requires a separate provider extension.
 
-Expect five requests for `kimi-coding/k3.1-pro` with Pi thinking `medium`,
+The initial five role probes request `kimi-coding/k3.1-pro` with Pi thinking `medium`,
 the intended tools, no personal skills and rejection of a bare completion.
 The probe reads `high` from the managed effort map without sending an API
 request. A near-match ID must fail before a child starts. Preflight checks
@@ -93,6 +93,13 @@ claim. The separate host `no-staged-files` check must pass with a clean
 index and be the sole failure after staging `label.txt`. A skipped check
 cannot pass this test. The released package can skip that check when Git
 status is unavailable. Review the actual ledger and diff on real work.
+
+The async probes require two overlapping scouts, then a chain with a scout
+followed by two overlapping workers. Check attested readers and checked
+writers. The workers write different contents to the same relative path in
+separate native Git worktrees. The probe checks both patches against the
+unchanged source, applies one and verifies its contents. These are alternatives,
+not a combined merge. This uses synthetic providers, not authenticated Kimi.
 
 For a clean rehearsal, use a disposable HOME and a clean environment for
 all commands above. Keep PATH pointing at the selected runtime. No login is
@@ -109,6 +116,31 @@ the actual provider and inspect the original source. Verify a distinct Codex
 search and each requested UI surface individually. Check preview then inline
 rendering on desktop and phone. Record blockers separately. Live inference
 can consume quota and requires local login. See [mobile](../guides/mobile-access.md).
+
+## T3 cutover
+
+**After merge; live linked acceptance Untested.** Publish the reviewed SHA
+on Mac, x1-dev and homelab using the steps above. Verify the actual account,
+Pi login, `t3-orchestration` discovery, and target projects in fresh sessions.
+Keep active jobs on their existing sessions. No T3 source patch is required
+by this profile. The Pi installer doesn't link machines or set permissions.
+
+1. On these trusted machines only, review [Full Access](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/permission-modes.md)
+   for the intended T3 threads and links. Check project overrides. This permits
+   commands and edits without prompts as the host account. A less permissive
+   parent or link narrows delegated access. Don't change unrelated projects.
+2. Privately confirm each pair via **Settings → Environments → Linked environments
+   → Link**. Use the reverse-link option too. Verify all six directed routes
+   with `t3_environment_links`; links don't chain. Never paste codes in chat.
+3. Per direction use a small, non-mutating check of the destination account,
+   project and agreed SHA. Require returned evidence. On x1-dev, delegate a Pi
+   thread explicitly authorized to run two Kimi scouts concurrently. Verify
+   both results and parent wake. In a disposable project request two isolated
+   writer patches, inspect, integrate and test them. Check independent local
+   Codex research too. Don't exercise persistent services or load homelab for
+   a smoke test. Record unavailable capabilities as blockers, not as passes.
+4. If access needs reversal, revoke only the new links on the receiving hosts
+   and restore previous T3 modes. Recover managed files separately below.
 
 ## Rollback
 

@@ -5,6 +5,8 @@ browser choices in [0013](0013-adopt-native-cmux-ssh-as-primary-homelab-control-
 and [0016](0016-use-a-service-owned-shared-browser.md). Retains [0015](0015-enforce-cross-host-harness-parity.md)
 for portable publication and local private state.
 
+The delegation restrictions below are superseded by [0018](0018-t3-orchestration.md).
+
 ## Decision
 
 T3 Code holds the project thread and renders inline reports. The cmux

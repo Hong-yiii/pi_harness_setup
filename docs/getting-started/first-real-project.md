@@ -81,9 +81,8 @@ After the implementation:
 4. Commit and open the PR only when the validation is understandable.
 5. After merge, verify there is no remaining work before cleaning up the worktree.
 
-If another host is needed, [delegate a check or move the thread](../guides/pi-harness-workflow-manual.md#delegation-between-machines).
-A specialist can report a remote observation; moving the thread lets you
-continue the edits there.
+If another host is needed, [delegate work or move the thread](../guides/pi-harness-workflow-manual.md#delegation-between-machines).
+Delegation returns results here; a move continues the conversation and edits there.
 
 Do not build a custom routing loop yet. Record repeated work first. A workflow
 earns a place under `automation/` after you have performed it manually enough

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="494" viewBox="0 0 920 494" role="img" aria-labelledby="title desc">
-  <title id="title">T3 Code, one Pi profile on two machines</title>
-  <desc id="desc">The T3 Code client selects either the Mac or Ubuntu environment. Each has its own Pi checkout and foreground Kimi subagents. An optional one-way machine link lets the Mac delegate a read-only specialist check to Ubuntu. This is separate from client access.</desc>
+  <title id="title">T3 Code, example pair of machines</title>
+  <desc id="desc">The client can select either environment. Direct links in both directions let each host delegate work to the other. Each Pi session can run Kimi subagents, isolating concurrent writers.</desc>
   <style>
     text { font-family: system-ui, sans-serif; text-anchor: middle; fill: #f5f7ff }
     .label { font: bold 15px monospace; letter-spacing: 1.4px; fill: #66e4cf }
@@ -20,7 +20,7 @@
     <rect x="588" y="184" width="308" height="222" rx="16"/>
   </g>
   <text class="title" x="178" y="228">Mac workstation</text>
-  <text class="title" x="742" y="228">Ubuntu homelab</text>
+  <text class="title" x="742" y="228">Linux development</text>
   <text class="detail" x="178" y="261">T3 environment</text>
   <text class="detail" x="742" y="261">T3 environment</text>
   <path d="M49 283H307M613 283H871" stroke="#425574"/>
@@ -28,12 +28,12 @@
   <text class="label" x="742" y="316">PI IN A WORKTREE</text>
   <text class="detail" x="178" y="348">Kimi subagents</text>
   <text class="detail" x="742" y="348">Kimi subagents</text>
-  <text class="detail" x="178" y="378">One writer</text>
-  <text class="detail" x="742" y="378">One writer</text>
-  <text class="link" x="460" y="252">Optional machine link</text>
+  <text class="detail" x="178" y="378">One writer per checkout</text>
+  <text class="detail" x="742" y="378">One writer per checkout</text>
+  <text class="link" x="460" y="252">Two directional links</text>
   <path d="M346 280H571" stroke="#c09bfa" stroke-width="3" stroke-dasharray="8 6"/>
-  <path d="M563 272l12 8-12 8" fill="none" stroke="#c09bfa" stroke-width="3"/>
-  <text class="detail" x="460" y="316">Delegate a check</text>
+  <path d="M358 272l-12 8 12 8M563 272l12 8-12 8" fill="none" stroke="#c09bfa" stroke-width="3"/>
+  <text class="detail" x="460" y="316">Delegate work</text>
   <text class="detail" x="460" y="343">or move the thread</text>
   <text class="detail" x="460" y="458">Shared Pi profile · Separate checkouts, credentials and runtime state</text>
 </svg>
