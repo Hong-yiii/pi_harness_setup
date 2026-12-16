@@ -1,12 +1,14 @@
 # Observability
 
-Status: Open TUI is the shared active status/UI owner; trace backend remains open
+Status: T3 Code shows threads and agent activity. Open TUI owns Pi's terminal
+status only. A trace backend remains an open question.
 
 ## Current Baseline
 
 The shared profile enables `pi-open-tui@0.3.11` for the header/editor/footer and
-turn stats on both hosts. `pi-observability@1.3.2` is retained with extensions
-disabled, preserving its state without a competing footer; `/obs` is unavailable.
+turn stats on both hosts. `pi-observability` is deprecated in this harness.
+Apply excludes it from user package settings, including old disabled entries.
+It does not run an uninstall or erase saved data. `/obs` should be absent.
 Pins and resource filters live in `pi/package-profiles/lean-default.json`.
 Apply and verify with [Shared harness sync](shared-harness-sync.md).
 

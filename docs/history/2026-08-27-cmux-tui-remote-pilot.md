@@ -3,7 +3,7 @@
 This is an execution log, not a decision or daily-use runbook.
 
 The active TUI runbook was removed after ADR 0013 selected native cmux SSH.
-This file remains only as historical trial evidence.
+This file remains only as historical trial evidence. [ADR 0017](../decisions/0017-t3-daily.md) replaces the cmux paths with T3 Code.
 
 ## Scope
 

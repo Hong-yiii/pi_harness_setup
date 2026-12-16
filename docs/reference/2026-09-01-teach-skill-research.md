@@ -1,7 +1,7 @@
 # Teach Skill Research
 
 Date: 2026-09-01
-Status: Current synthesis for a local harness skill
+Status: Historical synthesis. [T3 Code inline delivery](../../skills/teach/references/artifact-delivery.md) supersedes the cmux recipe below.
 
 ## Question
 

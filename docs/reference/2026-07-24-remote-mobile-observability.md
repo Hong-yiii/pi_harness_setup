@@ -2,6 +2,8 @@
 
 Date: 2026-07-24
 
+> Historical research. See [T3 Code phone access](../guides/mobile-access.md) for the current Tailscale HTTPS and T3 Connect routes.
+
 ## Recommended Baseline
 
 Run Pi inside durable terminal sessions on both local and homelab hosts.

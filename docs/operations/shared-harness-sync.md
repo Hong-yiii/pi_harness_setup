@@ -48,8 +48,11 @@ pi --version
 node scripts/apply-pi-setup.mjs --check
 ```
 
-Review every PACKAGE, COMPAT, HOST, ASSET and RETIRE entry. The two pin
-changes require full apply. `--assets-only` refuses unresolved package,
+Review every PACKAGE, COMPAT, HOST, ASSET and RETIRE entry. An ASSET change
+to `settings.json` can drop a legacy npm declaration, including disabled or
+active `pi-observability`. Apply backs up the previous settings and does not
+uninstall the package or clear its data. Fresh installs skip it entirely.
+`--assets-only` refuses unresolved package,
 host-link or peer drift. Existing managed entry points, even edited ones,
 move intact under the private backup's `retired/` tree. These are the five
 former shared skill entry files, the Pi terminal session hook and two browser

@@ -1,8 +1,8 @@
 # Native cmux SSH Remote Runbook
 
-> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+> **Deprecated in this harness.** Use [T3 Code for remote work](pi-harness-workflow-manual.md#delegation-between-machines). This runbook preserves the previous setup, not current instructions ([ADR 0017](../decisions/0017-t3-daily.md)).
 
-Status: Primary Mac-to-homelab workflow; cmux-tui API delivery validated
+Historical status: Former Mac-to-homelab workflow; cmux-tui API delivery validated
 Last updated: 2026-10-15
 
 ## Daily Use
@@ -79,10 +79,9 @@ A fresh plain SSH shell may lack these variables; do not guess its target.
 
 ## Open A Remote HTML Artifact
 
-Use the shared [artifact-delivery recipe](../../skills/teach/references/artifact-delivery.md),
-also installed at `~/.agents/skills/teach/references/artifact-delivery.md`.
-It verifies the session, finds a unique pane containing the parent terminal,
-serves a dedicated directory on Linux loopback with a deadline, and runs:
+The [current artifact recipe](../../skills/teach/references/artifact-delivery.md) uses T3 Code instead.
+The former recipe verified the session, found a unique pane containing the
+parent terminal, served a dedicated directory on Linux loopback with a deadline, and ran:
 
 ```bash
 "$C" --socket "$S" --json pane "$PANE" tab create browser --url "$URL"

@@ -1,7 +1,6 @@
 # First Real Project
 
-Status: Ready to use
-Last updated: 2026-08-03
+Start with one T3 Code thread and a small change on one machine.
 
 ## Goal
 
@@ -22,6 +21,7 @@ If the user-level harness is not already published, follow the
 [bootstrap preview and apply steps](bootstrap.md#apply-pi-config) first.
 
 Select the actual project checkout in T3 Code and start a fresh Pi thread.
+If T3 offers to clone an existing repo, [register its local folder](../guides/pi-harness-workflow-manual.md#find-existing-work) instead.
 Check the initial diff and working directory. Use `/plan` for ambiguous work.
 
 Approve project trust only after reviewing its `.pi/`, `.agents/`, `AGENTS.md`,
@@ -42,19 +42,14 @@ web search only for current external facts or primary documentation. Keep the
 first exploration in the main session; use one scout subagent only when there
 is a genuinely independent question.
 
-When the plan looks right, leave plan mode and create a persistent native Git
-worktree before starting the implementation session:
+When the plan looks right, leave plan mode. If the thread already uses a
+dedicated worktree, stay there. Otherwise choose a new Git worktree in T3
+Code for the implementation thread and give it the approved plan. Confirm
+its branch and starting diff. Ask Pi to implement the smallest complete
+change and run the project's normal checks.
 
-```bash
-source ~/.config/pi_harness_setup/piwt.zsh # once per shell, or add to ~/.zshrc
-piwt feat/my-small-change origin/main
-```
-
-`piwt` creates a sibling worktree, changes the shell into it, and starts Pi
-there. Pi, its file tools, and child subagents therefore share the same real
-working directory. Ask Pi to implement the smallest complete change and run
-the project's normal checks. Ponytail remains at `lite`, so it should bias
-toward a compact diff without replacing your review.
+For standalone terminal use, [the optional `piwt` helper](../guides/pi-harness-workflow-manual.md#worktrees)
+starts its own Pi session. Don't start it alongside a T3 writer.
 
 ## Background Commands
 
@@ -72,24 +67,23 @@ notifications. Useful user commands are:
 Use ordinary shell execution for quick commands. Background jobs are for work
 that would otherwise block the conversation.
 
-## Parallel Work
+## Review with a Pi subagent
 
-For the first project, keep concurrency at one implementation lane plus at most
-one read-only scout or reviewer. This makes failures attributable.
+Keep one writer in the checkout. Once the edits are finished, give a
+[reviewer](../guides/pi-harness-workflow-manual.md#pi-subagents) the original
+brief and actual diff. The reviewer starts fresh and cannot run tests.
 
 After the implementation:
 
-1. Ask a reviewer subagent to inspect the diff and tests.
+1. Ask the reviewer for findings by severity, file references and coverage gaps.
 2. Resolve findings in the worktree.
 3. Review the final diff yourself.
 4. Commit and open the PR only when the validation is understandable.
-5. After merge, leave the directory and remove the worktree explicitly:
+5. After merge, verify there is no remaining work before cleaning up the worktree.
 
-   ```bash
-   cd ~/Projects/my-project
-   git worktree remove ../my-project-feat-my-small-change
-   git branch -d feat/my-small-change
-   ```
+If another host is needed, [delegate a check or move the thread](../guides/pi-harness-workflow-manual.md#delegation-between-machines).
+A specialist can report a remote observation; moving the thread lets you
+continue the edits there.
 
 Do not build a custom routing loop yet. Record repeated work first. A workflow
 earns a place under `automation/` after you have performed it manually enough

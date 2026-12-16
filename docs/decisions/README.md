@@ -4,7 +4,7 @@ Numbered ADR-style records preserve durable choices and their tradeoffs. Status 
 
 ## Current Decisions To Read First
 
-- [0017](0017-t3-daily.md) — T3 daily control, scoped Kimi roles and explicit specialists.
+- [0017](0017-t3-daily.md) — T3 Code, scoped Kimi subagents and explicit specialists. The cmux workflows in 0012 and 0013 are deprecated.
 
 - [`0015`](0015-enforce-cross-host-harness-parity.md) — authoritative portable harness parity, shared UI/BTW, host-local private state.
 
@@ -18,7 +18,7 @@ Numbered ADR-style records preserve durable choices and their tradeoffs. Status 
 | ADR | Decision | Status |
 | --- | --- | --- |
 | [0001](0001-repo-purpose-and-shape.md) | Repository purpose and shape | Superseded in part by ADR 0014 |
-| [0002](0002-local-homelab-mobile-operating-model.md) | Local, homelab, and mobile model | Superseded in part by ADR 0013 |
+| [0002](0002-local-homelab-mobile-operating-model.md) | Local, homelab, and mobile model | Remote and phone workflow superseded by ADR 0017 |
 | [0003](0003-research-first-then-install.md) | Research before broad installation | Accepted |
 | [0004](0004-base-harness-upstream-pi-with-omp-trial.md) | Upstream Pi base; separate OMP trial | Accepted |
 | [0005](0005-package-adoption-policy.md) | Package adoption policy | Draft |
@@ -27,7 +27,7 @@ Numbered ADR-style records preserve durable choices and their tradeoffs. Status 
 | [0008](0008-initialize-selected-pi-packages.md) | Initial local package installation | Superseded by ADR 0009 and ADR 0010 |
 | [0009](0009-adopt-lean-default-and-separate-automation.md) | Lean default and separate automation | Accepted |
 | [0010](0010-use-native-worktrees-for-pr-lanes.md) | Native worktrees for PR lanes | Accepted |
-| [0011](0011-use-shared-harness-with-host-local-linux-runtime.md) | Shared harness with host-local Linux runtime | Superseded in part by ADR 0013 |
+| [0011](0011-use-shared-harness-with-host-local-linux-runtime.md) | Shared harness with host-local Linux runtime | Control plane superseded by ADR 0017 |
 | [0012](0012-adopt-cmux-remote-tmux-as-primary-homelab-control-plane.md) | cmux Remote tmux control plane | Superseded by ADR 0013 |
 | [0013](0013-adopt-native-cmux-ssh-as-primary-homelab-control-plane.md) | Native cmux SSH control plane | Superseded by 0017 |
 | [0014](0014-organize-documentation-by-reader-intent.md) | Documentation organized by reader intent | Accepted |

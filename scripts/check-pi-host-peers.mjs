@@ -139,6 +139,10 @@ export default function () { assert.equal(LensText, Text, 'Lens/Pi TUI class ide
 			(typeof entry === "string" ? entry : entry.source)
 				.replace(/^npm:/, "")
 				.replace(/@[^@/]+$/, "");
+		for (const excluded of profile.excluded) {
+			assert.ok(!settings.packages.some(item => packageName(item) === packageName(excluded)),
+				`excluded package still configured: ${excluded.source}`);
+		}
 		for (const { surface: _surface, ...entry } of profile.packages) {
 			const actual = settings.packages.filter(
 				(item) => packageName(item) === packageName(entry),

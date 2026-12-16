@@ -14,6 +14,13 @@ import {
 	validate,
 } from "../scripts/browser-service/protocol.mjs";
 
+test("deprecated browser installer refuses implicit setup", () => {
+	const installer = fileURLToPath(new URL("../scripts/browser-service/install.sh", import.meta.url));
+	const result = spawnSync("/bin/bash", [installer], { encoding: "utf8", env: { PATH: "/usr/bin:/bin" } });
+	assert.equal(result.status, 2);
+	assert.match(result.stderr, /Deprecated: .*--legacy/);
+});
+
 function fixture() {
 	let closed = false,
 		value = "";

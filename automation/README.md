@@ -18,11 +18,9 @@ Keep two concepts separate:
 - `pi-subagents` handles conversational delegation inside an interactive task.
 - `automation/` handles loops whose control flow and evaluation rules we own.
 
-## cmux upgrade verification (trial)
+## cmux upgrade verification (deprecated trial)
 
-`cmux-upgrade.mjs` is the first explicit workflow: baseline, candidate and
-post-install **verification**, plus receipt comparison. It delegates to the
-native browser-routing tests; it cannot install, restart, or approve an upgrade.
-See [`../docs/operations/cmux-upgrade.md`](../docs/operations/cmux-upgrade.md)
-for prerequisites, exact commands, remaining gates and cleanup. Native Mac
-execution is **Untested**; hosted CI tests the harness only.
+`cmux-upgrade.mjs` preserves the former native browser-routing checks and
+receipt comparison. It cannot install, restart or approve an upgrade. The
+[recorded native runs](../docs/operations/cmux-upgrade.md) failed acceptance.
+This trial is not part of the [T3 Code workflow](../docs/guides/pi-harness-workflow-manual.md).

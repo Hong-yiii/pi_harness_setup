@@ -40,10 +40,6 @@ without replacing unrelated user settings:
       "themes": ["themes/neon-sakura.json"],
       "extensions": []
     },
-    {
-      "source": "npm:pi-observability@1.3.2",
-      "extensions": []
-    },
     "npm:pi-open-tui@0.3.11"
   ]
 }
@@ -55,8 +51,9 @@ preferences remain host-local until deliberately added to that template. Restart
 subsequent palette change, `/settings` → Theme for colors, and `/open-tui` for
 layout preferences.
 
-Apply now preserves Observability's disabled state and makes the shared theme
-authoritative. A second apply is a no-op; `--check` reports subsequent drift.
+The current profile excludes Observability rather than installing it disabled.
+Apply preserves local data and backs up changed settings. A second apply
+is a no-op; `--check` reports subsequent drift.
 
 ## Verification and rollback
 

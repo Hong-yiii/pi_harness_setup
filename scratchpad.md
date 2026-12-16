@@ -1,6 +1,15 @@
 # Scratchpad
 
-## Current Read
+## Open questions for T3 Code
+
+- Can a linked specialist confirm the exact target and build without changing either checkout?
+- After a thread move, do the worktree and pending changes match the source?
+- Can the phone reconnect over directly paired Tailscale HTTPS independently of Connect, and receive push when Connect is enabled?
+
+See the [current plan](docs/current-plan.md). The early notes below predate
+[T3 Code](docs/decisions/0017-t3-daily.md); the cmux workflow is deprecated.
+
+## Early impressions
 
 Pi is less a sealed coding product and more a terminal agent runtime. The workflow win is not "find the one perfect package"; it is building a small personal distribution around Pi:
 
@@ -32,7 +41,7 @@ pi_harness_setup/
 - How much mobile control do I actually want: check-ins, approvals, or full authoring?
 - What visibility do I need daily: cost, stuck sessions, tool calls, traces, replayable logs?
 
-## My Current Convergence
+## Original terminal workflow (historical)
 
 Start boring and durable:
 
@@ -82,7 +91,7 @@ I want a package chart, not a shopping spree. Candidate axes:
 - Worktrees: must-have, likely via `pi-subagents` and/or `pi-dynamic-workflows`.
 - UI: evaluate sidebar/status/web UI packages after core flow works.
 - Remote: tmux/Tailscale first; package layer second.
-- Interface: user intends to use `cmux`; evaluate how it fits with tmux/Tailscale rather than assuming only one terminal multiplexer/control surface.
+- Interface at the time: evaluate `cmux` alongside tmux/Tailscale.
 
 Initial synthesis after critique pass:
 

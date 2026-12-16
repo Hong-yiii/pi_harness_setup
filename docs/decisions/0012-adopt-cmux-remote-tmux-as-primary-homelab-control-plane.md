@@ -1,7 +1,7 @@
 # 0012: Adopt cmux Remote tmux As The Primary Homelab Control Plane
 
 Date: 2026-08-27
-Status: Superseded by ADR 0013
+Status: Superseded by ADR 0013, then [ADR 0017](0017-t3-daily.md). Both cmux paths are deprecated; use T3 Code.
 
 ## Decision
 

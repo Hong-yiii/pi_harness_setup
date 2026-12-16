@@ -4,11 +4,10 @@ Date: 2026-07-24
 
 ## Status
 
-Superseded in part by ADR 0013
-
-ADR 0013 replaces the Mac-to-homelab control-plane choice with native cmux SSH.
-The shared harness, private-networking, and phone-as-control-surface decisions
-remain active. ADR 0012 records the historical Remote tmux phase.
+Superseded in part by [ADR 0017](0017-t3-daily.md). T3 Code replaces the
+cmux workflows in ADRs 0012 and 0013. The shared harness, private network
+and phone-as-client decisions remain active. The terminal and mobile
+transport choices below are historical; use [phone access](../guides/mobile-access.md).
 
 ## Decision
 

@@ -3,9 +3,11 @@
 Date: 2026-08-03
 Status: Accepted; active UI and package-skill selection superseded by ADR 0015
 
+[ADR 0017](0017-t3-daily.md) supersedes the cmux hook and terminal-based
+phone workflow below. Use T3 Code for both daily control and phone access.
+
 The six-owner list below records the original batch. The current shared profile
-adds Open TUI, neon-sakura and BTW with its skill; Observability is retained but
-disabled. The explicit automation and one-owner principles remain unchanged.
+adds Open TUI, neon-sakura and BTW with its skill; Observability is excluded. The explicit automation and one-owner principles remain unchanged.
 
 ## Decision
 

@@ -1,16 +1,21 @@
 # Documentation
 
-The documentation is organized by what a reader is trying to do rather than by how the document was produced.
+Start in **T3 Code**. Pick the machine and checkout for a Pi thread, then
+decide whether to work directly, ask a Kimi subagent or delegate a check to
+another machine. The cmux workflow is deprecated in this harness; its
+[history](history/README.md) explains the [switch to T3 Code](decisions/0017-t3-daily.md).
 
 ## Start Here
 
 | If you want to… | Read… |
 | --- | --- |
+| Start a T3 Code thread | [Daily workflow](guides/pi-harness-workflow-manual.md) |
+| Choose a Pi subagent | [Five roles and their evidence](guides/pi-harness-workflow-manual.md#pi-subagents) · [Kimi setup](guides/kimi.md) |
+| Delegate to another machine or move the thread | [Machine links and handoff](guides/pi-harness-workflow-manual.md#delegation-between-machines) |
+| Avoid a duplicate clone or find imported conversations | [Find existing work](guides/pi-harness-workflow-manual.md#find-existing-work) |
 | Install the portable harness | [`getting-started/bootstrap.md`](getting-started/bootstrap.md) |
 | Try it on a real project | [`getting-started/first-real-project.md`](getting-started/first-real-project.md) |
-| Understand the complete workflow | [`guides/pi-harness-workflow-manual.md`](guides/pi-harness-workflow-manual.md) |
-| Use T3 from a phone | [Mobile access](guides/mobile-access.md) |
-| Understand Kimi child selection | [Kimi](guides/kimi.md) |
+| Compare Tailscale HTTPS, T3 Connect and push | [Phone routes and checks](guides/mobile-access.md) |
 | Rebuild or repair part of the setup | [`operations/README.md`](operations/README.md) |
 | See the current architecture and next work | [`current-plan.md`](current-plan.md) |
 | Understand a durable choice | [`decisions/README.md`](decisions/README.md) |

@@ -1,8 +1,8 @@
 # Visible Linux browser trial — 2026-10-15
 
-Status: **Superseded evidence**, not current installation instructions. Use the
-[shared browser operation](../operations/shared-browser.md) and
-[ADR 0016](../decisions/0016-use-a-service-owned-shared-browser.md).
+Status: **Superseded evidence**. The [shared browser operation](../operations/shared-browser.md)
+and [ADR 0016](../decisions/0016-use-a-service-owned-shared-browser.md) followed this trial.
+[ADR 0017](../decisions/0017-t3-daily.md) replaced that workflow with T3 Code specialists.
 
 ## Scope and result
 

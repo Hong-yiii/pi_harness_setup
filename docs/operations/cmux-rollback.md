@@ -1,6 +1,6 @@
 # cmux 0.64.25 Rollback
 
-> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+> **Deprecated in this harness.** Historical rollback only ([ADR 0017](../decisions/0017-t3-daily.md)). For the T3 Code workflow, use [Pi recovery](shared-harness-sync.md#rollback).
 
 Status: Historical rollback executed on 2026-10-09; superseded by the
 [0.65.1 upgrade](cmux-upgrade-0.65.1.md) on 2026-10-14. The planned 0.64.25

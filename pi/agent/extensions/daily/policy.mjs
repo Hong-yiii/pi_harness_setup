@@ -92,7 +92,8 @@ function matchesRole(contract, input) {
 export default function daily(pi, resolveContract) {
 	webPolicy(pi);
 	let worker;
-	const codex = new Set();
+	// Provider IDs are host-local. An omitted environment means this thread's host.
+	const codex = new Map();
 	const pending = new Set();
 	let warned = false;
 	pi.on("session_start", () => {
@@ -133,12 +134,19 @@ export default function daily(pi, resolveContract) {
 				worker = toolCallId;
 			}
 		}
+		if (named(toolName, "orchestrator_capabilities")) {
+			const { environmentId } = input;
+			if (environmentId !== undefined && !environmentId?.trim())
+				return block("Specify the linked environment ID or omit it for the local host.");
+			codex.set(environmentId, { toolCallId, providers: new Set() });
+		}
 		if (named(toolName, "delegate_task")) {
-			if (input.target?.driverKind !== "codex" || !codex.has(input.target.providerInstanceId) ||
+			const discovery = codex.get(input.target?.environmentId);
+			if (input.target?.driverKind !== "codex" || !discovery?.providers.has(input.target.providerInstanceId) ||
 				!input.target.providerInstanceId?.trim() || !input.task?.trim() ||
 				!/^\[(browser|desktop|native-search)\] .+/.test(input.title ?? "") ||
 				!["research", "test"].includes(input.role) || input.isolation === "worktree")
-				return block("Read orchestrator_capabilities first. Use an explicit Codex specialist and the specialist brief in AGENTS.md.");
+				return block("Check orchestrator_capabilities for the same environment first. Use an explicit Codex specialist and the specialist brief in AGENTS.md.");
 			input.task = "Read-only specialist. No code edits, new agents, alternate tools or providers. " +
 				"Confirm the requested capability and target before acting. Report observed evidence or a blocker.\n" +
 				input.title + "\n" + input.task;
@@ -147,12 +155,15 @@ export default function daily(pi, resolveContract) {
 	pi.on("tool_execution_end", ({ toolName, toolCallId, isError, result }) => {
 		if (worker === toolCallId) worker = undefined;
 		if (named(toolName, "orchestrator_capabilities")) {
-			codex.clear();
+			// Pi finalizes calls in completion order, without the original arguments.
+			const discovery = [...codex.values()].find(d => d.toolCallId === toolCallId);
+			if (!discovery) return;
+			delete discovery.toolCallId;
 			const providers = taskData(result).providers;
 			if (!isError && Array.isArray(providers)) {
 				for (const p of providers) {
-					if (p.driverKind === "codex" && p.canRunChildTask && p.canRunCrossProviderChildTask)
-						codex.add(p.providerInstanceId);
+					if (p?.driverKind === "codex" && p.canRunChildTask === true && p.canRunCrossProviderChildTask === true)
+						discovery.providers.add(p.providerInstanceId);
 				}
 			}
 			return;

@@ -7,13 +7,19 @@ for portable publication and local private state.
 
 ## Decision
 
-T3 holds the project thread and renders inline reports. The Pi parent does
+T3 Code holds the project thread and renders inline reports. The cmux
+workflow is deprecated in this harness; its runbooks remain historical. The Pi parent does
 ordinary work and delegates only scoped, foreground Kimi tasks. Independent
 writers require separate real checkouts. Use an explicitly selected Codex
 specialist for browser control, desktop work or distinct native search
 evidence. A missing capability stops that part of the task. No alternate
 controller or agent CLI. Phone access uses private Tailscale HTTPS with T3
 Connect explicitly available for backup and push.
+
+For current use, see [Pi subagents](../guides/pi-harness-workflow-manual.md#pi-subagents),
+[delegation between machines](../guides/pi-harness-workflow-manual.md#delegation-between-machines)
+and [phone routes](../guides/mobile-access.md). A route to a host and an
+agent's permission to delegate to it are separate decisions.
 
 ## Why these checks
 
@@ -29,6 +35,7 @@ boundary where they occur. No plugin pack or transcript mining is required.
 | Unverified early success | Explicit attested read-only or checked writer acceptance. A synthetic child returning only “done” must fail in every role |
 | Unintended search provider or summarizer | One provider allowlist, raw workflow and call guard in parent and researcher |
 | Former hooks or skills still discovered | Read-only drift check, reversible retirement and native loader smoke |
+| A provider ID reused on another machine | Match the requested environment and provider to the latest discovery for that environment |
 
 These guards cover Pi tool events. They cannot police arbitrary shell code,
 unrelated processes, trusted extensions or external SDK callers. Provider

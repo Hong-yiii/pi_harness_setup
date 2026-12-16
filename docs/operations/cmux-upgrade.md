@@ -1,6 +1,6 @@
 # cmux upgrade acceptance workflow
 
-> Historical only. Superseded by [ADR 0017](../decisions/0017-t3-daily.md). Do not use for daily setup or publication.
+> **Deprecated in this harness.** Historical trial only ([ADR 0017](../decisions/0017-t3-daily.md)). This is not an upgrade step for [T3 Code](../guides/pi-harness-workflow-manual.md).
 
 Status: **Trial — native runs attempted on 0.65.1/0.65.2; acceptance failed.**
 

@@ -1,5 +1,7 @@
 # cmux Maintenance and Shared-Browser Publication — 2026-10-16
 
+> Historical evidence for the deprecated cmux workflow. See [ADR 0017](../decisions/0017-t3-daily.md) for T3 Code.
+
 Status: **Mac 0.65.2 and its manifest-matched Linux helper installed**; targeted
 manual checks passed. The automated native routing runner did **not** pass and
 must not be presented as upgrade approval. Shared-browser publication has its

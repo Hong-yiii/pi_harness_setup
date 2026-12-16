@@ -2,6 +2,11 @@
 
 Status: Shared Mac/Linux baseline; deployment evidence in the shared-sync operation
 
+This installs Pi on the host you select in T3 Code. It does not install T3
+Code, link machines or require cmux. Once published, [start a Pi thread](first-real-project.md)
+in the target project. Set up [machine delegation](../guides/pi-harness-workflow-manual.md#delegation-between-machines)
+only if you need an agent on one host to work with another.
+
 ## Shared Runtime
 
 The shared profile pins Pi `1.10.0`, which requires Node `>=22.19.0`. Keep live
@@ -16,7 +21,8 @@ cd ~/Projects
 git clone <repo-url> pi_harness_setup
 cd pi_harness_setup
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.10.0
-brew install tmux neovim hunk
+# Optional terminal and review tools, not T3 Code prerequisites
+brew install neovim hunk
 ```
 
 Continue with [Apply Pi Config](#apply-pi-config) below.
@@ -25,9 +31,8 @@ Select this checkout in the intended T3 environment. See the
 
 ## Ubuntu Homelab
 
-The approved homelab checkout lives at `~/pi_harness_setup`. The Ubuntu
-bootstrap installs tmux plus checksum-pinned, user-scoped Node and Pi without
-replacing the distro Node runtime:
+For a new Ubuntu x86_64 checkout, the bootstrap installs checksum-pinned
+Node and version-pinned Pi and Hunk without replacing the distro Node runtime:
 
 ```bash
 git clone https://github.com/Hong-yiii/pi_harness_setup.git ~/pi_harness_setup
@@ -38,11 +43,9 @@ export PATH="$HOME/.local/bin:$PATH"
 
 Continue with [Apply Pi Config](#apply-pi-config) below.
 
-The bootstrap may pause for the sudo password when installing tmux. It also
-installs pinned Hunk beside the user-scoped Node and Pi runtime. Pi `/login` is
-a separate interactive checkpoint; credentials must not enter Git or chat.
-See `docs/operations/ubuntu-homelab-setup.md` for exact validation, T3
-operation, and rollback.
+Pi `/login` is a separate interactive checkpoint; credentials must not enter
+Git or chat. See the [Ubuntu runbook](../operations/ubuntu-homelab-setup.md)
+for validation and recovery.
 
 Hunk needs no account or initial config. Start with `hunk diff`; see
 `docs/guides/hunk.md` for daily use and agent-assisted review.
@@ -73,7 +76,7 @@ Start with `node scripts/apply-pi-setup.mjs --check`; a Git pull or `/reload`
 alone does not deploy changes. Never rerun a full bootstrap just to refresh
 assets or copy credentials/session state between machines.
 
-Enable the native-worktree helper in zsh:
+For standalone terminal use, optionally enable the native-worktree helper in zsh:
 
 ```zsh
 source ~/.config/pi_harness_setup/piwt.zsh
@@ -92,6 +95,7 @@ current plan review and change the harness as a reviewed batch.
 
 ```bash
 pi --version
+# If you installed Hunk:
 hunk --version
 hunk skill path
 pi --help | rg -- '--plan'

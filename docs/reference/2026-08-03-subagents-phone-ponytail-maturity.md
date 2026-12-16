@@ -2,6 +2,8 @@
 
 Date: 2026-08-03
 
+> Historical comparison. The cmux baseline is deprecated. See [T3 Code and Pi subagents](../guides/pi-harness-workflow-manual.md) and [phone access](../guides/mobile-access.md).
+
 ## Summary
 
 This pass revisits the current package chart with four questions:
@@ -23,7 +25,7 @@ This pass revisits the current package chart with four questions:
 Verdict: overlap, not direct conflict.
 
 | Axis | `pi-subagents` | `@quintinshaw/pi-dynamic-workflows` | Harness Call |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Primary job | Delegation to focused child agents. | Orchestrated workflow runtime. | Different owners. |
 | User experience | Natural language: use scout, researcher, planner, worker, reviewer, oracle. | Explicit `/workflows` and generated/saved JS workflows. | Subagents first, workflows later. |
 | Execution model | Child Pi sessions/processes, foreground or background, with status/fleet views. | Parent creates deterministic JS workflow using `agent()`, `parallel()`, `pipeline()`, `phase()`. | Workflows are better for scripted fanout. |
@@ -42,7 +44,7 @@ Practical rule:
 ## Pi Phone vs Usher
 
 | Axis | `@malinamnam/pi-phone` | Usher |
-|---|---|---|
+| --- | --- | --- |
 | Install | Pi package: `pi install npm:@malinamnam/pi-phone`. | Standalone Go tool: install script or `go install github.com/nexustar/usher/cmd/usher@latest`. |
 | Scope | Pi-only phone UI extension. | Cross-agent hub for Pi, Codex, and Claude Code. |
 | Interface | Phone web UI over local WebSocket server. | Browser/PWA, Web Push, optional Telegram/Lark, per-session tmux shell, editor links. |
@@ -85,7 +87,7 @@ Initial mode:
 Signals checked on 2026-08-03 using Pi package pages, npm metadata, and GitHub repository metadata.
 
 | Tool | Adoption / Activity | Package / Deps | Support Signals | Red Flags | Verdict |
-|---|---:|---|---|---|---|
+| --- | ---: | --- | --- | --- | --- |
 | `pi-subagents` | Pi page: 170.9K/mo, 68.3K/wk. GitHub API: 2,831 stars, 446 forks, pushed Aug 1, 2026. Npm versions: 98. | Version 0.40.0. MIT. 2.7 MB. Deps: `jiti`, `typebox`, `yaml`; Pi peers. | Active repo, issue tracker, tests, docs, artifacts, model/tool config. | Still 0.x and fast-moving. Powerful child-agent authority. | Most mature subagent candidate. Pin and trial first. |
 | `@quintinshaw/pi-dynamic-workflows` | Pi page: 29K/mo, 5.9K/wk. GitHub API: 347 stars, 75 forks, pushed Jul 31, 2026. Npm versions: 49. | Version 3.5.0. MIT. 1.9 MB. Dep: `acorn`; Pi/typebox peers. | Strong docs, tests/release checks, journaled resume, visible runs. | Keyword trigger on by default. High fanout and worktree authority. State outside repo. | Promising orchestrator, but trial later with caps and trigger off. |
 | `@malinamnam/pi-phone` | Pi page: 149/mo, 32/wk. GitHub API: 56 stars, 11 forks, pushed Mar 23, 2026. Npm versions: 13. | Version 0.0.13. License unknown. 318 KB. Dep: `ws`. | Clear README and Tailscale-oriented flow. | Low adoption, no license verified, older tested Pi version, token can be disabled. | Pi-native phone experiment only. Defer until remote threat model. |
@@ -95,7 +97,7 @@ Signals checked on 2026-08-03 using Pi package pages, npm metadata, and GitHub r
 ## Dependency Notes
 
 | Dependency | Used By | Maturity Note |
-|---|---|---|
+| --- | --- | --- |
 | `acorn` | dynamic workflows | Established JavaScript parser, MIT, active maintainers. |
 | `ws` | pi-phone | Established WebSocket package, MIT, active maintainers. Needs normal vulnerability watching. |
 | `jiti` | pi-subagents | Active runtime TypeScript/ESM loader, MIT. |
@@ -117,10 +119,10 @@ Signals checked on 2026-08-03 using Pi package pages, npm metadata, and GitHub r
 
 ## Sources
 
-- `pi-subagents`: https://pi.dev/packages/pi-subagents and https://github.com/nicobailon/pi-subagents
-- `@quintinshaw/pi-dynamic-workflows`: https://pi.dev/packages/%40quintinshaw/pi-dynamic-workflows and https://github.com/QuintinShaw/pi-dynamic-workflows
-- `@malinamnam/pi-phone`: https://pi.dev/packages/%40malinamnam/pi-phone and https://github.com/MaliNamNam/pi-phone
-- Usher: https://github.com/nexustar/usher
-- Usher security: https://github.com/nexustar/usher/blob/main/docs/reference/security.md
-- Usher remote access: https://github.com/nexustar/usher/blob/main/docs/solutions/remote-access.md
-- Ponytail: https://pi.dev/packages/%40dietrichgebert/ponytail and https://github.com/DietrichGebert/ponytail
+- `pi-subagents`: <https://pi.dev/packages/pi-subagents> and <https://github.com/nicobailon/pi-subagents>
+- `@quintinshaw/pi-dynamic-workflows`: <https://pi.dev/packages/%40quintinshaw/pi-dynamic-workflows> and <https://github.com/QuintinShaw/pi-dynamic-workflows>
+- `@malinamnam/pi-phone`: <https://pi.dev/packages/%40malinamnam/pi-phone> and <https://github.com/MaliNamNam/pi-phone>
+- Usher: <https://github.com/nexustar/usher>
+- Usher security: <https://github.com/nexustar/usher/blob/main/docs/reference/security.md>
+- Usher remote access: <https://github.com/nexustar/usher/blob/main/docs/solutions/remote-access.md>
+- Ponytail: <https://pi.dev/packages/%40dietrichgebert/ponytail> and <https://github.com/DietrichGebert/ponytail>

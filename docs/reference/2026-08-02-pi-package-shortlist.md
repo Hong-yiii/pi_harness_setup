@@ -5,7 +5,8 @@ Date: 2026-08-02
 > Historical research note: decision 0010 later removed
 > `@season179/pi-worktree` from the lean profile after confirming that its
 > redirected tool cwd can diverge from custom subagent cwd. Persistent PR lanes
-> now use native Git worktrees.
+> now use native Git worktrees. [ADR 0017](../decisions/0017-t3-daily.md)
+> supersedes the cmux and mobile recommendations below with T3 Code.
 
 ## Working Thesis
 

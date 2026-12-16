@@ -1,7 +1,7 @@
 # Current Plan Review
 
 Date started: 2026-08-02
-Status: T3-first candidate tested and published on selected accounts, 16 December 2026. Phone and remaining host acceptance are open.
+Status: T3-first changes merged in [#25](https://github.com/Hong-yiii/pi_harness_setup/pull/25). Source sync, Pi publication and end-to-end acceptance are separate. See [post-merge observations](history/2026-12-16-portable-pi-acceptance.md#post-merge-observations).
 
 ## Purpose
 
@@ -22,6 +22,36 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
+## Follow-up review — environment and installer defaults
+
+Decided for this PR, not live publication. Keep the browser service, cmux
+trial, original package profile and dynamic workflow settings as historical
+material only. Retain Open TUI for terminal status and `piwt` for standalone
+worktrees. No changes to running services, listener settings or credentials.
+
+**Decided · delegation.** Bind the [Pi specialist check](../pi/agent/extensions/daily/policy.mjs)
+to the environment as well as the provider. In a local synthetic check at
+`e45e28b`, a request before discovery was blocked. After discovery on A,
+Pi accepted the same provider ID for both A and B. No task was sent to T3;
+this does not demonstrate access to B. Correlate Pi's `tool_call` input with
+`tool_execution_end` by call ID. Omitted environment means local. Test a
+matching target, a different target with the same provider ID, failed
+discovery and interleaved results in [daily tests](../tests/daily.test.mjs).
+Keep T3 permissions authoritative. Roll back via the prior managed extension.
+
+**Decided · terminal setup.** Remove tmux from both onboarding paths and
+retire the template, version checks, sudo install and config management.
+Keep historical cmux records. Check bootstrap syntax and reject obsolete
+arguments before installation. Preserve any symlinked template locally
+before updating a checkout. Live Ubuntu installation is Untested.
+
+**Decided · packages.** Move `pi-observability` into the existing managed
+exclusions. Stop installing it and retire active or disabled npm declarations
+from user settings. No uninstall or state cleanup. Test fresh and existing
+accounts, backup, repeat apply and exclusion checks. Use [shared sync](operations/shared-harness-sync.md)
+for publication and rollback; restore previous settings and matching npm
+snapshot if needed. Verify `/obs` stays absent on each host.
+
 ## T3-first daily harness — 16 December 2026
 
 Decided for this build. T3 owns the thread, specialist access and inline
@@ -32,9 +62,15 @@ require isolated 0.48.0 web contract and compatibility tests before promotion.
 Codex native search can fill a distinct evidence gap. Reject provider
 fallbacks, connector discovery and a second orchestrator.
 
-Retire managed terminal/browser routing and hooks from discovery with
-recoverable backups. No service changes. Phone access uses Tailscale HTTPS,
-with T3 Connect explicitly reserved for backup/push. No listener changes.
+The cmux workflow is deprecated. Keep its runbooks and evidence, but retire
+managed terminal/browser routing and hooks from discovery with recoverable
+backups. No service or listener changes. [Phone access](guides/mobile-access.md)
+uses Tailscale HTTPS, with T3 Connect reserved for backup and push.
+
+[Linked-machine delegation and thread handoff](guides/pi-harness-workflow-manual.md#delegation-between-machines)
+are **Untested** on the reference hosts. A client connection does not establish
+agent permissions. Verify the target and returned evidence separately from
+phone routing, notification delivery and reconnect behavior.
 
 Validate in a disposable HOME with scripts disabled, offline native loading,
 child scope and completion checks, search fixtures, repeat apply and drift

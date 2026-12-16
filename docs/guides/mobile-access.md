@@ -1,18 +1,64 @@
-# T3 from a phone
+# T3 Code from a phone
 
-Use the intended environment's existing Tailscale HTTPS endpoint first.
-Confirm the target environment, certificate and thread before acting. Pair
-privately. Do not post QR codes or pairing links. Keep the current listener
-and existing HTTPS routes unchanged. Never enable a public endpoint.
+Pick the [environment that owns the thread](pi-harness-workflow-manual.md#find-existing-work).
+The phone is a client. Pi runs on the selected host, which must stay awake
+and online. The diagrams use two example hosts.
 
-Use T3 Connect deliberately for backup and push. T3 [can switch routes](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md); a fallback reply does not pass the private-route test. Check **In use** during the turn. A Tailscale route discovered through Connect may still depend on Connect for authentication; pair it directly before testing it as an independent route.
+[Three hosts passed setup checks](../history/2026-12-16-portable-pi-acceptance.md#post-merge-observations)
+for Tailscale HTTPS, Connect sign-in and activity publishing. Pairing was
+reported complete. The phone-side checks below remain **Untested**.
 
-A phone route does not authorize [agents on one T3 server to act on another](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/outside-agents.md). A **Read only** machine link can inspect projects and threads, not launch or message an agent. Use **Supervised** for delegation with approval prompts. Enter a link code only in the intended pairing UI, not in a thread. No machine link is needed to use an existing SSH connection.
+![A phone can reach the same T3 host through Tailscale HTTPS or T3 Connect. Background alerts travel from the host via Connect to the phone.](../assets/t3-access.svg)
 
-## Acceptance — Untested
+## Tailscale HTTPS · preferred route
 
-Open a disposable thread on the phone. Verify an inline artifact at phone
-width, send one harmless instruction, then reconnect and confirm the same
-thread and result. For the [separate push test](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/mobile-notifications.md), check Connect on the host and phone, host activity publication and phone notification permission; observe the notification and its approval separately. Revoke test
-pairings after use. No successful phone or push test is implied by a
-desktop HTTPS check.
+1. Confirm the phone and host are on the intended private network. Use the
+   host's existing Tailscale HTTPS endpoint. Verify the certificate and the
+   environment name before pairing. Do not change listeners or expose a
+   public endpoint.
+2. Pair privately in T3 Code. Treat QR codes, pairing links and codes as
+   credentials. Never send them in chat or commit them.
+3. In **Settings → Environments**, inspect the host's routes. A Tailscale
+   route learned through Connect can still use Connect to sign in. Choose
+   **Pair directly** on that route before relying on it independently.
+4. Open the intended thread and check **In use** during a turn. T3 can
+   [switch between routes](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md#reach-one-machine-several-ways).
+   A reply over Connect does not verify the private path.
+
+## T3 Connect · backup access and push
+
+For [backup access](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md#t3-connect-recommended),
+use the same Connect account on the host and phone. Confirm the selected
+host and thread before acting. **Enabling Connect adds a remote-access
+route**, not just notifications. Approve only the intended machines. Changing
+the route does not move the work.
+
+For [background notifications](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/mobile-notifications.md),
+Connect sign-in is required on both devices even if the interactive route is
+Tailscale. Enable **Publish agent activity** under **Sharing & access** on the
+host and **Device Notifications** on the phone. Check OS permission too.
+Publishing activity is a separate choice from pairing for private access.
+
+## How the machines fit together
+
+![The client selects a Mac or Ubuntu T3 environment. A separate, directional link allows agent delegation or a thread move.](../assets/pi-harness-architecture.svg)
+
+Reading a Mac thread from a phone doesn't give the Mac agent access to
+Ubuntu. For that, use a separate [machine link](pi-harness-workflow-manual.md#delegation-between-machines).
+Delegating a check keeps the parent thread on the Mac. A handoff moves the
+work to Ubuntu. Neither is necessary to reconnect from a different device.
+
+## Phone acceptance — Untested
+
+Use a disposable thread. Record each observation separately, without device
+identifiers, private URLs or pairing material.
+
+| Check | What counts as evidence |
+| --- | --- |
+| Private turn | Tailscale HTTPS is **In use** while a harmless instruction receives a reply. An inline report fits the phone screen. |
+| Reconnect | Reopen the same thread and confirm its previous result and a new reply. |
+| Backup | With Connect deliberately selected and **In use**, confirm a reply in that same thread. |
+| Push | Background the phone app, trigger a harmless approval request and observe the alert. Open it and verify the request and the approval outcome separately. |
+
+Revoke disposable pairings after testing. A desktop HTTPS check is not a
+phone test, and a notification is not an approval.
