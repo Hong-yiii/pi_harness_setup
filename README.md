@@ -82,7 +82,7 @@ My [orchestration skill](skills/t3-orchestration/SKILL.md) tells Pi to check the
 
 “Where does this button get its label?” is a Kimi scout question. “What does the button actually say?” is when I'd ask T3 for a **Codex thread with access to the right interface**.
 
-These are example briefs. [T3 browser navigation worked](docs/history/2026-12-16-portable-pi-acceptance.md), but the [computer-use checks](docs/history/2026-12-17-live-evals.md#computer-use) didn't verify shared-tab delegation or native Mac control end to end.
+In the [computer-use checks](docs/history/2026-12-17-live-evals.md#computer-use), Codex clicked a test button in T3 on the Mac and read native Calculator controls. A second thread couldn't find the same tab by ID. Both Linux hosts were headless and still needed browser setup.
 
 ### A shared browser tab
 

@@ -14,13 +14,32 @@ read-only button and build text with the original snapshot. Close the test tab.
 For desktop control, inspect only a disposable native Mac dialog with a
 known primary button. A browser result cannot satisfy that check.
 
-| Target | Result |
-| --- | --- |
-| Homelab | **Blocked.** `preview_status` was available but `preview_open` reported AppArmor blocking the browser sandbox. `html_preview` at 390 and 728 px hit the same error. No inline render claimed. |
-| Linux development host | **Blocked.** Incognito was available but `preview_open` reported nine missing runtime libraries, including ATK, GBM and ALSA. Neither Linux check reached a tab snapshot. |
-| Mac | **Unverified.** The link became unreachable after dispatch. T3 cancelled locally but could not confirm a remote stop. Check the original task on reconnect before repeating it. No UI read or cleanup was confirmed. |
+After the Mac reconnected, both original runs were confirmed interrupted.
+The original parent had read `Review sample` and `Build 4a9b3706`, but the
+child returned no snapshot. The native tool rejected `osascript` as an app
+target. Its dialog expired; cleanup of that first tab wasn't verified.
 
-No browser setup, package installation or security policy change was attempted.
+| Target | T3 browser retry | Native Codex desktop check |
+| --- | --- | --- |
+| Mac | **Interaction passed.** Clicking `Settings` changed `Closed` to `Settings opened`. `Build 8002433` matched before and after. The new incognito tab was closed. | **Read passed.** `cua_repl` read Calculator's `All Clear`, `Equals` and display `0`. No input or dialog action tested. Window ownership was uncertain, so it was left alone. |
+| Homelab | **Blocked.** `preview_open` hit AppArmor. The earlier `html_preview` probes at 390 and 728 px hit the same restriction. | No native tool or graphical session. |
+| Linux development host (temporary cloud guest) | **Blocked.** `preview_open` reported nine missing libraries, including ATK, GBM and ALSA. | No native tool or graphical session. |
+
+**Shared tab did not pass.** On the Mac a separate Codex thread received the
+exact new tab ID but no expected text. `preview_status` returned `available:
+true` and `tabId: null` for that ID. The reader stopped before taking a
+snapshot. This establishes neither a successful read nor a permission denial.
+
+Both Linux accounts lacked an X11 or Wayland socket. Headless browser setup
+won't add native desktop control. T3 0.1.16 preflight identified a Chrome
+AppArmor profile on the homelab; the development guest also needed libraries
+and fonts. Homelab sudo required authentication. The development guest reserves
+administration for a separate account; its operator SSH connection timed out.
+No packages or policies changed. On each target, run `t3 browser setup` as the
+T3 user to review prerequisites. Have the authorized administrator review the
+reported binary and base directory before running the printed setup command.
+Keep sandboxing on. Repeat the click and blind read separately.
+
 The [phone checks](../guides/mobile-access.md#phone-acceptance--untested) still
 need the owner to observe the active route, reconnect, fallback, notification
 and approval. No thread was moved and no unattended recovery was tested.
@@ -84,6 +103,18 @@ verified **4/4 completed** on Kimi K3.1 Pro / Pi medium:
   the returned diffs on the homelab produced the same combined SHA-256 as
   the local pair above.
 
+**Why a launch can look finished.** In a disposable Pi RPC control, a copy of
+[the synthetic provider](../../tests/fixtures/synthetic-provider.js) omitted its
+print-mode wait, delayed the two scouts by 1.8 s and launched one parallel
+chain step. After the first `agent_settled`, `get_state` returned
+`isStreaming: false`, `isCompacting: false`, `pendingMessageCount: 0` and there
+were no finished child metadata files. Keeping RPC open without a second prompt
+produced `subagent-notify` on a new turn, a second settlement and **two attested
+scouts**. EOF then gave exit 0. T3 0.1.16's Pi adapter probes `get_state` on
+settlement; its pending-run check counts T3 runs. The first idle state cannot
+prove Pi's internal work is finished. This isolates the timing gap, not a fix
+for cross-host delivery. Require the leaf results before reporting success.
+
 ## Regression and process checks
 
 [Workflow syntax checks](../../.github/workflows/cmux-harness-tests.yml) passed.
@@ -118,5 +149,26 @@ error handling showed the fixture itself reading `isError` on a missing
 tool result: `ROLES=""` splits into one empty role. In a **temporary copy**,
 adding `.filter(Boolean)` to that split produced two `done` replies and two
 settled events in both profiles. Both exited 0 after EOF (0.05 s without
-Lens, 0.12 s with it). This control did not change the checked-in provider,
-identify the JSON CLI's open handle or test full T3 shutdown.
+Lens, 0.12 s with it). The checked-in provider was unchanged.
+
+### Lens JSON exit diagnosis
+
+After settlement, a Node `async_hooks` trace showed one referenced `MessagePort`
+from `getSnapshotPersistWorker` in Lens 3.8.74. The worker called `unref()`
+**before** attaching the `message` listener. A Node 24.20.0 control counted
+0 referenced ports after `unref()`, 1 after attaching the listener and 0 after
+another `unref()`. In a disposable Lens copy, moving `worker.unref()` just after
+that listener made the offline JSON probe exit 0 in 8 s.
+
+For one-shot runs on this pin, the existing per-process switch avoids the worker:
+
+```sh
+PI_LENS_SNAPSHOT_PERSIST_SYNC=1 pi --mode json -p 'Your prompt'
+```
+
+With the same offline provider, the default timed out again at 15 s. Two fresh
+homes with the switch exited 0 in 7 and 8 s. All three and the temporary code
+correction returned `done`, settled and produced a readable gzipped JSON project
+snapshot. The workaround trades background persistence for synchronous writes.
+No installed package, shared profile or T3 runtime was patched. This does not
+test full T3 shutdown.
