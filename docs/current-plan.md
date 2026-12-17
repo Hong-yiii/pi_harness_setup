@@ -31,10 +31,11 @@ five prompts, diagnosis, role declarations and T3 handoffs. Accept a display
 label without relaxing child authority. Keep Pi and T3 as the existing owners;
 no new scheduler, packages, permissions or model changes.
 
-Check guard controls, parent prompt delivery and ordinary requests against
-Codex in disposable checkouts. Separate task correctness from launch and
-completion evidence. Linked Pi completion remains **Untested** for the candidate;
-a launch receipt alone must not count. Publish only after review using
+See the [local trial against Codex](history/2026-12-17-delegation-trial.md)
+for guard controls, parent prompt delivery and ordinary requests. Separate task
+correctness from launch and completion evidence. Linked Pi completion remains
+**Untested** for the candidate. A launch receipt alone must not count.
+Publish only after review using
 [shared sync](operations/shared-harness-sync.md); retain per-host backups and
 roll back the managed files together. No live apply in this batch.
 

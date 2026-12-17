@@ -15,6 +15,17 @@ You don't need a second machine, a terminal multiplexer or a phone to start.
 
 ## Pi subagents
 
+No slash command is needed. Ask “Why does the packed CLI fail? Fix it and
+add a regression.” The parent should give one worker the reproduction, fix
+and test, then inspect the diff and check the unpacked CLI. The same default
+applies to features with tests. Keep passing work unless there's a concrete
+problem, as the [local trial](../history/2026-12-17-delegation-trial.md) illustrates.
+
+“Which field selects the archive files?” should stay direct. Say “don't
+delegate” to keep work with the parent. After about ten tool steps without
+delegating, the parent reassesses the split. This is guidance, not a runtime
+turn limit.
+
 Use `subagent({agent, task})` for one [Kimi](kimi.md) leaf on the current
 Pi host. Each starts fresh: include goal, scope, constraints, evidence and when
 to stop. Leaves don't inherit skills or delegate. For a full session on the
@@ -45,8 +56,9 @@ Changes return as patches or retained commits, not automatic merges. Later
 chain steps get text, not earlier worktree edits. Inspect and integrate the
 changes before asking a reviewer to check the actual diff against the brief.
 
-Use `/scout-and-plan` to stop at a plan. `/implement` includes implementation.
-`/implement-and-review` requires independent review of the actual changes.
+Use `/scout-and-plan` to stop at a plan. `/implement` and
+`/implement-and-review` use scouts and planners only where questions remain.
+The latter requires independent review of the actual changes.
 A read-only attestation is self-reported. Checked worker acceptance adds
 structural checks, including a staged-index guard **when Git status is available**.
 A missing-report rejection alone does not demonstrate that guard. Neither
