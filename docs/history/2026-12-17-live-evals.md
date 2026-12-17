@@ -7,7 +7,11 @@ and `tests/` matched the deployed `2b333ca`. No new publication.
 
 ## Computer use
 
-The browser test needs **the same tab**, not another visit to the same URL.
+**Closeout:** The owner accepted the homelab takeover and return of control
+as sufficient for shared browser use. No repeat on the temporary development
+host is required. This is distinct from sharing a tab between agent threads.
+
+The cross-thread test needs **the same tab**, not another visit to the same URL.
 Create a blank incognito T3 tab, add a disposable Settings form and a random
 build ID in the page, then give a Codex child only the tab ID. Compare its
 read-only button and build text with the original snapshot. Close the test tab.
@@ -58,8 +62,15 @@ read-only snapshots. In a disposable homelab tab, two agent clicks on the
 [handoff drill](../guides/pi-harness-workflow-manual.md#no-login-handoff-drill)
 changed the page as expected with the same marker, no network requests and
 no console errors. The generation stayed at zero. This negative control is
-**not** a human handoff. Owner takeover, release and agent resumption on
-each host remain **Untested**. No credentials were used in this drill.
+**not** a human handoff.
+
+In a fresh homelab tab the owner confirmed taking control. On return, the
+same tab reported `owner: agent`, `ownedByCaller: true` and a control
+generation of 4, up from 0. That confirms control returned to the original
+agent. It doesn't distinguish explicit release from disconnect. The practice
+page was blank on return, so the agent stopped rather than recreate the
+marker or click an unrelated page. The final same-page click and a real
+sign-in remain unverified. The test tab was no longer present at closeout.
 
 The [phone checks](../guides/mobile-access.md#phone-acceptance--untested) still
 need the owner to observe the active route, reconnect, fallback, notification

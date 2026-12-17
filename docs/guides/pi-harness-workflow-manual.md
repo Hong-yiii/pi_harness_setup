@@ -78,7 +78,8 @@ The [December rollout](../history/2026-12-17-t3-rollout.md) verified all six
 link directions and Mac-originated Codex tasks on both Linux hosts. In a
 [live nested check](../history/2026-12-17-live-evals.md#linked-delegation),
 T3 reported completion before returning any Kimi results. Check the child
-reports and patches, not just the task status. Handoff remains **Untested**.
+reports and patches, not just the task status. Moving a thread between
+machines remains **Untested**.
 These steps follow T3 Code's
 [linked environments documentation](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md#link-another-environment)
 and the [Pi delegation policy](../../pi/agent/AGENTS.md).
@@ -195,6 +196,10 @@ Ask the agent in the intended host thread to use the
   **Confirm agent input** in a fresh snapshot. Click it with `preview_act`,
   verify **Second click received** on the same marker, then close the test tab.
   Stop on mismatch. Two clicks by the agent alone don't prove a handoff.
+
+Stay on the practice page during the drill. Navigating away or reloading can
+clear it. [The homelab check](../history/2026-12-17-live-evals.md#computer-use)
+confirmed return of control but not the final click on the original page.
 
 ## Current Lean Profile
 

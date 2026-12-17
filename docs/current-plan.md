@@ -34,9 +34,11 @@ The Mac, temporary Lightsail development host and homelab passed publication
 and native synthetic tests. Six directed links passed identity and access
 checks. Mac-originated Codex tasks returned from both Linux hosts. The
 [live follow-up](history/2026-12-17-live-evals.md) covers all five Kimi roles,
-combined patch replay, a Linux-origin nested chain and computer-use blockers.
-The [Mac-origin nested check](operations/shared-harness-sync.md#nested-delegation-check)
-and thread handoff remain **Untested**.
+combined patch replay and a Linux-origin nested chain. Browser interaction
+passed on all three hosts, native app control on Mac, and human takeover
+and return of browser control on the homelab. Automatic delivery of nested
+results remains unresolved. The [Mac-origin nested check](operations/shared-harness-sync.md#nested-delegation-check)
+and moving an idle thread between machines remain **Untested**.
 
 ## Prior review — environment and installer defaults
 
