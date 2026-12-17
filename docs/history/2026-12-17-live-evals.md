@@ -151,8 +151,16 @@ for cross-host delivery. Require the leaf results before reporting success.
 
 [Workflow syntax checks](../../.github/workflows/cmux-harness-tests.yml) passed.
 The suite passed **86/86** at the starting revision and **87/87** with the
-[new launch-shape control](../../tests/daily.test.mjs#L146-L158), with no skips
-or cancellations. Disk drift was clean, the loader passed 22 schema checks
+[new launch-shape control](../../tests/daily.test.mjs#L146-L160), with no skips
+or cancellations. At closeout the merge check caught a stale expectation:
+[PR #32](https://github.com/Hong-yiii/pi_harness_setup/pull/32) now permits a
+launch-level display label. The revised test rejects a label on the final
+parallel leaf before any preflight and still checks all four valid leaves.
+The earlier live rejection describes the deployed version at the time.
+The revised suite passed **88/88** on a disposable integration tree with
+`main` at `b0add04`; this did not merge or publish either profile.
+
+At the starting revision, disk drift was clean, the loader passed 22 schema checks
 and the scripted child checks passed, including rejection of a near-match
 model and a staged worker index.
 These commands do not test desktop control or authenticate Kimi:

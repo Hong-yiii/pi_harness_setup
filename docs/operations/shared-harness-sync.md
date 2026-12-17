@@ -164,8 +164,9 @@ On T3 0.1.16 the linked call rejected `isolation: "worktree"`. Keep the
 linked Pi coordinator read-only and isolate the native writers instead.
 Use one `subagent` call with `async: true`, `worktree: true` and `chain`
 containing two `parallel` steps (scouts, then workers). Give each leaf only
-`agent` and `task`. Omit `label`: the [managed guard](../../pi/agent/extensions/daily/policy.mjs#L25-L66)
-rejects it before launch.
+`agent` and `task`. Omit `label` for compatibility with the tested rollout.
+[PR #32](https://github.com/Hong-yiii/pi_harness_setup/pull/32) allows a
+nonblank display label on the whole launch, not on individual parallel leaves.
 
 Require native completion to wake the parent. A [linked task](../history/2026-12-17-live-evals.md#linked-delegation)
 returned `completed` with only the chain ID. Verify the four results and
