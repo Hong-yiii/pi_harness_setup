@@ -22,6 +22,22 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
+## Decided · delegation-first parent trial, 17 December 2026
+
+Next reviewed batch: Astra plans, routes and verifies nontrivial work. Assign
+execution and validation together. Keep trivial work direct, respect explicit
+limits, and reassess long runs rather than imposing a turn cap. Align the
+five prompts, diagnosis, role declarations and T3 handoffs. Accept a display
+label without relaxing child authority. Keep Pi and T3 as the existing owners;
+no new scheduler, packages, permissions or model changes.
+
+Check guard controls, parent prompt delivery and ordinary requests against
+Codex in disposable checkouts. Separate task correctness from launch and
+completion evidence. Linked Pi completion remains **Untested** for the candidate;
+a launch receipt alone must not count. Publish only after review using
+[shared sync](operations/shared-harness-sync.md); retain per-host backups and
+roll back the managed files together. No live apply in this batch.
+
 ## Decided · session lessons, 17 December 2026
 
 Next batch: guidance only. Use the [rollout](history/2026-12-17-t3-rollout.md)
