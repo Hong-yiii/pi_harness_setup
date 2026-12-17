@@ -10,7 +10,8 @@ On 16 November 2026, Pi 1.5.2 passed native catalog and nine fresh-context
 launch checks on Mac and Linux. Mac live Kimi/Pi-medium inference passed.
 Linux Kimi inference was pending then. The [December rollout](../history/2026-12-17-t3-rollout.md)
 verified live K3.1 Pro inference on the temporary Linux development host and a
-live Mac scout. An offline auth check on the homelab did not test inference.
+live Mac scout. The [homelab follow-up](../history/2026-12-17-live-evals.md#live-roles-and-patch-replay)
+verified all five roles with live inference, including two isolated workers.
 
 ## Add the missing model
 

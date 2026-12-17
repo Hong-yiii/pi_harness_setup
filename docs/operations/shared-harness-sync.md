@@ -160,7 +160,15 @@ and `git rev-parse HEAD` with the intended repository and revision.
 > run IDs, evidence of overlap, acceptance results and retrievable patches.
 > No commits, pushes, installs or changes outside the disposable project.
 
-Require native completion to wake the parent. Verify the four results and
+On T3 0.1.16 the linked call rejected `isolation: "worktree"`. Keep the
+linked Pi coordinator read-only and isolate the native writers instead.
+Use one `subagent` call with `async: true`, `worktree: true` and `chain`
+containing two `parallel` steps (scouts, then workers). Give each leaf only
+`agent` and `task`. Omit `label`: the [managed guard](../../pi/agent/extensions/daily/policy.mjs#L25-L66)
+rejects it before launch.
+
+Require native completion to wake the parent. A [linked task](../history/2026-12-17-live-evals.md#linked-delegation)
+returned `completed` with only the chain ID. Verify the four results and
 that the source stayed clean. Inspect both patches, apply them together in
 an unused disposable checkout at the recorded SHA, check both files and run
 its tests. A model listing, a successful login or a synthetic run cannot

@@ -143,6 +143,19 @@ test("native batches preflight every leaf; only shared foreground writers need a
 	for (const action of ["status", "stop"]) assert.equal(await call("subagent", { action, id: "mine" }), undefined);
 });
 
+test("the managed two-pair chain accepts the minimal launch but rejects an extra label before preflight", async () => {
+	const seen = [];
+	const { call } = fixture((_, input) => seen.push(input.agent));
+	const chain = ["scout", "worker"].map(agent => ({
+		parallel: ["left", "right"].map(task => ({ agent, task })),
+	}));
+	const launch = { async: true, worktree: true, chain };
+	assert.ok((await call("subagent", { ...launch, label: "Nested fixture acceptance" }))?.block);
+	assert.deepEqual(seen, []);
+	assert.equal(await call("subagent", launch), undefined);
+	assert.deepEqual(seen, ["scout", "scout", "worker", "worker"]);
+});
+
 test("a disallowed leaf or later contract drift blocks the entire batch", async () => {
 	const scout = { agent: "scout", task: "read" };
 	const { call } = fixture(contract => { if (contract.agent.name === "planner") contract.inheritSkills = true; });

@@ -16,7 +16,9 @@ required CUDA or resident services. No host is disposable. The [workflow manual]
 distinguishes client selection, delegation and moving a thread. The
 [December rollout](docs/history/2026-12-17-t3-rollout.md) used temporary
 Lightsail capacity for x1-dev. All six links and Mac-originated Codex tasks
-to both Linux hosts passed. Nested Pi delegation and handoff remain **Untested**.
+to both Linux hosts passed. The [Linux follow-up](docs/history/2026-12-17-live-evals.md)
+verified live Kimi roles and patch replay. A linked task returned only a
+launch receipt. Mac-origin nested delegation and handoff remain **Untested**.
 
 [Find past conversations](docs/guides/pi-harness-workflow-manual.md#find-existing-work)
 on the account where the agent ran. Registering an existing Git folder does
