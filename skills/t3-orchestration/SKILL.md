@@ -29,9 +29,11 @@ credentials, services or system configuration without specific authorization.
 ## Launch and verify
 
 1. For remote work, use `t3_environment_links` and the returned `environmentId`.
-   Use `t3_environment_read` for relevant load and `t3_project_list` to confirm
-   the destination project. A client connection isn't a link. If unavailable or
-   ambiguous, report the blocker. Never guess an address or request pairing codes in chat.
+   Check access and expiry from the sending host. Links are directional and
+   don't chain. Use `t3_environment_read` to verify the actual machine behind
+   a role like x1-dev and check load; confirm the project with `t3_project_list`.
+   A client connection isn't a link. Report missing or ambiguous targets.
+   Never guess an address or request pairing codes in chat.
 2. Use `orchestrator_capabilities` on the destination. Set `target.driverKind`
    and `target.providerInstanceId` to a runnable pair from that catalog. Remote:
    use the same `target.environmentId` and confirmed `target.projectId`. Local:
@@ -45,14 +47,22 @@ credentials, services or system configuration without specific authorization.
    allowed actions (including further delegation and Git), deliverable, checks
    and stop condition. Use `isolation: "worktree"` for independent writers.
    A shared checkout is for an existing target or coordinated work. Do not
-   assume local edits travel. Confirm the starting SHA and changes on target
-   before editing or testing. Stop on a mismatch. Commit or push only when
-   instructed by the delegator within the original authorization. Otherwise
-   return a retrievable patch. Never stash or publish unrelated changes.
+   assume local edits travel. Before editing or testing, require the child to
+   verify the destination project, `git rev-parse HEAD` and `git status --short --branch`.
+   A different path can be a valid worktree: compare `git rev-parse --path-format=absolute --git-common-dir`
+   in both checkouts **on the destination**, not across machines. A shared Git
+   directory doesn't prove the revision or include uncommitted edits. Stop on
+   an unresolved mismatch or if the task requires a specific checkout that's absent.
+   Commit or push only when instructed within the original authorization.
+   Otherwise return a retrievable patch. Never stash or publish unrelated changes.
 4. Follow T3's returned next instruction. Continue independent work, not polling.
    A receipt, timeout or child with outstanding work isn't completion. Check the
    returned host, revision, commands, outputs and actual diff or branch. Integrate
-   deliberately and check the combined outcome (`prove-outcome`). Report gaps.
+   deliberately and check the combined outcome (`prove-outcome`). For a rollout,
+   report which directions were reachable and which returned actual tasks, by
+   provider. For nested runs verify each child's result and parent wake separately.
+   If an old session still blocks the new policy, report the block and give the
+   exact check to repeat in a fresh session. Don't bypass it.
 5. Only to continue this conversation elsewhere on user request, finish or stop
    children and use `t3_thread_handoff`. Review what will travel and let the user
    confirm. A Markdown handoff note is not a machine transfer.

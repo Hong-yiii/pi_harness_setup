@@ -8,6 +8,7 @@ This repo documents and reconstructs a personal Pi coding-agent harness.
 - Use `CONTEXT.md` for the current mental model and vocabulary.
 - Use `scratchpad.md` for unsettled ideas, comparisons, and active questions.
 - Use `docs/current-plan.md` as the review gate before meaningful build/configuration passes.
+- Keep `README.md` personal and visual. Teach a decision through a real example, what went wrong and a check the reader can try. Distinguish illustrations from live captures; see `docs/assets/README.md`.
 - Put onboarding in `docs/getting-started/` and task-oriented usage in `docs/guides/`.
 - Put rebuild, maintenance, and recovery procedures in `docs/operations/`.
 - Put durable choices in `docs/decisions/` as ADR-style notes.
