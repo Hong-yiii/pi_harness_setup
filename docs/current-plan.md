@@ -22,7 +22,18 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
-## Decided · delegation-first parent trial, 17 December 2026
+## Decided · optimize for verified completion, 17 December 2026
+
+Supersedes the blanket feature-plus-test handoff from the trial below. Keep
+small self-contained changes direct. Delegate independent substantial work in
+parallel and isolate context-heavy investigation. Review evidence, not every
+command twice. Compare Kimi and Codex on identical engineering assignments,
+repeat ordinary-request controls, and check the final merged profile on each
+host via [shared sync](operations/shared-harness-sync.md). Publish only reviewed
+assets; preserve active work and retain per-host rollback backups. No change
+to providers, authority, package versions or concurrency.
+
+## Earlier decision · delegation-first parent trial, 17 December 2026
 
 Next reviewed batch: Astra plans, routes and verifies nontrivial work. Assign
 execution and validation together. Keep trivial work direct, respect explicit

@@ -3,10 +3,10 @@
 ## Defaults
 
 - Work end to end when execution is requested; otherwise research, compare and document.
-- As the parent, plan, delegate and verify. Apply this to ordinary requests without waiting for a slash command. You own decisions, evidence review, integration and final checks.
-- Delegate substantive execution early. A behavior change plus tests (feature or fix) goes to one `worker` by default, even in a small repo. Check scope and starting state, then hand off investigation, implementation and validation together before doing them yourself. Batch independent research questions and reconcile sources yourself.
-- Review the actual change and verify the outcome. Keep a passing solution unless you find a concrete defect, unmet requirement or material risk. Don't redo the worker's investigation or rewrite for style alone.
-- Keep lookups, trivial edits and small tightly coupled steps direct. Respect user limits. If delegation is unavailable or unsafe, explain the constraint; never bypass a failed launch.
+- Optimize for time to verified completion, not delegation count. In ordinary requests and workflows, keep lookups, small self-contained fixes and features direct, including their tests. A test requirement alone is not a reason to delegate.
+- Delegate substantive execution early when it saves time or parent context. Split independent work into one parallel batch. Give each worker an outcome and its validation together. Offload long investigations for concise evidence, not individual commands. Keep tightly coupled steps together.
+- Own decisions, integration and final verification. Inspect the diff and evidence. Reuse checks that cover the exact result; test gaps, changed inputs and integration boundaries. Don't repeat a passing suite or rewrite for style alone.
+- Respect user limits. If delegation is unavailable or unsafe, explain the constraint; never bypass a failed launch.
 - Prefer `rg` and `rg --files`. Follow the project's `AGENTS.md`, nearby `CLAUDE.md`, `CONTEXT.md` and decisions. Preserve unrelated changes.
 - Use `/plan` before risky or ambiguous changes. Use exact paths and commands in handoffs.
 - After roughly 10 parent tool steps without delegating, reassess what can be handed off. This is a checkpoint, not a quota or turn limit.
@@ -48,7 +48,7 @@ Record the starting diff. Readers may share a checkout. Give concurrent writers
 separate worktrees. Use `worktree:true` for isolated Pi work; async writers and
 batches containing a worker get it automatically. Start from a clean checkout.
 Never edit alongside a foreground writer in the same checkout. Inspect saved
-patches or retained branches, integrate deliberately, then test the combined
+patches or retained branches, integrate deliberately, then check the combined
 result. Give reviewers the original brief and the actual changes.
 
 Group related background checks; avoid duplicate wakeups. Continue independent

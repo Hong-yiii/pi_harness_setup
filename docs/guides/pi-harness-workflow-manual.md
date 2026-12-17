@@ -15,16 +15,14 @@ You don't need a second machine, a terminal multiplexer or a phone to start.
 
 ## Pi subagents
 
-No slash command is needed. Ask “Why does the packed CLI fail? Fix it and
-add a regression.” The parent should give one worker the reproduction, fix
-and test, then inspect the diff and check the unpacked CLI. The same default
-applies to features with tests. Keep passing work unless there's a concrete
-problem, as the [local trial](../history/2026-12-17-delegation-trial.md) illustrates.
-
-“Which field selects the archive files?” should stay direct. Say “don't
-delegate” to keep work with the parent. After about ten tool steps without
-delegating, the parent reassesses the split. This is guidance, not a runtime
-turn limit.
+No slash command is needed. “Fix the missing template and test the packed
+CLI” should stay direct. In the [first trial](../history/2026-12-17-delegation-trial.md),
+just waiting for that worker took longer than fixing and testing it directly.
+For a broad migration, split independent components across workers with their
+own tests. Give long investigations to readers who can return exact evidence.
+The parent reviews the changes and checks gaps and integration, not every
+command again. Say “don't delegate” to keep work with the parent. Reassess
+after about ten tool steps without delegation; this isn't a turn limit.
 
 Use `subagent({agent, task})` for one [Kimi](kimi.md) leaf on the current
 Pi host. Each starts fresh: include goal, scope, constraints, evidence and when

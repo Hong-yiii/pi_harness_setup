@@ -11,7 +11,7 @@ When exploring the codebase, use the project's domain glossary to get a clear me
 
 For host-specific failures, use `t3-orchestration` when available to reproduce on the relevant machine. Compare the same revision, inputs and environment differences.
 
-For nontrivial diagnosis, the parent owns the evidence, hypothesis ranking and review. Unless the user limits delegation, route substantial reproduction, implementation and validation to a `worker`, with execution and checks together; keep tiny checks direct. Give each phase a self-contained brief with the original symptom, revision and scope, relevant loop or regression seam, expected observations, permitted actions, deliverables and stop conditions. Children do not inherit this skill, so include the phase instructions instead of referring to them. Workers execute the assigned phase directly and return evidence and blockers; no recursive dispatch of already-delegated work.
+Keep a small, localized bug and its regression test direct. For long investigations, delegate context-heavy tracing or independent hypotheses when permitted. Keep reproduction, implementation and validation together where possible. Include the symptom, revision, permitted actions, relevant phase instructions and stop conditions; Pi leaves don't inherit skills. The parent ranks hypotheses and checks the evidence. Reuse verified results on the same inputs and revision; rerun the original repro after the fix.
 
 ## Phase 1 — Build a feedback loop
 
