@@ -1,13 +1,12 @@
 ---
-description: Gather context, plan, then implement and validate the requested outcome
+description: Implement and validate the requested outcome, with context gathering and planning only when needed
 argument-hint: "<task>"
 ---
 Task: $@
 
-Use Pi `subagent` roles, `t3-orchestration` threads or both. Parallelize independent work and inspect evidence before dependent steps. Give each child the original task, decisions, constraints and success criteria, not just prior summaries.
+Use Pi `subagent` roles, `t3-orchestration` threads or both. Give each child the original task, decisions, constraints and success criteria, not just prior summaries.
 
-1. Ask `scout` for the relevant code paths, existing patterns, tests, and unknowns.
-2. Ask `planner` to recommend an approach using that evidence.
-3. If no unresolved decision or blocker prevents implementation, give `worker` the task, plan, and relevant scout evidence. Otherwise resolve the blocker with the user before proceeding.
+1. Use `scout` only for gaps in the code map and `planner` only for unresolved approach, sequencing or risk. Batch independent probes. Resolve blocking decisions with the user before proceeding.
+2. Give a `worker` substantive implementation and validation together, with relevant evidence and any plan. Trivial changes can stay direct.
 
 Give concurrent writers separate worktrees. Integrate their changes and verify the combined result. Return the outcome, changed files, actual validation results, and remaining uncertainty. Do not present partial or unverified work as fully validated, or claim independent review occurred.

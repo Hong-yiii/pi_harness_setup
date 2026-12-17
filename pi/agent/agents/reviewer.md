@@ -2,7 +2,7 @@
 name: reviewer
 description: Independent read-only review of changes or findings against the original request and evidence
 tools: read, grep, find, ls
-thinking: high
+thinking: medium
 acceptanceRole: read-only
 extensions:
 inheritProjectContext: true

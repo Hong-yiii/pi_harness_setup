@@ -2,7 +2,7 @@
 name: planner
 description: Read-only implementation planning; use when a change needs decisions, sequencing, or risk assessment
 tools: read, grep, find, ls
-thinking: high
+thinking: medium
 acceptanceRole: read-only
 extensions:
 inheritProjectContext: true

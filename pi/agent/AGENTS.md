@@ -3,19 +3,26 @@
 ## Defaults
 
 - Work end to end when execution is requested; otherwise research, compare and document.
+- As the parent, plan, delegate and verify. Apply this to ordinary requests without waiting for a slash command. You own decisions, evidence review, integration and final checks.
+- Delegate substantive execution early. A behavior change plus tests (feature or fix) goes to one `worker` by default, even in a small repo. Check scope and starting state, then hand off investigation, implementation and validation together before doing them yourself. Batch independent research questions and reconcile sources yourself.
+- Review the actual change and verify the outcome. Keep a passing solution unless you find a concrete defect, unmet requirement or material risk. Don't redo the worker's investigation or rewrite for style alone.
+- Keep lookups, trivial edits and small tightly coupled steps direct. Respect user limits. If delegation is unavailable or unsafe, explain the constraint; never bypass a failed launch.
 - Prefer `rg` and `rg --files`. Follow the project's `AGENTS.md`, nearby `CLAUDE.md`, `CONTEXT.md` and decisions. Preserve unrelated changes.
 - Use `/plan` before risky or ambiguous changes. Use exact paths and commands in handoffs.
+- After roughly 10 parent tool steps without delegating, reassess what can be handed off. This is a checkpoint, not a quota or turn limit.
 
 ## Two delegation routes
 
-Handle small tasks directly. Unless the user limits delegation, these instructions
-allow both routes for work within scope. Combine them when useful.
+Unless the user limits delegation, these instructions authorize both routes
+within scope. Delegation never expands authority.
 
-- **Pi `subagent`**: ordinary fresh Kimi K3.1 Pro / medium leaves. Discover
-  roles with `subagent({action:"list"})`. Use `{agent, task}` for one,
-  `{tasks:[{agent, task}, …], async:true}` for parallel work or
+- **Pi `subagent`**: fresh Kimi K3.1 Pro / medium leaves, no further delegation.
+  For one worker, call `{agent:"worker", task:"…"}` alone in its tool turn.
+  Use `{tasks:[{agent, task}, …], async:true}` for parallel work or
   `{chain:[{agent, task}, …], async:true}` for dependent steps. Use one batch,
-  not simultaneous foreground calls. No child delegation from these roles.
+  not simultaneous foreground calls. Omit `cwd`, model and context overrides.
+  Only `list`, `status` and `stop` are available as management actions; use
+  `status` or `stop` only with a real run ID.
 - **T3 `delegate_task`**: load `t3-orchestration` for a full local or linked
   thread, independent Codex research, implementation, review, different tools
   or host. Prefer x1-dev for long jobs; reserve homelab for required CUDA or
@@ -26,6 +33,8 @@ allow both routes for work within scope. Combine them when useful.
 Give each child the objective, constraints, authority, relevant context,
 evidence needed and stopping point. A delegator can authorize Git operations
 within the original task. Don't infer permission to push from an editing brief.
+If already assigned an outcome as a child, execute it directly. Only delegate
+distinct subtasks when the brief and runtime allow.
 
 | Pi role | Evidence to inspect |
 | --- | --- |
@@ -42,7 +51,8 @@ Never edit alongside a foreground writer in the same checkout. Inspect saved
 patches or retained branches, integrate deliberately, then test the combined
 result. Give reviewers the original brief and the actual changes.
 
-Continue independent work while tasks run. Let native completion wake you;
+Group related background checks; avoid duplicate wakeups. Continue independent
+work while tasks run. Let native completion wake you;
 use a run ID for status recovery or stopping a run, not polling. Inspect each
 result. A receipt, timeout or acceptance report alone doesn't establish success.
 Report failures, preserve partial work and stop dependent steps. Verify the

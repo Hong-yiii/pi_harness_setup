@@ -11,6 +11,8 @@ When exploring the codebase, use the project's domain glossary to get a clear me
 
 For host-specific failures, use `t3-orchestration` when available to reproduce on the relevant machine. Compare the same revision, inputs and environment differences.
 
+For nontrivial diagnosis, the parent owns the evidence, hypothesis ranking and review. Unless the user limits delegation, route substantial reproduction, implementation and validation to a `worker`, with execution and checks together; keep tiny checks direct. Give each phase a self-contained brief with the original symptom, revision and scope, relevant loop or regression seam, expected observations, permitted actions, deliverables and stop conditions. Children do not inherit this skill, so include the phase instructions instead of referring to them. Workers execute the assigned phase directly and return evidence and blockers; no recursive dispatch of already-delegated work.
+
 ## Phase 1 — Build a feedback loop
 
 **This is the skill.** Everything else is mechanical. If you have a fast, deterministic, agent-runnable pass/fail signal for the bug, you will find the cause — bisection, hypothesis-testing, and instrumentation all just consume that signal. If you don't have one, no amount of staring at code will save you.
