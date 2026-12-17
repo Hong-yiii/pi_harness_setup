@@ -64,7 +64,7 @@ Of the five roles, only the worker gets shell and write access. A single foregro
 
 In [the test behind PR #27](https://github.com/Hong-yiii/pi_harness_setup/blob/2b333ca/scripts/check-pi-children.mjs#L147-L180), real Pi sessions used scripted model responses. The workers overlapped. Each patch passed `git apply --check` against the original tree. The test applied **one** and read `lane.txt` back.
 
-The interesting bit: both patches passed, but they proposed different contents for the same file. I still have to choose. For complementary changes, I integrate them, test the combined result and give a fresh reviewer the original brief and the actual diff.
+Both patches passed, but they proposed different contents for the same file. I still have to choose. In a [live Kimi run](docs/history/2026-12-17-live-evals.md#live-roles-and-patch-replay), the workers added **different files**. I applied both patches to a clean copy, checked the exact bytes and ran all 86 tests there.
 
 [Plan without editing](pi/agent/prompts/scout-and-plan.md) · [Implement and review](pi/agent/prompts/implement-and-review.md) · [Worktree rules](docs/guides/pi-harness-workflow-manual.md#pi-subagents)
 
@@ -82,13 +82,18 @@ My [orchestration skill](skills/t3-orchestration/SKILL.md) tells Pi to check the
 
 “Where does this button get its label?” is a Kimi scout question. “What does the button actually say?” is when I'd ask T3 for a **Codex thread with access to the right interface**.
 
-These are example briefs. [T3 browser navigation was observed](docs/history/2026-12-16-portable-pi-acceptance.md); shared-tab delegation and native desktop control are **Untested** end to end in this setup.
+The [computer-use checks](docs/history/2026-12-17-live-evals.md#computer-use) distinguish T3 browser actions from native app control. On the Mac, Codex opened Calculator's About dialog and dismissed it with Escape. The Linux servers have no graphical session; they can still run a headless browser.
 
-### A shared browser tab
+### A browser tab
 
-> Ask a Codex browser specialist to inspect the Settings tab I've shared in T3. Read the primary button and the build ID. Don't submit the form or change any settings. If you can't access that tab, stop.
+**Need to sign in yourself?** In the host thread's T3 **Browser** panel,
+choose **Take control**, sign in, then **Release control**. Tell the agent
+when it may resume. This shares a server tab, not the whole Linux desktop.
+[Try the no-login handoff first](docs/guides/pi-harness-workflow-manual.md#take-over-a-server-tab).
 
-The **tab** matters. Another browser can open the same URL with a different session, feature flag or build. By *shared* I mean a specific T3 tab the agent can access, not my retired [Linux browser service](docs/operations/shared-browser.md).
+> Ask a Codex browser specialist to open the test page in its own new incognito T3 tab. Read the primary button and build ID. Don't submit the form or change any settings. Close the test tab when done.
+
+For **an existing tab**, ask the thread that owns it. Passing just the tab ID to a new thread didn't work in T3 0.1.16. Opening the same URL elsewhere can give you a different session, feature flag or build.
 
 ### A native Mac app
 
@@ -121,7 +126,7 @@ That changed how I write a brief. A path alone is a poor identity check. Now I a
 
 > Keep this thread on the Mac. Start a Pi thread on x1-dev. Confirm the project, clean tree and supplied commit SHA before running anything else. Stop on a mismatch. You may run two Kimi scouts in parallel to locate the unit and integration tests. Run the tests there. Return the revision, both findings, commands and failures. No edits, commits or pushes.
 
-**What I've verified:** [The December rollout](docs/history/2026-12-17-t3-rollout.md) confirmed six reachable links and live Codex tasks from the Mac to both Linux hosts. The original session still had the older Codex-only rule. [Nested Pi delegation and parent wake](docs/operations/shared-harness-sync.md#nested-delegation-check) need a fresh session and remain **Untested** end to end. So does handing off an idle thread with its edits.
+**What I've verified:** [The December rollout](docs/history/2026-12-17-t3-rollout.md) confirmed six reachable links and live Codex tasks from the Mac to both Linux hosts. In a [follow-up from Linux](docs/history/2026-12-17-live-evals.md#linked-delegation), T3 reported `completed` with only the nested chain’s launch receipt. I recovered all four results separately and verified both patches together. The work passed; automatic result delivery didn't. The [Mac-origin check](docs/operations/shared-harness-sync.md#nested-delegation-check) and handing off an idle thread with its edits remain **Untested**.
 
 I approved **Full Access** on these trusted machines. That's a personal tradeoff, not an install requirement. It allows actions as the host user without prompts. A link works in one direction and doesn't chain through another machine. Opening a project from my laptop doesn't grant my agent access to it.
 

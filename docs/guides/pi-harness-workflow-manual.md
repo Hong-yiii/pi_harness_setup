@@ -85,8 +85,12 @@ originals local. Recheck the diff and tests before continuing imported work.
 ## Delegation between machines
 
 The [December rollout](../history/2026-12-17-t3-rollout.md) verified all six
-link directions and Mac-originated Codex tasks on both Linux hosts. Nested
-Pi delegation and thread handoff remain **Untested**. These steps follow T3 Code's
+link directions and Mac-originated Codex tasks on both Linux hosts. In a
+[live nested check](../history/2026-12-17-live-evals.md#linked-delegation),
+T3 reported completion before returning any Kimi results. Check the child
+reports and patches, not just the task status. Moving a thread between
+machines remains **Untested**.
+These steps follow T3 Code's
 [linked environments documentation](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md#link-another-environment)
 and the [Pi delegation policy](../../pi/agent/AGENTS.md).
 
@@ -141,6 +145,71 @@ prerequisite or title tag. Use the same [orchestration skill](../../skills/t3-or
 for review, implementation or UI work. Give the target, allowable actions,
 evidence and stopping point. A browser isn't proof of native desktop control.
 Report unavailable access; don't silently switch providers or controllers.
+
+For an existing T3 tab, keep the interaction in its owning thread. For an
+independent test, have the delegate open and close its own incognito tab.
+[Passing a tab ID alone didn't work](../history/2026-12-17-live-evals.md#computer-use).
+For native Mac input, target a supported app, verify the change and restore
+any disposable UI. Neither Linux server had native desktop tools.
+
+On Linux, `preview_status` can report availability before Chrome starts. If
+`preview_open` fails, run `t3 browser setup` **without sudo** as the T3 user
+first. It lists missing libraries, fonts or sandbox policy. Have the host
+administrator verify the binary, Chrome, base directory and proposed system
+changes before applying setup. Don't run the T3 server as root or turn off
+sandboxing. Verify a button click and a changed snapshot as the normal user.
+Keep a before/after inventory for rollback: remove only newly added, unused
+packages or policy after checking for other consumers.
+
+### Take over a server tab
+
+T3 0.1.16 streams the browser running on the selected host to the **Browser**
+panel. You don't need a Linux desktop, GPU, VNC or a forwarded debugging port.
+A Mac-local tab is different. If a delegate opened the server tab, open the
+**delegate's thread** on that host; don't send the tab ID to another agent.
+
+1. Ask the owning agent to show the server tab and **stop all browser work**
+   until you explicitly resume it. No recording, snapshots or polling during
+   sign-in. Check the host, browser profile and destination yourself.
+2. Choose **Take control** in T3's toolbar. Wait for **You have control**.
+   Sign in or do the manual step there, not in chat. Don't share secrets,
+   recovery codes or login URLs. If the site opens another tab, check which
+   tab you're controlling before continuing.
+3. Once sensitive fields and codes are off screen, choose **Release control**.
+   Tell the agent which tab and what action is now allowed. Release alone isn't
+   consent: a viewer disconnect can also release control. The agent checks
+   ownership and takes a fresh snapshot of the intended safe page before acting.
+
+**Taking control gates input, not visibility.** T3 still permits observation.
+Use a dedicated, minimally privileged account/profile if appropriate. Incognito
+is for temporary work, not a guarantee of isolation from other viewers or
+agents. Don't use a shared tab if the page must stay private. A browser sign-in
+doesn't sign the host CLI in unless its own login flow completes.
+
+If the panel says **Read-only**, check whether the paired client has **Control
+previews** on that host. If it says **Another viewer has control**, have that
+viewer release it. Changing agent Full Access isn't a substitute.
+
+#### No-login handoff drill
+
+Ask the agent in the intended host thread to use the
+[practice fixture](../../tests/fixtures/t3-browser-handoff.js):
+
+- Check `preview_status`, open a fresh blank incognito server tab with
+  `reuseExistingTab: false`, and pass the file text as the `preview_evaluate`
+  expression only in that tab. Record its ID, random marker and initial
+  `control.generation` privately. Show the tab and **end the turn**.
+- You take control, click **Mark my turn complete** once, release control
+  and reply `released`. Don't click **Confirm agent input**.
+- Check the same tab's status. Require the original agent to own it again and
+  the generation to have advanced by at least two. Verify the marker and
+  **Confirm agent input** in a fresh snapshot. Click it with `preview_act`,
+  verify **Second click received** on the same marker, then close the test tab.
+  Stop on mismatch. Two clicks by the agent alone don't prove a handoff.
+
+Stay on the practice page during the drill. Navigating away or reloading can
+clear it. [The homelab check](../history/2026-12-17-live-evals.md#computer-use)
+confirmed return of control but not the final click on the original page.
 
 ## Current Lean Profile
 

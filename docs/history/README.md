@@ -1,6 +1,7 @@
 # History
 
-Start with the [three-machine T3 rollout](2026-12-17-t3-rollout.md).
+Start with the [live checks](2026-12-17-live-evals.md) following the
+[three-machine T3 rollout](2026-12-17-t3-rollout.md).
 The cmux workflow is **deprecated** under [ADR 0017](../decisions/0017-t3-daily.md).
 The logs below preserve the results of earlier experiments, not current setup instructions.
 
