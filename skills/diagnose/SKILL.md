@@ -11,6 +11,8 @@ When exploring the codebase, use the project's domain glossary to get a clear me
 
 For host-specific failures, use `t3-orchestration` when available to reproduce on the relevant machine. Compare the same revision, inputs and environment differences.
 
+Keep a small, localized bug and its regression test direct. For long investigations, delegate context-heavy tracing or independent hypotheses when permitted. Keep reproduction, implementation and validation together where possible. Include the symptom, revision, permitted actions, relevant phase instructions and stop conditions; Pi leaves don't inherit skills. The parent ranks hypotheses and checks the evidence. Reuse verified results on the same inputs and revision; rerun the original repro after the fix.
+
 ## Phase 1 — Build a feedback loop
 
 **This is the skill.** Everything else is mechanical. If you have a fast, deterministic, agent-runnable pass/fail signal for the bug, you will find the cause — bisection, hypothesis-testing, and instrumentation all just consume that signal. If you don't have one, no amount of staring at code will save you.

@@ -15,13 +15,13 @@ Maintain a main Markdown scratchpad in a durable research workspace. Keep the or
 
 ## Give exploration room
 
-Use Pi web search, fresh Kimi researchers and T3 Codex native search in any
-useful combination from the start. Use `subagent` tasks for parallel local
-questions and `t3-orchestration` for full threads here or on a linked host.
-Assign read-only scouts to local evidence. Share known sources and give each
-investigation a distinct question, source class or counterclaim.
-Deduplicate results by original source. Report missing access without switching
-providers. The parent alone saves notes and experiments in the authorized workspace.
+Delegate independent investigations early. Batch fresh Kimi researchers via
+`subagent` and use `t3-orchestration` for full threads here or on a linked host.
+Combine Pi web search and T3 Codex native search as useful. Assign read-only
+scouts to local evidence. Share known sources and give each investigation a
+distinct question, source class or counterclaim to check. Deduplicate results by
+original source. Report missing access without switching providers. The parent
+alone saves notes and experiments in the authorized workspace.
 
 The main agent owns synthesis: check the evidence supporting important conclusions, reconcile disagreements where possible, and preserve useful dissent. Agreement between agents is not independent proof. Stop when further work is unlikely to materially improve the answer, or a budget/boundary is reached; explain what remains unresolved.
 

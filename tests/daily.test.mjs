@@ -122,8 +122,8 @@ test("native batches preflight every leaf; only shared foreground writers need a
 	const { call } = fixture((_, input) => seen.push(input.agent));
 	const scout = { agent: "scout", task: "read" };
 	const worker = { agent: "worker", task: "edit" };
-	const readers = { tasks: [scout, scout] };
-	const chain = { chain: [{ ...scout, as: "source" }, { parallel: [scout, worker] }] };
+	const readers = { label: "Parallel scouts", tasks: [scout, scout] };
+	const chain = { label: "Scout then write", chain: [{ ...scout, as: "source" }, { parallel: [scout, worker] }] };
 	const writers = { tasks: [worker, worker], worktree: false };
 	for (const job of [readers, chain, writers, { ...worker, async: true }]) {
 		assert.equal(await call("subagent", job, ["a", "b"]), undefined);
@@ -134,6 +134,9 @@ test("native batches preflight every leaf; only shared foreground writers need a
 		assert.equal(job.options.context, "fresh");
 	}
 	assert.deepEqual(seen, ["scout", "scout", "scout", "scout", "worker", "worker", "worker", "worker"]);
+	assert.equal(readers.label, "Parallel scouts");
+	assert.equal(chain.label, "Scout then write");
+	assert.equal(chain.options.acceptance, "attested");
 	assert.equal(writers.options.acceptance, "checked");
 	const forward = { chain: [scout, { agent: "reviewer" }] };
 	assert.equal(await call("subagent", forward), undefined);
@@ -249,4 +252,28 @@ test("published resources cannot revive old owners or package workflows", () => 
 		assert.match(read(path), /t3-orchestration/, path);
 	for (const path of ["skills/teach/SKILL.md", "pi/agent/prompts/deep-research.md"])
 		assert.match(read(path), /html_preview[\s\S]*html_render/);
+});
+
+test("labels are display-only launch metadata without new overrides", async () => {
+	const { call } = fixture();
+	const scout = { agent: "scout", task: "read" };
+
+	for (const label of ["", " \t", 7, null, {}, []]) {
+		for (const mode of ["tasks", "chain"])
+			assert.ok((await call("subagent", { label, [mode]: [scout] }))?.block);
+	}
+	for (const patch of [
+		{ model: "inherit" }, { cwd: "/tmp" }, { workflow: true },
+		{ options: { context: "fork" } }, { options: { acceptance: false } },
+	]) {
+		for (const mode of ["tasks", "chain"])
+			assert.ok((await call("subagent", { label: "Managed launch", [mode]: [scout], ...patch }))?.block);
+	}
+	for (const input of [
+		{ label: "Managed launch", tasks: [{ ...scout, label: "Child override" }] },
+		{ label: "Managed launch", chain: [{ ...scout, model: "other" }] },
+		{ action: "list", label: "List agents" },
+		{ action: "status", id: "mine", label: "Check status" },
+		{ action: "stop", id: "mine", label: "Stop run" },
+	]) assert.ok((await call("subagent", input))?.block);
 });

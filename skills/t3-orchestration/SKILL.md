@@ -1,16 +1,17 @@
 ---
 name: t3-orchestration
-description: Use in a T3 thread for same-machine or linked delegation, independent Codex research or review, parallel implementation, long-running builds, Linux or CUDA validation, specialized tools, or moving a conversation. Choose the provider and host separately.
+description: Use in a T3 thread when work needs a specific provider or host, a full child thread, or tools unavailable to cheap Pi subagents, or when the user requests moving a conversation. Choose the provider and host separately.
 ---
 
 # Delegate work; move a thread only on request
 
-Keep small, coupled work here. Use native Pi `subagent` for fresh Kimi leaves.
-Combine those with T3 `delegate_task` when another model, capability, checkout
-or host helps. A T3 child is a full thread, not a Pi leaf. It can delegate
-when its brief permits and the runtime supports it. State that explicitly in
-the brief when useful, including for remote Pi fan-out. Don't bounce the same
-assignment between hosts. Never expand the user's scope.
+Keep small, coupled work here. Use cheap native Pi `subagent` leaves for ordinary
+research, review, implementation and parallelism. Reserve T3 `delegate_task`
+for a real provider, host, full-thread or tool need they cannot meet. A T3
+child is a full thread, not a Pi leaf. It can delegate when its brief permits
+and the runtime supports it. State that explicitly in the brief when useful,
+including for remote Pi fan-out. Don't bounce the same assignment between
+hosts. Never expand the user's scope.
 
 ## Choose by destination, from any of the three machines
 
@@ -45,7 +46,9 @@ credentials, services or system configuration without specific authorization.
    cannot prove native desktop behavior. Never silently substitute a provider or host.
 3. Give `delegate_task` a self-contained objective, scope, expected revision,
    allowed actions (including further delegation and Git), deliverable, checks
-   and stop condition. Use `isolation: "worktree"` for independent writers.
+   and stop condition. Use `isolation: "worktree"` for independent local writers.
+   T3 0.1.16 rejects it on linked targets: require a pre-isolated destination
+   project or stop; never downgrade independent writers to a shared checkout.
    A shared checkout is for an existing target or coordinated work. Do not
    assume local edits travel. Before editing or testing, require the child to
    verify the destination project, `git rev-parse HEAD` and `git status --short --branch`.
@@ -55,9 +58,12 @@ credentials, services or system configuration without specific authorization.
    an unresolved mismatch or if the task requires a specific checkout that's absent.
    Commit or push only when instructed within the original authorization.
    Otherwise return a retrievable patch. Never stash or publish unrelated changes.
-4. Follow T3's returned next instruction. Continue independent work, not polling.
-   A receipt, timeout or child with outstanding work isn't completion. Check the
-   returned host, revision, commands, outputs and actual diff or branch. Integrate
+4. Capture the run ID. Follow T3's returned next instruction. Continue
+   independent work, not polling. A receipt, timeout or child with outstanding
+   work isn't completion. A nested Pi `completed` receipt without its result or
+   artifacts is unverified: if authorized, use the run ID to recover existing
+   artifacts without polling or relaunching; stop if they are inaccessible.
+   Check the returned host, revision, commands, outputs and actual diff or branch. Integrate
    deliberately and check the combined outcome (`prove-outcome`). For a rollout,
    report which directions were reachable and which returned actual tasks, by
    provider. For nested runs verify each child's result and parent wake separately.

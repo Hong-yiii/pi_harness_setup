@@ -84,6 +84,7 @@ export default function fixture(pi) {
 						let args = { agent: current, task: "Inspect the local test fixture." };
 						if (batch === "scout") args = { async: true, tasks };
 						if (batch === "worker") args = { async: true, chain: [{ agent: "scout", task: "Inspect fixture" }, { parallel: tasks }] };
+						if (batch) args.label = "Check fixture lanes";
 						block = { type: "toolCall", name: "subagent", id: "test_" + current, arguments: args };
 					}
 					msg.content.push(block);

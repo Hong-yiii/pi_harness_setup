@@ -16,6 +16,8 @@ The logs below preserve the results of earlier experiments, not current setup in
 
 ## Trials
 
+- [Delegation-first Pi vs Codex CLI, 17 December 2026](2026-12-17-delegation-trial.md) — ordinary requests, parent work, elapsed time and independent outcome checks.
+
 - [`2026-10-15-linux-browser-trial.md`](2026-10-15-linux-browser-trial.md) — same-browser proof of concept and measurements; superseded by the service.
 
 - [`2026-08-27-native-cmux-ssh-pilot.md`](2026-08-27-native-cmux-ssh-pilot.md) — evidence for the former ADR 0013 native cmux SSH workflow, superseded by ADR 0017.

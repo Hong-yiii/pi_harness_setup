@@ -54,8 +54,25 @@ try {
 
 	const { events: log, metadata } = run("Run the local test cases.", roles);
 	assert.equal(metadata.length, roles.length);
+	function userText({ user }) {
+		return typeof user === "string" ? user : user.map(part => part.text).join("");
+	}
 	const { prompt, user } = log.shift();
 	const body = name => readFileSync(join(shared, name, "SKILL.md"), "utf8").split("\n---\n")[1].trim();
+	const guidance = readFileSync(join(agent, "AGENTS.md"), "utf8").trim();
+	assert.match(guidance, /Delegate substantive execution early/);
+	assert.ok(prompt.includes(guidance), "ordinary requests must receive the managed parent instructions");
+	assert.equal(userText({ user }), "Run the local test cases.");
+	for (const name of ["research", "deep-research", "scout-and-plan", "implement", "implement-and-review"]) {
+		const template = readFileSync(join(agent, "prompts", `${name}.md`), "utf8").split("\n---\n")[1].trim();
+		const expanded = template.replace("$@", "routing probe");
+		assert.notEqual(expanded, template, name);
+		assert.ok(!prompt.includes(template.split("\n\n").at(-1)), name);
+		const [request] = run(`/${name} routing probe`).events;
+		assert.ok(request.prompt.includes(guidance), name);
+		assert.ok(userText(request).includes(expanded), name);
+	}
+	console.log("PASS parent guidance on ordinary requests and five explicit workflow expansions");
 	const automaticBody = body("prove-outcome");
 	const manualBody = body("correct-pattern");
 	assert.equal(prompt.split("<name>prove-outcome</name>").length, 2);
@@ -70,10 +87,9 @@ try {
 		assert.ok(!JSON.stringify(user).includes(heading));
 	}
 	const [manual] = run("/skill:correct-pattern examine these incidents").events;
-	const userText = typeof manual.user === "string" ? manual.user : manual.user.map(part => part.text).join("");
-	assert.ok(userText.includes(manualBody));
-	assert.ok(userText.includes("examine these incidents"));
-	assert.ok(!userText.includes(automaticBody));
+	assert.ok(userText(manual).includes(manualBody));
+	assert.ok(userText(manual).includes("examine these incidents"));
+	assert.ok(!userText(manual).includes(automaticBody));
 	console.log("PASS unrelated project: automatic metadata only, manual body and argument on explicit invocation");
 	const local = ["read", "grep", "find", "ls"];
 	for (const role of roles) {

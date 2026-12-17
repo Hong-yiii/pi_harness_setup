@@ -286,13 +286,7 @@ test("fresh installs select Astra 6.3/high, retain Kimi/medium and use native As
 			assert.equal(definition?.modelOverrides?.[id], undefined);
 		}
 	}
-	for (const [name, thinking] of Object.entries({
-		scout: "medium",
-		researcher: "medium",
-		planner: "high",
-		reviewer: "high",
-		worker: "medium",
-	})) {
+	for (const name of ["scout", "researcher", "planner", "reviewer", "worker"]) {
 		const content = readFileSync(join(agent, "agents", `${name}.md`), "utf8");
 		assert.equal(
 			content,
@@ -300,7 +294,7 @@ test("fresh installs select Astra 6.3/high, retain Kimi/medium and use native As
 		);
 		const frontmatter = content.split("---")[1];
 		assert.match(frontmatter, new RegExp(`^name: ${name}$`, "m"));
-		assert.match(frontmatter, new RegExp(`^thinking: ${thinking}$`, "m"));
+		assert.match(frontmatter, /^thinking: medium$/m);
 		assert.doesNotMatch(frontmatter, /^model:/m);
 	}
 	assert.equal(run("--check").status, 0);

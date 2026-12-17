@@ -22,6 +22,34 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
+## Decided · optimize for verified completion, 17 December 2026
+
+Supersedes the blanket feature-plus-test handoff from the trial below. Keep
+small self-contained changes direct. Delegate independent substantial work in
+parallel and isolate context-heavy investigation. Review evidence, not every
+command twice. Compare Kimi and Codex on identical engineering assignments,
+repeat ordinary-request controls, and check the final merged profile on each
+host via [shared sync](operations/shared-harness-sync.md). Publish only reviewed
+assets; preserve active work and retain per-host rollback backups. No change
+to providers, authority, package versions or concurrency.
+
+## Earlier decision · delegation-first parent trial, 17 December 2026
+
+Next reviewed batch: Astra plans, routes and verifies nontrivial work. Assign
+execution and validation together. Keep trivial work direct, respect explicit
+limits, and reassess long runs rather than imposing a turn cap. Align the
+five prompts, diagnosis, role declarations and T3 handoffs. Accept a display
+label without relaxing child authority. Keep Pi and T3 as the existing owners;
+no new scheduler, packages, permissions or model changes.
+
+See the [local trial against Codex](history/2026-12-17-delegation-trial.md)
+for guard controls, parent prompt delivery and ordinary requests. Separate task
+correctness from launch and completion evidence. Linked Pi completion remains
+**Untested** for the candidate. A launch receipt alone must not count.
+Publish only after review using
+[shared sync](operations/shared-harness-sync.md); retain per-host backups and
+roll back the managed files together. No live apply in this batch.
+
 ## Decided · session lessons, 17 December 2026
 
 Next batch: guidance only. Use the [rollout](history/2026-12-17-t3-rollout.md)

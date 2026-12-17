@@ -33,7 +33,8 @@ function scopeChildren(input) {
 	if (["status", "stop"].includes(input.action) && input.id?.trim() && only(input, ["action", "id"])) return [];
 	const batch = input.tasks ?? input.chain;
 	const mode = ["tasks", "chain", "agent"].find(key => input[key] !== undefined);
-	if (!only(input, [mode, "task", "async", "worktree", "options"]) ||
+	if (!only(input, [mode, "task", "async", "worktree", "options", "label"]) ||
+		(input.label !== undefined && (typeof input.label !== "string" || !input.label.trim())) ||
 		!only(input.options ?? {}, ["context", "agentScope", "timeoutMs"]) ||
 		(input.options?.context ?? "fresh") !== "fresh" ||
 		(input.options?.agentScope ?? "user") !== "user") return;
