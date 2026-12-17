@@ -7,7 +7,64 @@ per cell. No project instructions, slash commands or T3 bridge. One run per
 cell; some ran concurrently. These are observations, not estimates of speed,
 cost or production reliability. Linux and linked T3 delivery: **Untested**.
 
-## Results
+## Shipping decision: delegate selectively
+
+The original trial below handed off both coding tasks. In the follow-up at
+`8b2a58e`, the same requests stayed direct, including tests. The parent still
+splits independent work and delegates context-heavy investigation. It should
+inspect evidence and test gaps rather than automatically repeating checks.
+
+| Same request | Route | Parent actions | Elapsed |
+| --- | --- | ---: | ---: |
+| Lookup | Direct | 1 | 8.4 s |
+| Packaging fix | Direct | 18 | 79.2 s |
+| Batch feature | Direct | 13 | 58.8 s |
+| Explicit pair | Two scouts | 5 | 171.9 s |
+
+All four passed the same independent checks. The two coding tasks took 138 s
+summed, versus 294.3 s with the blanket handoff and 164.9 s before this PR.
+Both drafts used 31 parent actions for these tasks. The explicit pair was
+slower this time: it launched on the first attempt, settled at 18.3 s and
+returned two completed scouts at 141.7 s before the final answer. No speed
+claim from a single sample; these small tasks don't test automatic routing
+on a large production change.
+
+### Separate worker comparison
+
+Two larger assignments used byte-identical briefs per pair, the body of the
+[worker role](../../pi/agent/agents/worker.md), fresh copies of the same
+fixture, Node 24, no installs or delegation, and eight-minute deadlines.
+These are **standalone worker runs**, not T3 or nested handoff timings. Pi
+used `kimi-coding/k3.1-pro` at medium with only the role's tools and no
+extensions, skills, MCP or inherited instructions. Codex used the CLI flags
+below. The two arms ran concurrently, assignments sequentially within each.
+Times end at process exit and exclude independent scoring.
+
+| Assignment | Pi / Kimi | Codex / Astra |
+| --- | ---: | ---: |
+| Packaged JSON Lines CLI | 170.3 s | 111.9 s |
+| Dependency-aware shipment planner | 196.9 s | 123.1 s |
+
+- **Batch input:** preserve the single-ID CLI. Add `--jsonl` with ordered
+  nonempty string IDs, literal replacement characters, Unicode, optional
+  integer copies 1–10, blank lines, CRLF and an unterminated last line. Reject
+  malformed records atomically with the physical line number and exit 2.
+  Both workers documented usage, packaged the template, passed their own
+  tests and passed 18 independent CLI checks on extracted packages. In an
+  extra probe, a raw `0xff` byte inside a quoted ID was rejected by Codex's
+  implementation but silently replaced by Kimi's. The core cases used UTF-8.
+- **Planner:** export `plan(rows, capacity)` and ship a JSON stdin CLI.
+  Scan in input order, skipping nonfits and requiring prerequisites in earlier
+  batches. Reject invalid weights, capacities, duplicates, unknown IDs and
+  cycles. Preserve the original CLI, add usage docs and module/process tests.
+  Both workers passed their own tests, 18 independent packaged CLI cases,
+  module validation and 200 deterministic acyclic graphs checked against
+  an independent scan of remaining rows.
+
+These runs compare whole worker setups, not model speed in isolation. They
+are too few to justify changing the default worker or runtime permissions.
+
+## Original results (before selective routing)
 
 Each cell shows the route, parent actions and elapsed seconds. A pair means
 one Pi batch of two scouts or two Codex spawns before the first wait.
