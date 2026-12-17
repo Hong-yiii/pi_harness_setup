@@ -150,6 +150,52 @@ sandboxing. Verify a button click and a changed snapshot as the normal user.
 Keep a before/after inventory for rollback: remove only newly added, unused
 packages or policy after checking for other consumers.
 
+### Take over a server tab
+
+T3 0.1.16 streams the browser running on the selected host to the **Browser**
+panel. You don't need a Linux desktop, GPU, VNC or a forwarded debugging port.
+A Mac-local tab is different. If a delegate opened the server tab, open the
+**delegate's thread** on that host; don't send the tab ID to another agent.
+
+1. Ask the owning agent to show the server tab and **stop all browser work**
+   until you explicitly resume it. No recording, snapshots or polling during
+   sign-in. Check the host, browser profile and destination yourself.
+2. Choose **Take control** in T3's toolbar. Wait for **You have control**.
+   Sign in or do the manual step there, not in chat. Don't share secrets,
+   recovery codes or login URLs. If the site opens another tab, check which
+   tab you're controlling before continuing.
+3. Once sensitive fields and codes are off screen, choose **Release control**.
+   Tell the agent which tab and what action is now allowed. Release alone isn't
+   consent: a viewer disconnect can also release control. The agent checks
+   ownership and takes a fresh snapshot of the intended safe page before acting.
+
+**Taking control gates input, not visibility.** T3 still permits observation.
+Use a dedicated, minimally privileged account/profile if appropriate. Incognito
+is for temporary work, not a guarantee of isolation from other viewers or
+agents. Don't use a shared tab if the page must stay private. A browser sign-in
+doesn't sign the host CLI in unless its own login flow completes.
+
+If the panel says **Read-only**, check whether the paired client has **Control
+previews** on that host. If it says **Another viewer has control**, have that
+viewer release it. Changing agent Full Access isn't a substitute.
+
+#### No-login handoff drill
+
+Ask the agent in the intended host thread to use the
+[practice fixture](../../tests/fixtures/t3-browser-handoff.js):
+
+- Check `preview_status`, open a fresh blank incognito server tab with
+  `reuseExistingTab: false`, and pass the file text as the `preview_evaluate`
+  expression only in that tab. Record its ID, random marker and initial
+  `control.generation` privately. Show the tab and **end the turn**.
+- You take control, click **Mark my turn complete** once, release control
+  and reply `released`. Don't click **Confirm agent input**.
+- Check the same tab's status. Require the original agent to own it again and
+  the generation to have advanced by at least two. Verify the marker and
+  **Confirm agent input** in a fresh snapshot. Click it with `preview_act`,
+  verify **Second click received** on the same marker, then close the test tab.
+  Stop on mismatch. Two clicks by the agent alone don't prove a handoff.
+
 ## Current Lean Profile
 
 The reusable profile is in `pi/package-profiles/lean-default.json`. The older

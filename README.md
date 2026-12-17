@@ -86,6 +86,11 @@ The [computer-use checks](docs/history/2026-12-17-live-evals.md#computer-use) di
 
 ### A browser tab
 
+**Need to sign in yourself?** In the host thread's T3 **Browser** panel,
+choose **Take control**, sign in, then **Release control**. Tell the agent
+when it may resume. This shares a server tab, not the whole Linux desktop.
+[Try the no-login handoff first](docs/guides/pi-harness-workflow-manual.md#take-over-a-server-tab).
+
 > Ask a Codex browser specialist to open the test page in its own new incognito T3 tab. Read the primary button and build ID. Don't submit the form or change any settings. Close the test tab when done.
 
 For **an existing tab**, ask the thread that owns it. Passing just the tab ID to a new thread didn't work in T3 0.1.16. Opening the same URL elsewhere can give you a different session, feature flag or build.

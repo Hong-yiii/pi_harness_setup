@@ -51,6 +51,16 @@ T3, Chrome and AppArmor profile hashes matched the homelab. Both hosts kept
 the global user namespace restriction enabled, with no T3 restart. See the
 [setup and verification steps](../guides/pi-harness-workflow-manual.md#research-and-ui-specialists).
 
+**Human takeover is a separate check.** The installed T3 0.1.16 client offers
+**Take control** and **Release control** to an authorized viewer. Its server
+increments the control generation on ownership changes and still allows
+read-only snapshots. In a disposable homelab tab, two agent clicks on the
+[handoff drill](../guides/pi-harness-workflow-manual.md#no-login-handoff-drill)
+changed the page as expected with the same marker, no network requests and
+no console errors. The generation stayed at zero. This negative control is
+**not** a human handoff. Owner takeover, release and agent resumption on
+each host remain **Untested**. No credentials were used in this drill.
+
 The [phone checks](../guides/mobile-access.md#phone-acceptance--untested) still
 need the owner to observe the active route, reconnect, fallback, notification
 and approval. No thread was moved and no unattended recovery was tested.
