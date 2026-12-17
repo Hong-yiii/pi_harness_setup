@@ -3,6 +3,14 @@
 Date started: 2026-08-02
 Status: [#27](https://github.com/Hong-yiii/pi_harness_setup/pull/27) published on three hosts. See [rollout evidence and remaining checks](history/2026-12-17-t3-rollout.md).
 
+## Decided · repository-scoped GitHub access (17 December 2026)
+
+Safety and orchestration: clarify native T3 versus CLI use in the shared
+`pi/agent/AGENTS.md`. Keep authentication with the host; no new credential
+store, permissions or extension. Publish as a managed asset after merge,
+check the loaded guidance in a fresh session and use the existing
+[backup and rollback procedure](operations/shared-harness-sync.md).
+
 ## Purpose
 
 This is the gate between research and implementation.
