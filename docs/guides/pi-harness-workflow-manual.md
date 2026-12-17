@@ -212,15 +212,25 @@ piwt feat/auth origin/main
 
 `piwt <branch> [base]` defaults `base` to `HEAD`, creates a sibling directory
 named `<repo>-<branch-with-slashes-replaced>`, changes into it, and starts Pi.
-It intentionally does not auto-remove the worktree. After the PR is merged or
-abandoned:
+It intentionally does not auto-remove the worktree. A merged PR or an old
+folder is a reason to inspect it, not permission to delete it. From the
+original checkout, for a lane targeting `origin/main`:
 
 ```bash
-cd /path/to/original/repo
-git worktree list
-git worktree remove ../repo-feat-auth
-git branch -d feat/auth
+git worktree list --porcelain
+git -C ../repo-feat-auth status --short --ignored
+git -C ../repo-feat-auth log --oneline origin/main..HEAD
 ```
+
+Confirm the target ref is current, the path and branch match, and no thread,
+process or lock still uses the lane. A squash merge can leave commits in that
+log: verify their contents against the merged change. Check ignored files too;
+Git can remove them even when ordinary status looks clean. Preserve local-only
+work and skip uncertain or broken checkouts.
+
+With removal authorized, recheck immediately, then run `git worktree remove ../repo-feat-auth`
+without force. Verify the path and its registration are gone and the other
+worktrees remain. Branch deletion is a separate decision.
 
 For multiple active PRs, run one Pi session from each persistent worktree.
 Keep one writer per checkout. Wait for the foreground worker before editing.
@@ -267,9 +277,10 @@ personal skills. BTW supplies its own skill and read-only `/btw:ask`.
 - **prove-outcome** is discoverable when success at one step may conceal
   failure for the consumer. Use the caller's observation as evidence. This
   follows [Testing Library's guiding principles](https://github.com/testing-library/testing-library-docs/blob/d277da123215ea39ce91702282e8168cebb32e57/docs/guiding-principles.mdx).
-- **/skill:correct-pattern** is manual. Bring two independent incidents or
-  one costly false pass. Find the owner and check both a failure and a valid
-  neighbor. The method draws on Lauren Tan's [correct](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/correct/SKILL.md)
+- **/skill:correct-pattern** is manual. Try `/skill:correct-pattern Audit the last three sessions in this project. What still needs a fix? No edits.`
+  Cross-check the outcomes against current behavior. A thread and its PR are
+  one incident, not two. Require two independent failures or one costly false
+  pass before proposing a safeguard. Check a failure and a valid neighbor. The method draws on Lauren Tan's [correct](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/correct/SKILL.md)
   and [Make it yours](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/09-make-it-yours.md).
 
 All follow the current project's instructions and permissions. Ponytail

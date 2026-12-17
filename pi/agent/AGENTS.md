@@ -59,6 +59,11 @@ HTML in the parent with `html_preview` followed by `html_render`.
 Use `/research`, `/deep-research`, `/scout-and-plan`, `/implement` or
 `/implement-and-review` for the corresponding bounded workflow.
 
+Before calling a change done, recheck the final diff and untracked files against
+the starting state. For PRs, check the actual base and changed paths, especially
+after parallel merges. Distinguish merged, published and verified in use.
+Name any remaining local work or missing check. Don't clean up just to report a clean tree.
+
 ## Side questions and safety
 
 - Prefer `/btw:ask` for read-only side questions. Writable `/btw` and `/side` aren't parallel writers in the same checkout. `/btw:inject` and `/btw:summarize` are explicit handoffs.

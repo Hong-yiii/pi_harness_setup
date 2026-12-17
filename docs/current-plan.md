@@ -22,6 +22,17 @@ Before any meaningful build/configuration pass:
 5. Add install, rollback, smoke test, and trust notes if the change touches Pi packages or remote access.
 6. Move the change into the next build batch only after review.
 
+## Decided · session lessons, 17 December 2026
+
+Next batch: guidance only. Use the [rollout](history/2026-12-17-t3-rollout.md)
+and [phone checks](guides/mobile-access.md) to clarify worktree identity and
+what counts as live evidence in `t3-orchestration` and `prove-outcome`.
+Keep session reviews explicit in `correct-pattern`. Clarify closeout, safe
+worktree retirement and the teaching style of this repo's README. No new
+permissions, hooks, skills or package changes. Check publication in a disposable
+home and verify manual versus automatic skill loading. Use [shared sync](operations/shared-harness-sync.md)
+for later publication and rollback; live behavior is **Untested**.
+
 ## Decided · native fan-out and T3 orchestration cutover
 
 [ADR 0018](decisions/0018-t3-orchestration.md) replaces the foreground-only
