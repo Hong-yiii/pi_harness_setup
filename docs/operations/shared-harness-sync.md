@@ -9,7 +9,11 @@ Review the target OS, architecture, Pi launcher, existing custom packages,
 project trust, available disk space and active jobs. Use the same reviewed
 commit per target. Keep the previous runtime and a private filesystem
 snapshot of settings, extension packages and managed files. Avoid cold
-replacing files under an active job. Use a fresh session after publication.
+replacing files under an active job. Use a fresh session for acceptance after
+publication. To keep an existing conversation, follow
+[Refresh Pi through the T3 API](refresh-pi-via-t3.md) once the owner requests
+a refresh and the session is idle. A successful loader check leaves running
+sessions unchanged.
 
 Use Node 22.19 or later and the npm installation of Pi 1.10.0. For a new
 prefix install with lifecycle scripts disabled, then expose its direct binary

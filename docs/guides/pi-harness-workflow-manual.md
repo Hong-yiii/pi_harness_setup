@@ -390,7 +390,12 @@ node scripts/apply-pi-setup.mjs
 
 Run `node scripts/apply-pi-setup.mjs --check` before and after apply on **both**
 hosts. Git pull is not publication. Runtime pins, managed boundaries, recovery
-and no-model checks are in `docs/operations/shared-harness-sync.md`.
+and no-model checks are in [shared sync](../operations/shared-harness-sync.md).
+
+To pick up a published profile in the same conversation, wait for Pi and
+its background jobs to finish. In the thread's command palette choose
+**Restart agent session**. Your next message starts Pi again. Agents can
+use the [T3 API refresh procedure](../operations/refresh-pi-via-t3.md).
 
 ## Files To Know
 
