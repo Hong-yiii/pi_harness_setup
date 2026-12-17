@@ -70,8 +70,19 @@ linked `isolation: "worktree"` before dispatch. No guard was disabled.
 
 Pi accepted `async`, `worktree` and `chain` with two parallel steps. T3
 returned `completed` and `hasPendingChildRuns: false` with a chain ID and
-**no leaf results**. That notification did not prove automatic delivery of
-the four results to the originating thread.
+**no leaf results**. Automatic delivery to the originating thread did not
+pass. A separate read of the original workflow artifacts, without relaunch,
+verified **4/4 completed** on Kimi K3.1 Pro / Pi medium:
+
+- Both attested scouts identified `README.md`, matching `git ls-files`.
+  Their workflow intervals overlapped by 50.640 s. Both checked workers
+  overlapped by 32.680 s. Total elapsed time was 149.110 s.
+- All four exited 0 and reported worktree cleanup. Both saved patches passed
+  `git apply --check` individually and together on the development host. In a
+  disposable archive of the exact fixture, both files matched the expected
+  bytes and the README was unchanged. The source remained clean. Replaying
+  the returned diffs on the homelab produced the same combined SHA-256 as
+  the local pair above.
 
 ## Regression and process checks
 
@@ -102,6 +113,10 @@ All four single-turn probes returned `done` and emitted `agent_settled`.
 | `--mode json -p` | Exit 0 in 0.75 s | **Failed to exit** by 30 s; the test terminated it |
 | `--mode rpc`, close stdin after settlement | Exit 0 in 0.05 s after EOF | Exit 0 in 0.10 s after EOF |
 
-An earlier two-turn RPC probe indexed empty content on the second reply
-and stopped. Only single-turn shutdown passed. This does not identify the
-open handle or establish how a full T3 session shuts down.
+A two-turn RPC probe initially indexed an empty reply. Repeating it with
+error handling showed the fixture itself reading `isError` on a missing
+tool result: `ROLES=""` splits into one empty role. In a **temporary copy**,
+adding `.filter(Boolean)` to that split produced two `done` replies and two
+settled events in both profiles. Both exited 0 after EOF (0.05 s without
+Lens, 0.12 s with it). This control did not change the checked-in provider,
+identify the JSON CLI's open handle or test full T3 shutdown.
