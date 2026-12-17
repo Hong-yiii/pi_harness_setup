@@ -74,6 +74,15 @@ the starting state. For PRs, check the actual base and changed paths, especially
 after parallel merges. Distinguish merged, published and verified in use.
 Name any remaining local work or missing check. Don't clean up just to report a clean tree.
 
+## GitHub access
+
+Prefer native T3 tools for PRs and checks. Where CLI use is allowed, use
+`gh` in the checkout or `gh -R OWNER/REPO …`. On hosts with managed grants,
+use the repository context, not `gh auth login` or token export. Check the
+origin, grant expiry and required permissions before diagnosing a failure.
+A denied checks read means CI is unknown, not passing. After a partial
+failure, verify the remote branch and PR before retrying a write.
+
 ## Side questions and safety
 
 - Prefer `/btw:ask` for read-only side questions. Writable `/btw` and `/side` aren't parallel writers in the same checkout. `/btw:inject` and `/btw:summarize` are explicit handoffs.
