@@ -11,8 +11,8 @@ The browser test needs **the same tab**, not another visit to the same URL.
 Create a blank incognito T3 tab, add a disposable Settings form and a random
 build ID in the page, then give a Codex child only the tab ID. Compare its
 read-only button and build text with the original snapshot. Close the test tab.
-For desktop control, inspect only a disposable native Mac dialog with a
-known primary button. A browser result cannot satisfy that check.
+For desktop control, verify a reversible action in a native Mac dialog and
+check the restored window. A browser result cannot satisfy that check.
 
 After the Mac reconnected, both original runs were confirmed interrupted.
 The original parent had read `Review sample` and `Build 4a9b3706`, but the
@@ -21,24 +21,35 @@ target. Its dialog expired; cleanup of that first tab wasn't verified.
 
 | Target | T3 browser retry | Native Codex desktop check |
 | --- | --- | --- |
-| Mac | **Interaction passed.** Clicking `Settings` changed `Closed` to `Settings opened`. `Build 8002433` matched before and after. The new incognito tab was closed. | **Read passed.** `cua_repl` read Calculator's `All Clear`, `Equals` and display `0`. No input or dialog action tested. Window ownership was uncertain, so it was left alone. |
-| Homelab | **Blocked.** `preview_open` hit AppArmor. The earlier `html_preview` probes at 390 and 728 px hit the same restriction. | No native tool or graphical session. |
-| Linux development host (temporary cloud guest) | **Blocked.** `preview_open` reported nine missing libraries, including ATK, GBM and ALSA. | No native tool or graphical session. |
+| Mac | **Interaction passed.** Clicking `Settings` changed `Closed` to `Settings opened`. `Build 8002433` matched before and after. The new incognito tab was closed. | **Click and key passed.** `cua_repl` read `All Clear` and `Equals`. App-scoped clicks opened About Calculator, showing Version 12.0 (225). Escape restored the original scientific window and display `0`. No calculations or settings changed. |
+| Homelab | **Interaction passed after setup.** `Review sample` changed `Closed` to `Review opened` with `Build 19bf361b` unchanged. `html_preview` produced readable output at 390 and 728 px without console errors. | No native tool or graphical session. |
+| Linux development host (temporary cloud guest) | **Interaction passed after setup.** A delegated click changed `Closed` to `Review opened` with `Build 22dbc1c5` unchanged. Both snapshots showed no network requests or console entries. Tab closure verified. `html_preview` passed at 390 and 728 px. | No native tool or graphical session. |
 
-**Shared tab did not pass.** On the Mac a separate Codex thread received the
-exact new tab ID but no expected text. `preview_status` returned `available:
-true` and `tabId: null` for that ID. The reader stopped before taking a
-snapshot. This establishes neither a successful read nor a permission denial.
+**A tab ID doesn't transfer access.** The Mac and homelab Codex readers both
+received the exact parent tab ID but no expected text. Both got `tabId: null`.
+The Mac reader stopped there. On the homelab, `preview_snapshot` also returned
+“not found” while the owner could read the same random marker before and after.
+T3 0.1.16's preview broker checks the calling thread when matching live tabs.
+Keep existing-session checks in that thread. For independent work, let the
+specialist open its own tab: a homelab Codex delegate did so, clicked the same
+button and verified the same state change on its own `Build ab48cf1a`. Both
+homelab tabs were closed and absence verified.
 
-Both Linux accounts lacked an X11 or Wayland socket. Headless browser setup
-won't add native desktop control. T3 0.1.16 preflight identified a Chrome
-AppArmor profile on the homelab; the development guest also needed libraries
-and fonts. Homelab sudo required authentication. The development guest reserves
-administration for a separate account; its operator SSH connection timed out.
-No packages or policies changed. On each target, run `t3 browser setup` as the
-T3 user to review prerequisites. Have the authorized administrator review the
-reported binary and base directory before running the printed setup command.
-Keep sandboxing on. Repeat the click and blind read separately.
+**Linux setup.** Both accounts lacked an X11 or Wayland socket and a native
+Codex desktop tool. A headless browser needs neither. On the homelab, the
+initial sandbox refusal cleared after the authorized `t3 browser setup`
+installed and loaded the stock Chrome AppArmor profile. No package install or
+service restart was needed. The profile grants `userns` by executable path
+pattern, not by hash or account.
+
+The development guest initially lacked nine libraries, including ATK, GBM and
+ALSA. The public admin connection timed out; the documented private route to
+the same guest worked. The administrator ran the official setup from verified,
+root-owned staging. It added 28 packages including font support, with zero
+upgrades or removals. The normal-user check found no missing libraries. The
+T3, Chrome and AppArmor profile hashes matched the homelab. Both hosts kept
+the global user namespace restriction enabled, with no T3 restart. See the
+[setup and verification steps](../guides/pi-harness-workflow-manual.md#research-and-ui-specialists).
 
 The [phone checks](../guides/mobile-access.md#phone-acceptance--untested) still
 need the owner to observe the active route, reconnect, fallback, notification

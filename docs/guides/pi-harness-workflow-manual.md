@@ -135,6 +135,21 @@ for review, implementation or UI work. Give the target, allowable actions,
 evidence and stopping point. A browser isn't proof of native desktop control.
 Report unavailable access; don't silently switch providers or controllers.
 
+For an existing T3 tab, keep the interaction in its owning thread. For an
+independent test, have the delegate open and close its own incognito tab.
+[Passing a tab ID alone didn't work](../history/2026-12-17-live-evals.md#computer-use).
+For native Mac input, target a supported app, verify the change and restore
+any disposable UI. Neither Linux server had native desktop tools.
+
+On Linux, `preview_status` can report availability before Chrome starts. If
+`preview_open` fails, run `t3 browser setup` **without sudo** as the T3 user
+first. It lists missing libraries, fonts or sandbox policy. Have the host
+administrator verify the binary, Chrome, base directory and proposed system
+changes before applying setup. Don't run the T3 server as root or turn off
+sandboxing. Verify a button click and a changed snapshot as the normal user.
+Keep a before/after inventory for rollback: remove only newly added, unused
+packages or policy after checking for other consumers.
+
 ## Current Lean Profile
 
 The reusable profile is in `pi/package-profiles/lean-default.json`. The older

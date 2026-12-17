@@ -82,13 +82,13 @@ My [orchestration skill](skills/t3-orchestration/SKILL.md) tells Pi to check the
 
 “Where does this button get its label?” is a Kimi scout question. “What does the button actually say?” is when I'd ask T3 for a **Codex thread with access to the right interface**.
 
-In the [computer-use checks](docs/history/2026-12-17-live-evals.md#computer-use), Codex clicked a test button in T3 on the Mac and read native Calculator controls. A second thread couldn't find the same tab by ID. Both Linux hosts were headless and still needed browser setup.
+The [computer-use checks](docs/history/2026-12-17-live-evals.md#computer-use) distinguish T3 browser actions from native app control. On the Mac, Codex opened Calculator's About dialog and dismissed it with Escape. The Linux servers have no graphical session; they can still run a headless browser.
 
-### A shared browser tab
+### A browser tab
 
-> Ask a Codex browser specialist to inspect the Settings tab I've shared in T3. Read the primary button and the build ID. Don't submit the form or change any settings. If you can't access that tab, stop.
+> Ask a Codex browser specialist to open the test page in its own new incognito T3 tab. Read the primary button and build ID. Don't submit the form or change any settings. Close the test tab when done.
 
-The **tab** matters. Another browser can open the same URL with a different session, feature flag or build. By *shared* I mean a specific T3 tab the agent can access, not my retired [Linux browser service](docs/operations/shared-browser.md).
+For **an existing tab**, ask the thread that owns it. Passing just the tab ID to a new thread didn't work in T3 0.1.16. Opening the same URL elsewhere can give you a different session, feature flag or build.
 
 ### A native Mac app
 
